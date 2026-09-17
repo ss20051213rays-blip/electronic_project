@@ -1,0 +1,3 @@
+# 标定板规格记录（W2 填写）
+# inner_corners: 例如 9x6
+# square_size_mm: 例如 25.0

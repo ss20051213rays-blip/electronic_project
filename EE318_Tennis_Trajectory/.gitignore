@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+venv_dev/
+venv_edge/
+ENV/
+
+# Large data & video files (sync via rsync / external disk, keep raw videos local)
+data/raw_videos/*
+!data/raw_videos/.gitkeep
+data/results/*.mp4
+data/results/*.avi
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+
+# Model weights and generated experiment artifacts
+models/*
+!models/.gitkeep
+config/*.onnx
+*.pt
+*.pth
+*.engine
+data/results/*.csv
+data/results/*.json

@@ -1,0 +1,5 @@
+# DevPC 离线推理配置（W3 填充）
+model: models/tracknetv4.onnx
+input_size: [480, 270]
+providers: [CUDAExecutionProvider, CPUExecutionProvider]
+confidence_threshold: 0.35
