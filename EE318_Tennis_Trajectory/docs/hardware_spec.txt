@@ -1,4 +1,16 @@
 # 硬件规格记录（W1 填写）
-# DevPC: 研发、导出模型和离线实验
-# EdgePC: Linux、小主机、现场部署与最终演示
-# Camera: USB 高帧率相机（型号/分辨率/FPS 待实测）
+
+## DevPC (研发、导出模型和离线实验)
+- **Model Name**: MacBook Air (Mac17,3, Apple Silicon ARM64)
+- **Chip**: Apple M5 (10 Cores)
+- **Memory**: 16 GB
+- **OS**: macOS 26.6.2 (Darwin 25.6.0)
+- **Python 环境**: Miniconda3 (ARM64) 待配置
+
+## EdgePC (Linux、小主机、现场部署与最终演示)
+- **OS/Hardware**: (请在 EdgePC 上运行后填写)
+- **Python 环境**: (请在 EdgePC 上运行后填写)
+
+## Camera (USB 高帧率相机)
+- **型号**: (待实测填写)
+- **目标分辨率/FPS**: 720p@60fps 或 480p@120fps (待实测填写)
