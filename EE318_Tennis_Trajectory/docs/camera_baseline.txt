@@ -1,0 +1,6 @@
+# 相机基线记录（W1 填写）
+# device: /dev/video0
+# resolution:
+# fps:
+# backend: V4L2
+# notes:

@@ -24,3 +24,13 @@ Thumbs.db
 .vscode/
 .idea/
 
+
+# Model weights and generated experiment artifacts
+models/*
+!models/.gitkeep
+config/*.onnx
+*.pt
+*.pth
+*.engine
+data/results/*.csv
+data/results/*.json
