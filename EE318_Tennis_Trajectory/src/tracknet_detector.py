@@ -40,36 +40,48 @@ class TrackNetDetector:
         """
         Initialize the TrackNet model.
         Args:
-            model_path: Path to the pre-trained weights.
+            model_path: Path to the pre-trained weights (.pt) or ONNX model (.onnx).
             device: 'cuda' or 'cpu'.
         """
         self.device = device
         self.frame_queue = deque(maxlen=3)
         self.scale = 2  # Assuming 720p original, resize to 360p for inference
+        self.use_onnx = False
         
-        if BallTrackerNet is None:
-            print("[Warning] TrackNet model not found. Please clone the repository properly.")
-            self.model = None
-            return
-
-        self.model = BallTrackerNet().to(self.device)
-        self.model.eval()
-        
-        if model_path and Path(model_path).exists():
-            print(f"[Info] Loading TrackNet weights from {model_path}")
-            # Load weights safely
-            state_dict = torch.load(model_path, map_location=self.device)
-            self.model.load_state_dict(state_dict)
+        if model_path and str(model_path).endswith('.onnx'):
+            print(f"[Info] Loading ONNX model from {model_path} for hardware acceleration.")
+            try:
+                import onnxruntime as ort
+                providers = ['CUDAExecutionProvider'] if device == 'cuda' else ['CPUExecutionProvider']
+                self.ort_session = ort.InferenceSession(model_path, providers=providers)
+                self.use_onnx = True
+            except ImportError:
+                print("[Error] onnxruntime is not installed. Fallback to PyTorch is not possible without .pt file.")
+                self.model = None
+                return
         else:
-            print("[Warning] No valid model weights provided. Operating in dummy/untrained mode!")
+            if BallTrackerNet is None:
+                print("[Warning] TrackNet model not found. Please clone the repository properly.")
+                self.model = None
+                return
+
+            self.model = BallTrackerNet().to(self.device)
+            self.model.eval()
             
+            if model_path and Path(model_path).exists():
+                print(f"[Info] Loading PyTorch weights from {model_path}")
+                state_dict = torch.load(model_path, map_location=self.device)
+                self.model.load_state_dict(state_dict)
+            else:
+                print("[Warning] No valid model weights provided. Operating in dummy/untrained mode!")
+                
     def process_frame(self, frame):
         """
         Process a single BGR frame and return ball coordinates (x, y) or (None, None).
         Args:
             frame: numpy array of shape (H, W, 3) in BGR format
         """
-        if self.model is None:
+        if not self.use_onnx and self.model is None:
             return None, None
             
         # Resize frame for model input
@@ -89,10 +101,15 @@ class TrackNetDetector:
         imgs = np.rollaxis(imgs, 2, 0)  # (9, H, W)
         inp = np.expand_dims(imgs, axis=0)  # (1, 9, H, W)
         
-        with torch.no_grad():
-            inp_tensor = torch.from_numpy(inp).float().to(self.device)
-            out = self.model(inp_tensor)
-            output = out.argmax(dim=1).cpu().numpy()  # (1, 230400)
+        if self.use_onnx:
+            ort_inputs = {self.ort_session.get_inputs()[0].name: inp}
+            out = self.ort_session.run(None, ort_inputs)[0]
+            output = out.argmax(axis=1) # (1, 230400)
+        else:
+            with torch.no_grad():
+                inp_tensor = torch.from_numpy(inp).float().to(self.device)
+                out = self.model(inp_tensor)
+                output = out.argmax(dim=1).cpu().numpy()  # (1, 230400)
             
         x_pred, y_pred = postprocess(output[0], scale=self.scale)
         return x_pred, y_pred

@@ -1,0 +1,52 @@
+import torch
+import sys
+from pathlib import Path
+
+# Add project root to path
+current_dir = Path(__file__).parent
+project_root = current_dir.parent
+sys.path.insert(0, str(project_root / 'tracknet_pytorch'))
+
+try:
+    from model import BallTrackerNet
+except ImportError:
+    print("Cannot import BallTrackerNet. Make sure tracknet_pytorch is available.")
+    sys.exit(1)
+
+def export_to_onnx(model_path, onnx_path):
+    device = 'cpu'
+    model = BallTrackerNet().to(device)
+    
+    print(f"Loading weights from {model_path}...")
+    state_dict = torch.load(model_path, map_location=device)
+    model.load_state_dict(state_dict)
+    model.eval()
+
+    # TrackNet takes 3 concatenated frames: [batch_size, 9, 360, 640]
+    dummy_input = torch.randn(1, 9, 360, 640, device=device)
+
+    print(f"Exporting to ONNX: {onnx_path}...")
+    # Export the model
+    torch.onnx.export(
+        model, 
+        dummy_input, 
+        onnx_path, 
+        export_params=True,
+        opset_version=12,
+        do_constant_folding=True,
+        input_names=['input_frames'],
+        output_names=['heatmap'],
+        dynamic_axes={'input_frames': {0: 'batch_size'}, 'heatmap': {0: 'batch_size'}}
+    )
+    print("ONNX export complete! The model is now ready for hardware acceleration (e.g., TensorRT via ONNX Runtime).")
+
+if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--weights', default='../models/model_best.pt', help='Path to PyTorch weights')
+    parser.add_argument('--output', default='../models/tracknet.onnx', help='Path to save ONNX model')
+    args = parser.parse_args()
+    
+    weights_path = (current_dir / args.weights).resolve()
+    onnx_path = (current_dir / args.output).resolve()
+    export_to_onnx(weights_path, onnx_path)

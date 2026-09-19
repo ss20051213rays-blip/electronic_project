@@ -1,18 +1,19 @@
-"""项目主入口占位；W8 完成实时演示流水线。"""
+"""实时演示流水线"""
 import cv2
 import argparse
+from pathlib import Path
+import time
 from src.calibration_manager import CalibrationManager
 from src.calibrate import calibrate_extrinsic
+from src.tracknet_detector import TrackNetDetector
 
 def main():
     parser = argparse.ArgumentParser(description="Tennis Trajectory Demo")
-    parser.add_argument("--mode", type=str, default="realtime_3d", choices=["realtime_3d", "capture"])
+    parser.add_argument("--video", type=str, default="", help="Path to video file. If empty, uses camera.")
     parser.add_argument("--device", type=int, default=0, help="Camera device index")
+    parser.add_argument("--model", type=str, default="models/tracknet.onnx", help="Path to ONNX/PT model")
     args = parser.parse_args()
 
-def main() -> None:
-    print("EE318 Tennis Trajectory demo pipeline is not implemented yet.")
-    print("See docs/可执行任务清单.md for the implementation schedule.")
     manager = CalibrationManager(config_dir="config")
     
     # Pre-check calibration
@@ -27,9 +28,14 @@ def main() -> None:
         print("Warning: No valid extrinsic calibration found. Running in 2D only mode.")
         print("Please point camera at the court markers and press 'r' to calibrate.")
 
-    cap = cv2.VideoCapture(args.device)
+    # Load 2D Detector (TrackNet)
+    print(f"Loading TrackNet Detector from {args.model}...")
+    detector = TrackNetDetector(model_path=args.model, device='cpu') # Change to 'cuda' for GPU
+    
+    source = args.video if args.video else args.device
+    cap = cv2.VideoCapture(source)
     if not cap.isOpened():
-        print(f"Error: Cannot open camera {args.device}")
+        print(f"Error: Cannot open source {source}")
         return
 
     print("\nStarting live demo.")
@@ -37,40 +43,47 @@ def main() -> None:
     print("Press 'r' to recalibrate extrinsics (hot update).")
 
     while True:
+        start_time = time.time()
         ret, frame = cap.read()
         if not ret:
+            print("End of video stream.")
             break
 
+        # 1. 2D Ball Detection
+        x_pred, y_pred = detector.process_frame(frame)
+        
+        # 2. Draw Detection
+        if x_pred is not None and y_pred is not None:
+            # Draw circle on ball
+            cv2.circle(frame, (int(x_pred), int(y_pred)), 10, (0, 165, 255), -1) # Orange circle
+            cv2.putText(frame, f"Ball: ({int(x_pred)}, {int(y_pred)})", (int(x_pred)+15, int(y_pred)-15), 
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 165, 255), 2)
+
         # Display calibration status overlay
-        status_text = f"3D VALID (Session: {session_id})" if is_3d_ready else "2D ONLY (Press 'r' to calibrate)"
+        fps = 1.0 / (time.time() - start_time + 1e-5)
+        status_text = f"3D VALID (Session: {session_id}) | FPS: {fps:.1f}" if is_3d_ready else f"2D ONLY (Press 'r' to calibrate) | FPS: {fps:.1f}"
         color = (0, 255, 0) if is_3d_ready else (0, 0, 255)
         
         cv2.putText(frame, status_text, (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.8, color, 2)
         
-        # Here we would normally run 2D detection and 3D lifting
-        # For W2, we just demonstrate the status and hot updating
-        
         cv2.imshow("Tennis Trajectory Demo", frame)
         
-        key = cv2.waitKey(1) & 0xFF
+        # Delay adapted for video vs camera
+        delay = 1 if args.video else 1
+        key = cv2.waitKey(delay) & 0xFF
         if key == ord('q'):
             break
         elif key == ord('r'):
             print("\n--- Hot Recalibration Triggered ---")
-            # Save the frame to a temp file for calibrate_extrinsic to read
-            # (or we could refactor calibrate_extrinsic to take a frame directly, but file is fine for demo)
             temp_img = "data/temp_calib_frame.jpg"
             cv2.imwrite(temp_img, frame)
             
-            # Recalibrate
             calibrate_extrinsic(temp_img)
             
-            # Reload status
             rvec, tvec, session_id = manager.load_extrinsic()
             if rvec is not None:
                 print(f"Hot update successful. New Session: {session_id}")
                 is_3d_ready = True
-                # Here we would also reset Kalman filter state and old 3D points
             else:
                 print("Hot update failed. Falling back to 2D only.")
                 is_3d_ready = False
