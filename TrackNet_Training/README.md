@@ -65,8 +65,14 @@ datasets/trackNet
 ```
 
 ## ⏸ 断点续传（随时暂停与恢复）
-为了方便随时使用显卡玩游戏或干别的事，我们对原始的 `main.py` 进行了代码重构，增加了断点续传（`--resume`）功能。
-如果你在训练中途按了 `Ctrl+C` 强行暂停，随时可以通过运行以下命令无缝恢复之前的进度（不会浪费挂机时间）：
+> 💡 **核心优化**：为了方便你随时使用显卡玩游戏或处理其他任务，本项目的 `main.py` 已被深度定制，支持**断点续传（`--resume`）**与**进度条显示（`tqdm`）**！
+
+**如何暂停？**
+如果你在训练中途需要中断，直接在终端按下 `Ctrl + C`。程序会自动将当前最新的模型权重安全保存在：
+`./exps/prune_retrain/model_last.pt`
+
+**如何无缝恢复？**
+当你准备接着训练时，只需在原命令末尾加上 `--resume` 参数指向该文件，模型就会恢复记忆，继续训练，绝对不浪费一丁点进度：
 ```bash
 python main.py --batch_size 2 --num_epochs 100 --exp_id prune_retrain --resume ./exps/prune_retrain/model_last.pt
 ```

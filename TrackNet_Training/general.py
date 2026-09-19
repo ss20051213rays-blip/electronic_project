@@ -4,12 +4,14 @@ import numpy as np
 import torch.nn as nn
 import cv2
 from scipy.spatial import distance
+from tqdm import tqdm
 
 def train(model, train_loader, optimizer, device, epoch, max_iters=200):
-    start_time = time.time()
     losses = []
     criterion = nn.CrossEntropyLoss()
-    for iter_id, batch in enumerate(train_loader):
+    
+    pbar = tqdm(enumerate(train_loader), total=max_iters, desc=f"Train Epoch {epoch}", leave=True)
+    for iter_id, batch in pbar:
         optimizer.zero_grad()
         model.train()
         out = model(batch[0].float().to(device))
@@ -19,15 +21,13 @@ def train(model, train_loader, optimizer, device, epoch, max_iters=200):
         loss.backward()
         optimizer.step()
         optimizer.zero_grad()
-        end_time = time.time()
-        duration = time.strftime("%H:%M:%S", time.gmtime(end_time - start_time))
-        print('train | epoch = {}, iter = [{}|{}], loss = {}, time = {}'.format(epoch, iter_id, max_iters,
-                                                                                round(loss.item(), 6), duration))
+        
         losses.append(loss.item())
+        pbar.set_postfix({'loss': round(loss.item(), 4)})
         
         if iter_id > max_iters - 1:
             break
-        
+            
     return np.mean(losses)
 
 def validate(model, val_loader, device, epoch, min_dist=5):
@@ -38,12 +38,15 @@ def validate(model, val_loader, device, epoch, min_dist=5):
     fn = [0, 0, 0, 0]
     criterion = nn.CrossEntropyLoss()
     model.eval()
-    for iter_id, batch in enumerate(val_loader):
+    
+    pbar = tqdm(enumerate(val_loader), total=len(val_loader), desc=f"Val Epoch {epoch}", leave=False)
+    for iter_id, batch in pbar:
         with torch.no_grad():
             out = model(batch[0].float().to(device))
             gt = torch.tensor(batch[1], dtype=torch.long, device=device)
             loss = criterion(out, gt)
             losses.append(loss.item())
+            pbar.set_postfix({'loss': round(loss.item(), 4)})
             # metrics
             output = out.argmax(dim=1).detach().cpu().numpy()
             for i in range(len(output)):
