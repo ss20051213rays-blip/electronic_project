@@ -24,6 +24,11 @@
 python main.py --batch_size 2 --num_epochs 100 --exp_id prune_retrain --resume ./exps/prune_retrain/model_last.pt
 ```
 
+*(💡 **小提醒**：因为你是通过手动执行 `main.py` 恢复的，所以当进度条跑满 100 轮彻底结束后，你需要手动运行以下脚本来剥离掩码，导出最终的精简模型：)*
+```powershell
+python export_pruned.py --weights ./exps/prune_retrain/model_best.pt --output ./pruned_final_model.pt
+```
+
 ## 🎾 模型推理与测试
 
 当你通过 `start_training.ps1` 获得精简后的最终模型 `pruned_final_model.pt` 后，可以运行以下命令来测试视频的追踪效果（会在视频中绘制红色网球轨迹）：
