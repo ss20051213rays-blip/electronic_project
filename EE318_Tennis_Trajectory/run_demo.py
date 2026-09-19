@@ -108,7 +108,7 @@ def main():
             # Use LK Optical Flow
             p1, st, err = cv2.calcOpticalFlowPyrLK(prev_gray, gray, last_ball_pos, None, **lk_params)
             if st[0][0] == 1: # Tracked successfully
-                x_pred, y_pred = p1[0][0], p1[0][1]
+                x_pred, y_pred = p1.ravel()
                 use_lk = True
                 last_ball_pos = np.array([[[x_pred, y_pred]]], dtype=np.float32)
             else:
