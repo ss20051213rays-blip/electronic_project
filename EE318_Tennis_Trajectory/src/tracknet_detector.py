@@ -1,0 +1,127 @@
+import cv2
+import torch
+import numpy as np
+from pathlib import Path
+from collections import deque
+import sys
+
+# Ensure tracknet_pytorch can be imported
+current_dir = Path(__file__).parent
+project_root = current_dir.parent
+sys.path.insert(0, str(project_root / 'tracknet_pytorch'))
+
+try:
+    from model import BallTrackerNet
+except ImportError:
+    BallTrackerNet = None
+
+
+def postprocess(feature_map, scale=2):
+    """
+    Postprocess the feature map to find the ball center using HoughCircles.
+    Adapted from tracknet_pytorch/general.py
+    """
+    feature_map = feature_map * 255
+    feature_map = feature_map.reshape((360, 640))
+    feature_map = feature_map.astype(np.uint8)
+    ret, heatmap = cv2.threshold(feature_map, 127, 255, cv2.THRESH_BINARY)
+    circles = cv2.HoughCircles(heatmap, cv2.HOUGH_GRADIENT, dp=1, minDist=1, param1=50, param2=2, minRadius=2, maxRadius=7)
+    
+    x, y = None, None
+    if circles is not None:
+        if len(circles) == 1:
+            x = circles[0][0][0] * scale
+            y = circles[0][0][1] * scale
+    return x, y
+
+
+class TrackNetDetector:
+    def __init__(self, model_path=None, device='cuda'):
+        """
+        Initialize the TrackNet model.
+        Args:
+            model_path: Path to the pre-trained weights.
+            device: 'cuda' or 'cpu'.
+        """
+        self.device = device
+        self.frame_queue = deque(maxlen=3)
+        self.scale = 2  # Assuming 720p original, resize to 360p for inference
+        
+        if BallTrackerNet is None:
+            print("[Warning] TrackNet model not found. Please clone the repository properly.")
+            self.model = None
+            return
+
+        self.model = BallTrackerNet().to(self.device)
+        self.model.eval()
+        
+        if model_path and Path(model_path).exists():
+            print(f"[Info] Loading TrackNet weights from {model_path}")
+            # Load weights safely
+            state_dict = torch.load(model_path, map_location=self.device)
+            self.model.load_state_dict(state_dict)
+        else:
+            print("[Warning] No valid model weights provided. Operating in dummy/untrained mode!")
+            
+    def process_frame(self, frame):
+        """
+        Process a single BGR frame and return ball coordinates (x, y) or (None, None).
+        Args:
+            frame: numpy array of shape (H, W, 3) in BGR format
+        """
+        if self.model is None:
+            return None, None
+            
+        # Resize frame for model input
+        img = cv2.resize(frame, (640, 360))
+        self.frame_queue.append(img)
+        
+        if len(self.frame_queue) < 3:
+            # Need 3 frames to predict
+            return None, None
+            
+        # Extract the 3 frames
+        img, img_prev, img_preprev = self.frame_queue[2], self.frame_queue[1], self.frame_queue[0]
+        
+        # Concatenate channels (H, W, 9)
+        imgs = np.concatenate((img, img_prev, img_preprev), axis=2)
+        imgs = imgs.astype(np.float32) / 255.0
+        imgs = np.rollaxis(imgs, 2, 0)  # (9, H, W)
+        inp = np.expand_dims(imgs, axis=0)  # (1, 9, H, W)
+        
+        with torch.no_grad():
+            inp_tensor = torch.from_numpy(inp).float().to(self.device)
+            out = self.model(inp_tensor)
+            output = out.argmax(dim=1).cpu().numpy()  # (1, 230400)
+            
+        x_pred, y_pred = postprocess(output[0], scale=self.scale)
+        return x_pred, y_pred
+
+if __name__ == '__main__':
+    # Unit test with actual weights and images
+    import os
+    print("Testing TrackNetDetector module...")
+    
+    current_dir = Path(__file__).parent
+    project_root = current_dir.parent
+    weights_path = project_root / 'models' / 'model_best.pt'
+    
+    detector = TrackNetDetector(model_path=str(weights_path), device='cpu')
+    
+    img_dir = project_root / 'data' / 'Dataset' / 'game1' / 'Clip1'
+    if img_dir.exists():
+        for i in range(4):
+            img_path = img_dir / f"{i:04d}.jpg"
+            if img_path.exists():
+                frame = cv2.imread(str(img_path))
+                x, y = detector.process_frame(frame)
+                print(f"Frame {i:04d}.jpg: Output ball position = ({x}, {y})")
+            else:
+                print(f"Frame {img_path} not found")
+    else:
+        print("Dataset not found, using dummy frames")
+        dummy_frame = np.zeros((720, 1280, 3), dtype=np.uint8)
+        for i in range(4):
+            x, y = detector.process_frame(dummy_frame)
+            print(f"Frame {i+1}: Output ball position = ({x}, {y})")
+

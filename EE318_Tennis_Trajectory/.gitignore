@@ -34,3 +34,6 @@ config/*.onnx
 *.engine
 data/results/*.csv
 data/results/*.json
+
+# Datasets
+data/Dataset/
