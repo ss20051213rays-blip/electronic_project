@@ -23,7 +23,7 @@ def create_gt_images(path_input, path_output, size, variance, width, height):
         for clip in clips:
             print('game = {}, clip = {}'.format(game, clip))
 
-            path_out_game = os.path.join(path_output, game)
+            path_out_game = os.path.join(path_output, 'gts', game)
             if not os.path.exists(path_out_game):
                 os.makedirs(path_out_game)
 
