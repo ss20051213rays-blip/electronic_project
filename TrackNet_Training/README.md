@@ -10,7 +10,7 @@
 conda activate tennis
 
 # 2. 执行一键启动脚本 
-# (此脚本已默认配置为切除 30% 参数，训练完成后会自动导出可供后续 INT8 量化的精简模型)
+# (此脚本默认开启了 30% 的全局非结构化剪枝，并保护了头尾关键层以最大程度保留精度。训练完成后会自动导出精简版模型 pruned_final_model.pt)
 .\start_training.ps1
 ```
 
@@ -27,5 +27,12 @@ conda activate tennis
 python main.py --batch_size 2 --num_epochs 100 --exp_id prune_retrain --resume ./exps/prune_retrain/model_last.pt
 ```
 
----
-*(附注：若需脱离主项目单独测试视频推理效果，可运行 `python infer_on_video.py --video_name <视频路径>`)*
+## 🎾 模型推理与测试
+
+当你通过 `start_training.ps1` 获得精简后的最终模型 `pruned_final_model.pt` 后，可以运行以下命令来测试视频的追踪效果（会在视频中绘制红色网球轨迹）：
+
+```powershell
+python infer_on_video.py --model_path ./pruned_final_model.pt --video_path <你的输入视频.mp4> --video_out_path <输出预测视频.avi>
+```
+
+> 💡 **提示**：如果发现网球运动轨迹出现断帧（某一帧未检测到），可以在命令末尾添加 `--extrapolation` 参数，脚本会自动进行线性插值，补全断开的轨迹。
