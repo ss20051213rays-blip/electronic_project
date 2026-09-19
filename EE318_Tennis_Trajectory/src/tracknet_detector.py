@@ -93,22 +93,23 @@ class TrackNetDetector:
             else:
                 print("[Warning] No valid model weights provided. Operating in dummy/untrained mode!")
                 
-    def process_frame(self, frame):
+    def process_frame(self, frame, skip_inference=False):
         """
-        Process a single BGR frame and return ball coordinates (x, y) or (None, None).
+        Process a single BGR frame and return ball coordinates (x, y, conf) or (None, None, 0).
         Args:
             frame: numpy array of shape (H, W, 3) in BGR format
+            skip_inference: If True, only buffer the frame but do not run neural network inference.
         """
         if not self.use_onnx and self.model is None:
-            return None, None
+            return None, None, 0
             
         # Resize frame for model input
         img = cv2.resize(frame, (640, 360))
         self.frame_queue.append(img)
         
-        if len(self.frame_queue) < 3:
-            # Need 3 frames to predict
-            return None, None
+        if len(self.frame_queue) < 3 or skip_inference:
+            # Need 3 frames to predict, or we are manually skipping inference to save GPU
+            return None, None, 0
             
         # Extract the 3 frames
         img, img_prev, img_preprev = self.frame_queue[2], self.frame_queue[1], self.frame_queue[0]
@@ -137,13 +138,13 @@ class TrackNetDetector:
                 dist = ((x_pred - self.last_pos[0])**2 + (y_pred - self.last_pos[1])**2)**0.5
                 if dist > 250: # Teleportation detected, likely a false positive
                     self.missing_frames += 1
-                    return None, None
+                    return None, None, conf
             self.last_pos = (x_pred, y_pred)
             self.missing_frames = 0
         else:
             self.missing_frames += 1
             
-        return x_pred, y_pred
+        return x_pred, y_pred, conf
 
 if __name__ == '__main__':
     # Unit test with actual weights and images

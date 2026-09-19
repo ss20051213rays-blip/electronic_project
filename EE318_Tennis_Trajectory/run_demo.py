@@ -1,7 +1,7 @@
-"""实时演示流水线 (多线程加速版)"""
+"""实时演示流水线 (多线程 + 光流加速版)"""
 import cv2
 import argparse
-from pathlib import Path
+import numpy as np
 import time
 import torch
 from threading import Thread
@@ -50,6 +50,8 @@ def main():
     parser.add_argument("--video", type=str, default="", help="Path to video file. If empty, uses camera.")
     parser.add_argument("--device", type=int, default=0, help="Camera device index")
     parser.add_argument("--model", type=str, default="models/model_best.pt", help="Path to ONNX/PT model")
+    # W4 EdgePC Acceleration: Skip frames and use LK Optical Flow
+    parser.add_argument("--skip-frames", type=int, default=2, help="Number of frames to skip TrackNet and use LK flow (EdgePC acceleration)")
     args = parser.parse_args()
 
     manager = CalibrationManager(config_dir="config")
@@ -76,8 +78,17 @@ def main():
         print(f"Error: Cannot open source {source}")
         return
 
-    print("\nStarting live demo (Multi-threaded Pipeline).")
+    print("\nStarting live demo (Multi-threaded + LK Optical Flow Pipeline).")
     print("Press 'q' to quit, 'r' to recalibrate extrinsics (hot update).")
+
+    # LK Optical Flow params
+    lk_params = dict(winSize=(15, 15),
+                     maxLevel=2,
+                     criteria=(cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 10, 0.03))
+
+    frame_count = 0
+    prev_gray = None
+    last_ball_pos = None # numpy array [[x, y]] for LK
 
     while True:
         start_time = time.time()
@@ -86,14 +97,43 @@ def main():
             print("End of video stream.")
             break
 
-        # 1. 2D Ball Detection
-        x_pred, y_pred = detector.process_frame(frame)
+        frame_count += 1
+        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+        
+        x_pred, y_pred, conf = None, None, 0
+        use_lk = False
+
+        # W4: EdgePC Acceleration - Optical Flow tracking between TrackNet frames
+        if args.skip_frames > 0 and (frame_count % (args.skip_frames + 1) != 0) and last_ball_pos is not None and prev_gray is not None:
+            # Use LK Optical Flow
+            p1, st, err = cv2.calcOpticalFlowPyrLK(prev_gray, gray, last_ball_pos, None, **lk_params)
+            if st[0][0] == 1: # Tracked successfully
+                x_pred, y_pred = p1[0][0], p1[0][1]
+                use_lk = True
+                last_ball_pos = np.array([[[x_pred, y_pred]]], dtype=np.float32)
+            else:
+                last_ball_pos = None
+                
+        # To save GPU compute on EdgePC, if we used LK successfully, we skip the heavy neural network forward pass.
+        # But we must still call process_frame(skip_inference=True) to keep the internal 3-frame buffer populated.
+        tn_x, tn_y, tn_conf = detector.process_frame(frame, skip_inference=use_lk)
+        
+        if not use_lk:
+            x_pred, y_pred, conf = tn_x, tn_y, tn_conf
+            if x_pred is not None:
+                last_ball_pos = np.array([[[x_pred, y_pred]]], dtype=np.float32)
+            else:
+                last_ball_pos = None
+
+        prev_gray = gray
         
         # 2. Draw Detection
         if x_pred is not None and y_pred is not None:
-            cv2.circle(frame, (int(x_pred), int(y_pred)), 10, (0, 165, 255), -1)
-            cv2.putText(frame, f"Ball: ({int(x_pred)}, {int(y_pred)})", (int(x_pred)+15, int(y_pred)-15), 
-                        cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 165, 255), 2)
+            color = (0, 255, 0) if use_lk else (0, 165, 255) # Green for LK, Orange for TrackNet
+            cv2.circle(frame, (int(x_pred), int(y_pred)), 10, color, -1)
+            label = f"LK Track" if use_lk else f"Ball conf:{conf}"
+            cv2.putText(frame, label, (int(x_pred)+15, int(y_pred)-15), 
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.6, color, 2)
 
         # FPS overlay
         fps = 1.0 / (time.time() - start_time + 1e-5)
