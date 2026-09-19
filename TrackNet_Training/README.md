@@ -6,10 +6,7 @@
 你只需在 Windows PowerShell 终端中执行以下整合脚本。该脚本会自动利用 Junction 软链接挂载主项目的几十 GB 图片，生成热力图，并一键启动训练：
 
 ```powershell
-# 1. 激活你的虚拟环境 
-conda activate tennis
-
-# 2. 执行一键启动脚本 
+# 执行一键启动脚本 (脚本内部已集成 conda 激活、目录挂载、限电与训练功能)
 # (此脚本默认开启了 30% 的全局非结构化剪枝，并保护了头尾关键层以最大程度保留精度。训练完成后会自动导出精简版模型 pruned_final_model.pt)
 .\start_training.ps1
 ```
