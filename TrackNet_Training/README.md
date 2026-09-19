@@ -3,34 +3,14 @@
 
 ## 🚀 快速开始（数据准备与训练）
 
-你只需在 Windows PowerShell 终端中，逐行或一并复制运行以下代码块。该脚本会自动利用 Junction 软链接挂载主项目的几十 GB 图片（避免重复占用硬盘），并开始生成热力图和启动训练：
+你只需在 Windows PowerShell 终端中执行以下整合脚本。该脚本会自动利用 Junction 软链接挂载主项目的几十 GB 图片，生成热力图，并一键启动训练：
 
 ```powershell
 # 1. 激活你的虚拟环境 
 conda activate tennis
 
-# 2. 准备 TrackNet 必须的输出目录结构
-$OutputFolder = "datasets/trackNet"
-if (-not (Test-Path -Path $OutputFolder)) {
-    New-Item -ItemType Directory -Path $OutputFolder | Out-Null
-}
-
-# 3. 软链接挂载原项目中的 Dataset 图像，节省海量硬盘空间！
-$TargetImages = "$OutputFolder/images"
-$SourceImages = "../EE318_Tennis_Trajectory/data/Dataset"
-if (-not (Test-Path -Path $TargetImages)) {
-    Write-Host "Creating Junction for Dataset images..."
-    New-Item -ItemType Junction -Path $TargetImages -Target $SourceImages | Out-Null
-}
-
-# 4. 生成 Ground Truth (高斯热力图和 CSV 标签)
-# 注意：此步骤纯靠 CPU 运算遍历数万张图片，需要几十分钟耐心等待
-Write-Host "Generating Ground Truth Heatmaps and Labels... (This might take a while)"
-python gt_gen.py --path_input ../EE318_Tennis_Trajectory/data/Dataset --path_output ./datasets/trackNet
-
-# 5. 开始基于 GPU 的深度学习训练! (已集成 tqdm 进度条)
-Write-Host "Starting Training Pipeline..."
-python main.py --batch_size 2 --num_epochs 100 --exp_id prune_retrain
+# 2. 执行一键启动脚本
+.\start_training.ps1
 ```
 
 ## ⏸ 断点续传（随时暂停与恢复）
