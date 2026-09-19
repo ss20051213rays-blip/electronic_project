@@ -16,7 +16,11 @@ if (-not (Test-Path -Path $TargetImages)) {
 Write-Host "Generating Ground Truth Heatmaps and Labels... (This might take a while)"
 python gt_gen.py --path_input ../EE318_Tennis_Trajectory/data/Dataset --path_output ./datasets/trackNet
 
-# 4. 开始基于 GPU 的剪枝微调训练! (已集成 tqdm 进度条)
+# 4. 限制 GPU 功耗并开始基于 GPU 的剪枝微调训练! (已集成 tqdm 进度条)
+Write-Host "Setting GPU Power Limit to 175W..."
+# 注意：nvidia-smi 修改功耗墙通常需要以管理员身份运行 PowerShell
+nvidia-smi -pl 175
+
 # 默认开启 30% 的突触剪枝 (--prune_amount 0.3)，并进行 100 轮训练以恢复精度
 Write-Host "Starting Pruning and Fine-tuning Pipeline..."
 python main.py --batch_size 2 --num_epochs 100 --exp_id prune_retrain --prune_amount 0.3
