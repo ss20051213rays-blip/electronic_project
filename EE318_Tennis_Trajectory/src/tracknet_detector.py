@@ -18,19 +18,37 @@ except ImportError:
 
 def postprocess(feature_map, scale=2):
     """
-    Postprocess the feature map to find the ball center using HoughCircles.
+    Postprocess the feature map to find the ball center using confidence threshold.
     """
+    # Find the maximum confidence value in the heatmap
+    max_conf = int(np.max(feature_map))
+    
+    if max_conf < 150:
+        # Confidence too low, reject
+        return None, None, max_conf
+
     feature_map = feature_map.reshape((360, 640))
     feature_map = feature_map.astype(np.uint8)
+    
+    # Thresholding
     ret, heatmap = cv2.threshold(feature_map, 127, 255, cv2.THRESH_BINARY)
-    circles = cv2.HoughCircles(heatmap, cv2.HOUGH_GRADIENT, dp=1, minDist=1, param1=50, param2=2, minRadius=2, maxRadius=7)
+    
+    # Instead of HoughCircles, just find the center of mass of the largest contour
+    # or the peak pixel to be more robust than HoughCircles which can fail on shapes
+    contours, _ = cv2.findContours(heatmap, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
     
     x, y = None, None
-    if circles is not None:
-        if len(circles) == 1:
-            x = circles[0][0][0] * scale
-            y = circles[0][0][1] * scale
-    return x, y
+    if contours:
+        # Pick the largest contour (most likely the ball)
+        largest_contour = max(contours, key=cv2.contourArea)
+        M = cv2.moments(largest_contour)
+        if M["m00"] != 0:
+            cx = int(M["m10"] / M["m00"])
+            cy = int(M["m01"] / M["m00"])
+            x = cx * scale
+            y = cy * scale
+
+    return x, y, max_conf
 
 
 class TrackNetDetector:
@@ -111,13 +129,13 @@ class TrackNetDetector:
                 out = self.model(inp_tensor)
                 output = out.argmax(dim=1).cpu().numpy()  # (1, 230400)
             
-        x_pred, y_pred = postprocess(output[0], scale=self.scale)
+        x_pred, y_pred, conf = postprocess(output[0], scale=self.scale)
         
         # Simple Outlier Rejection / Tracking Filter
         if x_pred is not None and y_pred is not None:
-            if self.last_pos is not None and self.missing_frames < 10:
+            if self.last_pos is not None and self.missing_frames < 5:
                 dist = ((x_pred - self.last_pos[0])**2 + (y_pred - self.last_pos[1])**2)**0.5
-                if dist > 150: # Teleportation detected, likely a false positive
+                if dist > 250: # Teleportation detected, likely a false positive
                     self.missing_frames += 1
                     return None, None
             self.last_pos = (x_pred, y_pred)

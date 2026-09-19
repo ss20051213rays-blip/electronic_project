@@ -3,6 +3,7 @@ import cv2
 import argparse
 from pathlib import Path
 import time
+import torch
 from src.calibration_manager import CalibrationManager
 from src.calibrate import calibrate_extrinsic
 from src.tracknet_detector import TrackNetDetector
@@ -11,7 +12,7 @@ def main():
     parser = argparse.ArgumentParser(description="Tennis Trajectory Demo")
     parser.add_argument("--video", type=str, default="", help="Path to video file. If empty, uses camera.")
     parser.add_argument("--device", type=int, default=0, help="Camera device index")
-    parser.add_argument("--model", type=str, default="models/tracknet.onnx", help="Path to ONNX/PT model")
+    parser.add_argument("--model", type=str, default="models/model_best.pt", help="Path to ONNX/PT model")
     args = parser.parse_args()
 
     manager = CalibrationManager(config_dir="config")
@@ -29,8 +30,9 @@ def main():
         print("Please point camera at the court markers and press 'r' to calibrate.")
 
     # Load 2D Detector (TrackNet)
-    print(f"Loading TrackNet Detector from {args.model}...")
-    detector = TrackNetDetector(model_path=args.model, device='cpu') # Change to 'cuda' for GPU
+    device_to_use = 'cuda' if torch.cuda.is_available() else 'cpu'
+    print(f"Loading TrackNet Detector from {args.model} on {device_to_use}...")
+    detector = TrackNetDetector(model_path=args.model, device=device_to_use)
     
     source = args.video if args.video else args.device
     cap = cv2.VideoCapture(source)
