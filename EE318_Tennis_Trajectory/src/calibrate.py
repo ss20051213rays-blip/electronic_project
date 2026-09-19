@@ -157,3 +157,4 @@ if __name__ == "__main__":
         calibrate_intrinsic(args.image_dir, (cols, rows), args.square_size)
     elif args.mode == "extrinsic":
         calibrate_extrinsic(args.input)
+

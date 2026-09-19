@@ -1,3 +1,4 @@
+"""项目主入口占位；W8 完成实时演示流水线。"""
 import cv2
 import argparse
 from src.calibration_manager import CalibrationManager
@@ -9,6 +10,9 @@ def main():
     parser.add_argument("--device", type=int, default=0, help="Camera device index")
     args = parser.parse_args()
 
+def main() -> None:
+    print("EE318 Tennis Trajectory demo pipeline is not implemented yet.")
+    print("See docs/可执行任务清单.md for the implementation schedule.")
     manager = CalibrationManager(config_dir="config")
     
     # Pre-check calibration

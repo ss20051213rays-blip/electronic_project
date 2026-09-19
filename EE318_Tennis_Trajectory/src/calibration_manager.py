@@ -113,3 +113,4 @@ class CalibrationManager:
         for item in layout.get("markers", []):
             markers[item["id"]] = np.array(item["position_xyz"], dtype=np.float32)
         return markers
+
