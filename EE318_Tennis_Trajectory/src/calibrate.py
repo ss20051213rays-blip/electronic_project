@@ -5,7 +5,7 @@ import glob
 import os
 import uuid
 from pathlib import Path
-from calibration_manager import CalibrationManager
+from src.calibration_manager import CalibrationManager
 
 def calibrate_intrinsic(image_dir, chessboard_size, square_size):
     """

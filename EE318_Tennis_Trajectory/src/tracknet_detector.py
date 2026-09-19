@@ -19,9 +19,7 @@ except ImportError:
 def postprocess(feature_map, scale=2):
     """
     Postprocess the feature map to find the ball center using HoughCircles.
-    Adapted from tracknet_pytorch/general.py
     """
-    feature_map = feature_map * 255
     feature_map = feature_map.reshape((360, 640))
     feature_map = feature_map.astype(np.uint8)
     ret, heatmap = cv2.threshold(feature_map, 127, 255, cv2.THRESH_BINARY)
@@ -47,6 +45,8 @@ class TrackNetDetector:
         self.frame_queue = deque(maxlen=3)
         self.scale = 2  # Assuming 720p original, resize to 360p for inference
         self.use_onnx = False
+        self.last_pos = None  # (x, y)
+        self.missing_frames = 0
         
         if model_path and str(model_path).endswith('.onnx'):
             print(f"[Info] Loading ONNX model from {model_path} for hardware acceleration.")
@@ -112,6 +112,19 @@ class TrackNetDetector:
                 output = out.argmax(dim=1).cpu().numpy()  # (1, 230400)
             
         x_pred, y_pred = postprocess(output[0], scale=self.scale)
+        
+        # Simple Outlier Rejection / Tracking Filter
+        if x_pred is not None and y_pred is not None:
+            if self.last_pos is not None and self.missing_frames < 10:
+                dist = ((x_pred - self.last_pos[0])**2 + (y_pred - self.last_pos[1])**2)**0.5
+                if dist > 150: # Teleportation detected, likely a false positive
+                    self.missing_frames += 1
+                    return None, None
+            self.last_pos = (x_pred, y_pred)
+            self.missing_frames = 0
+        else:
+            self.missing_frames += 1
+            
         return x_pred, y_pred
 
 if __name__ == '__main__':

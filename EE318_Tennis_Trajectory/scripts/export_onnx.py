@@ -50,3 +50,4 @@ if __name__ == "__main__":
     weights_path = (current_dir / args.weights).resolve()
     onnx_path = (current_dir / args.output).resolve()
     export_to_onnx(weights_path, onnx_path)
+
