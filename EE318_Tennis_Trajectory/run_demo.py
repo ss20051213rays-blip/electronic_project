@@ -1,12 +1,49 @@
-"""实时演示流水线"""
+"""实时演示流水线 (多线程加速版)"""
 import cv2
 import argparse
 from pathlib import Path
 import time
 import torch
+from threading import Thread
+import queue
 from src.calibration_manager import CalibrationManager
 from src.calibrate import calibrate_extrinsic
 from src.tracknet_detector import TrackNetDetector
+
+class VideoCaptureThreaded:
+    """多线程视频读取流，让 CPU 专门负责无缝喂图"""
+    def __init__(self, source):
+        self.cap = cv2.VideoCapture(source)
+        self.q = queue.Queue(maxsize=3)
+        self.stopped = False
+        self.t = Thread(target=self.update, args=())
+        self.t.daemon = True
+
+    def start(self):
+        if not self.cap.isOpened():
+            return False
+        self.t.start()
+        return True
+
+    def update(self):
+        while not self.stopped:
+            if not self.q.full():
+                ret, frame = self.cap.read()
+                if not ret:
+                    self.stop()
+                    return
+                self.q.put((ret, frame))
+            else:
+                time.sleep(0.01)
+
+    def read(self):
+        if self.stopped and self.q.empty():
+            return False, None
+        return self.q.get()
+
+    def stop(self):
+        self.stopped = True
+        self.cap.release()
 
 def main():
     parser = argparse.ArgumentParser(description="Tennis Trajectory Demo")
@@ -27,7 +64,6 @@ def main():
         is_3d_ready = True
     else:
         print("Warning: No valid extrinsic calibration found. Running in 2D only mode.")
-        print("Please point camera at the court markers and press 'r' to calibrate.")
 
     # Load 2D Detector (TrackNet)
     device_to_use = 'cuda' if torch.cuda.is_available() else 'cpu'
@@ -35,19 +71,18 @@ def main():
     detector = TrackNetDetector(model_path=args.model, device=device_to_use)
     
     source = args.video if args.video else args.device
-    cap = cv2.VideoCapture(source)
-    if not cap.isOpened():
+    cap = VideoCaptureThreaded(source)
+    if not cap.start():
         print(f"Error: Cannot open source {source}")
         return
 
-    print("\nStarting live demo.")
-    print("Press 'q' to quit.")
-    print("Press 'r' to recalibrate extrinsics (hot update).")
+    print("\nStarting live demo (Multi-threaded Pipeline).")
+    print("Press 'q' to quit, 'r' to recalibrate extrinsics (hot update).")
 
     while True:
         start_time = time.time()
         ret, frame = cap.read()
-        if not ret:
+        if not ret or frame is None:
             print("End of video stream.")
             break
 
@@ -56,23 +91,19 @@ def main():
         
         # 2. Draw Detection
         if x_pred is not None and y_pred is not None:
-            # Draw circle on ball
-            cv2.circle(frame, (int(x_pred), int(y_pred)), 10, (0, 165, 255), -1) # Orange circle
+            cv2.circle(frame, (int(x_pred), int(y_pred)), 10, (0, 165, 255), -1)
             cv2.putText(frame, f"Ball: ({int(x_pred)}, {int(y_pred)})", (int(x_pred)+15, int(y_pred)-15), 
                         cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 165, 255), 2)
 
-        # Display calibration status overlay
+        # FPS overlay
         fps = 1.0 / (time.time() - start_time + 1e-5)
         status_text = f"3D VALID (Session: {session_id}) | FPS: {fps:.1f}" if is_3d_ready else f"2D ONLY (Press 'r' to calibrate) | FPS: {fps:.1f}"
         color = (0, 255, 0) if is_3d_ready else (0, 0, 255)
         
         cv2.putText(frame, status_text, (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.8, color, 2)
-        
         cv2.imshow("Tennis Trajectory Demo", frame)
         
-        # Delay adapted for video vs camera
-        delay = 1 if args.video else 1
-        key = cv2.waitKey(delay) & 0xFF
+        key = cv2.waitKey(1) & 0xFF
         if key == ord('q'):
             break
         elif key == ord('r'):
@@ -81,7 +112,6 @@ def main():
             cv2.imwrite(temp_img, frame)
             
             calibrate_extrinsic(temp_img)
-            
             rvec, tvec, session_id = manager.load_extrinsic()
             if rvec is not None:
                 print(f"Hot update successful. New Session: {session_id}")
@@ -90,7 +120,7 @@ def main():
                 print("Hot update failed. Falling back to 2D only.")
                 is_3d_ready = False
 
-    cap.release()
+    cap.stop()
     cv2.destroyAllWindows()
 
 if __name__ == "__main__":
