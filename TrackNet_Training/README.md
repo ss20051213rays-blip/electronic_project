@@ -20,17 +20,38 @@
    pip install -r requirements.txt
    ```
 
-2. **数据初始化与模型训练（一键脚本）**：
-   强烈建议直接运行本目录下特制的自动化 PowerShell 脚本：
-   ```bash
-   .\setup_and_train.ps1
-   ```
-   *该脚本将自动执行以下 3 步核心操作：*
-   - 将主项目的数据集挂载到 `datasets/trackNet/images`。
-   - 调用 `gt_gen.py` 生成 Ground Truth 目标热力图和供模型训练读取的 CSV 标签（此步骤完全靠 CPU 运算，可能需要几十分钟）。
-   - 自动调用 `main.py` 开始基于显卡（GPU）的深度学习训练。
+2. **数据初始化与模型训练（PowerShell 终端执行）**：
+   你可以直接在你的 Windows PowerShell 终端中，逐行或一并复制运行以下代码块。这段代码会自动创建目录、利用 Junction 软链接挂载主项目的几十 GB 图片（避免重复占用硬盘），并开始生成热力图和启动训练：
 
-3. **期望的数据目录结构（脚本跑完后）**：
+   ```powershell
+   # 1. 激活你的虚拟环境 (假设是 tennis)
+   # conda activate tennis
+
+   # 2. 准备 TrackNet 必须的输出目录结构
+   $OutputFolder = "datasets/trackNet"
+   if (-not (Test-Path -Path $OutputFolder)) {
+       New-Item -ItemType Directory -Path $OutputFolder | Out-Null
+   }
+
+   # 3. 软链接挂载原项目中的 Dataset 图像，节省海量硬盘空间！
+   $TargetImages = "$OutputFolder/images"
+   $SourceImages = "../EE318_Tennis_Trajectory/data/Dataset"
+   if (-not (Test-Path -Path $TargetImages)) {
+       Write-Host "Creating Junction for Dataset images..."
+       New-Item -ItemType Junction -Path $TargetImages -Target $SourceImages | Out-Null
+   }
+
+   # 4. 生成 Ground Truth (高斯热力图和 CSV 标签)
+   # 注意：此步骤纯靠 CPU 运算遍历数万张图片，需要几十分钟耐心等待
+   Write-Host "Generating Ground Truth Heatmaps and Labels... (This might take a while)"
+   python gt_gen.py --path_input ../EE318_Tennis_Trajectory/data/Dataset --path_output ./datasets/trackNet
+
+   # 5. 开始基于 GPU 的深度学习训练!
+   Write-Host "Starting Training Pipeline..."
+   python main.py --batch_size 2 --num_epochs 100 --exp_id prune_retrain
+   ```
+
+3. **期望的数据目录结构（执行上述命令后）**：
 ```text
 datasets/trackNet
     ├── images/       <-- (由脚本创建的软链接，指向 EE318 主项目的 Dataset)
