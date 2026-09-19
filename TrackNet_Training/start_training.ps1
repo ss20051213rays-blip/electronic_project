@@ -16,7 +16,14 @@ if (-not (Test-Path -Path $TargetImages)) {
 Write-Host "Generating Ground Truth Heatmaps and Labels... (This might take a while)"
 python gt_gen.py --path_input ../EE318_Tennis_Trajectory/data/Dataset --path_output ./datasets/trackNet
 
-# 4. 开始基于 GPU 的深度学习训练! (已集成 tqdm 进度条)
-Write-Host "Starting Training Pipeline..."
-python main.py --batch_size 2 --num_epochs 100 --exp_id prune_retrain
+# 4. 开始基于 GPU 的剪枝微调训练! (已集成 tqdm 进度条)
+# 默认开启 30% 的突触剪枝 (--prune_amount 0.3)，并进行 100 轮训练以恢复精度
+Write-Host "Starting Pruning and Fine-tuning Pipeline..."
+python main.py --batch_size 2 --num_epochs 100 --exp_id prune_retrain --prune_amount 0.3
+
+# 5. 自动导出最终的纯净版剪枝模型
+Write-Host "Training finished! Exporting clean pruned model for EdgePC deployment..."
+python export_pruned.py --weights ./exps/prune_retrain/model_best.pt --output ./pruned_final_model.pt
+
+Write-Host "All Done! Your compressed model is saved as pruned_final_model.pt"
 
