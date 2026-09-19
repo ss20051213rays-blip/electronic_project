@@ -17,6 +17,7 @@ if __name__ == '__main__':
     parser.add_argument('--val_intervals', type=int, default=5, help='number of epochs to run validation')
     parser.add_argument('--steps_per_epoch', type=int, default=200, help='number of steps per one epoch')
     parser.add_argument('--resume', type=str, default='', help='path to .pt file to resume training from')
+    parser.add_argument('--prune_amount', type=float, default=0.0, help='Fraction of weights to prune (e.g. 0.3 for 30%)')
     args = parser.parse_args()
     
     train_dataset = trackNetDataset('train')
@@ -40,10 +41,20 @@ if __name__ == '__main__':
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     model = BallTrackerNet().to(device)
 
-    # Allow resuming from a checkpoint
+    import torch.nn.utils.prune as prune
+
+    # Allow resuming from a checkpoint (Base weights for pruning)
     if args.resume and os.path.exists(args.resume):
         print(f"Resuming training from {args.resume}...")
         model.load_state_dict(torch.load(args.resume))
+
+    # --- PRUNING LOGIC ---
+    if args.prune_amount > 0:
+        print(f"Applying L1 Unstructured Pruning: removing {args.prune_amount*100}% of weights...")
+        for module in model.modules():
+            if isinstance(module, torch.nn.Conv2d):
+                prune.l1_unstructured(module, name='weight', amount=args.prune_amount)
+        print("Pruning applied! Mask is active. Ready to fine-tune the sparse model.")
     
     exps_path = './exps/{}'.format(args.exp_id)
     tb_path = os.path.join(exps_path, 'plots')
