@@ -52,6 +52,7 @@ def main():
     parser.add_argument("--model", type=str, default="models/model_best.pt", help="Path to ONNX/PT model")
     # W4 EdgePC Acceleration: Skip frames and use LK Optical Flow
     parser.add_argument("--skip-frames", type=int, default=2, help="Number of frames to skip TrackNet and use LK flow (EdgePC acceleration)")
+    parser.add_argument("--max-fps", type=float, default=24.0, help="Maximum FPS limit (0 for unlimited)")
     args = parser.parse_args()
 
     manager = CalibrationManager(config_dir="config")
@@ -108,7 +109,7 @@ def main():
             # Use LK Optical Flow
             p1, st, err = cv2.calcOpticalFlowPyrLK(prev_gray, gray, last_ball_pos, None, **lk_params)
             if st[0][0] == 1: # Tracked successfully
-                x_pred, y_pred = p1[0][0], p1[0][1]
+                x_pred, y_pred = p1.ravel()
                 use_lk = True
                 last_ball_pos = np.array([[[x_pred, y_pred]]], dtype=np.float32)
             else:
@@ -135,9 +136,16 @@ def main():
             cv2.putText(frame, label, (int(x_pred)+15, int(y_pred)-15), 
                         cv2.FONT_HERSHEY_SIMPLEX, 0.6, color, 2)
 
+        # FPS Limiter (e.g. lock to 24 FPS)
+        elapsed = time.time() - start_time
+        if args.max_fps > 0:
+            target_delay = 1.0 / args.max_fps
+            if elapsed < target_delay:
+                time.sleep(target_delay - elapsed)
+        
         # FPS overlay
-        fps = 1.0 / (time.time() - start_time + 1e-5)
-        status_text = f"3D VALID (Session: {session_id}) | FPS: {fps:.1f}" if is_3d_ready else f"2D ONLY (Press 'r' to calibrate) | FPS: {fps:.1f}"
+        actual_fps = 1.0 / (time.time() - start_time + 1e-5)
+        status_text = f"3D VALID (Session: {session_id}) | FPS: {actual_fps:.1f}" if is_3d_ready else f"2D ONLY (Press 'r' to calibrate) | FPS: {actual_fps:.1f}"
         color = (0, 255, 0) if is_3d_ready else (0, 0, 255)
         
         cv2.putText(frame, status_text, (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.8, color, 2)
