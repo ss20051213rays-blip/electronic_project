@@ -43,27 +43,37 @@ if __name__ == '__main__':
 
     import torch.nn.utils.prune as prune
 
-    # Allow resuming from a checkpoint (Base weights for pruning)
+    # --- RESUME & PRUNING LOGIC ---
+    is_pruned = False
     if args.resume and os.path.exists(args.resume):
         print(f"Resuming training from {args.resume}...")
-        model.load_state_dict(torch.load(args.resume))
+        state = torch.load(args.resume, map_location=device)
+        is_pruned = any('weight_mask' in k for k in state.keys())
+        
+        if is_pruned:
+            print("Detected pruned checkpoint. Applying dummy hooks to match state_dict keys...")
+            for name, module in model.named_modules():
+                if isinstance(module, torch.nn.Conv2d):
+                    if 'conv1.' not in name and 'conv18.' not in name:
+                        prune.l1_unstructured(module, name='weight', amount=0.0)
+        
+        model.load_state_dict(state)
 
-    # --- PRUNING LOGIC ---
-    if args.prune_amount > 0:
+    if args.prune_amount > 0 and not is_pruned:
         print(f"Applying Global L1 Unstructured Pruning: removing {args.prune_amount*100}% of weights globally...")
         parameters_to_prune = []
         for name, module in model.named_modules():
             if isinstance(module, torch.nn.Conv2d):
-                # Exclude first and last layers to preserve critical feature extraction and output mapping
                 if 'conv1.' not in name and 'conv18.' not in name:
                     parameters_to_prune.append((module, 'weight'))
-        
         prune.global_unstructured(
             parameters_to_prune,
             pruning_method=prune.L1Unstructured,
             amount=args.prune_amount
         )
         print("Global pruning applied! Mask is active. Ready to fine-tune the sparse model.")
+    elif is_pruned:
+        print("Model is already pruned (loaded from checkpoint). Continuing fine-tuning.")
     
     exps_path = './exps/{}'.format(args.exp_id)
     tb_path = os.path.join(exps_path, 'plots')
