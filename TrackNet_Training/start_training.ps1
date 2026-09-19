@@ -1,7 +1,3 @@
-# 0. 激活 Conda 虚拟环境
-Write-Host "Activating Conda Environment 'tennis'..."
-conda activate tennis
-
 # 1. 准备 TrackNet 必须的输出目录结构
 $OutputFolder = "datasets/trackNet"
 if (-not (Test-Path -Path $OutputFolder)) {
