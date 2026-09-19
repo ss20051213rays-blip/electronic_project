@@ -50,11 +50,20 @@ if __name__ == '__main__':
 
     # --- PRUNING LOGIC ---
     if args.prune_amount > 0:
-        print(f"Applying L1 Unstructured Pruning: removing {args.prune_amount*100}% of weights...")
-        for module in model.modules():
+        print(f"Applying Global L1 Unstructured Pruning: removing {args.prune_amount*100}% of weights globally...")
+        parameters_to_prune = []
+        for name, module in model.named_modules():
             if isinstance(module, torch.nn.Conv2d):
-                prune.l1_unstructured(module, name='weight', amount=args.prune_amount)
-        print("Pruning applied! Mask is active. Ready to fine-tune the sparse model.")
+                # Exclude first and last layers to preserve critical feature extraction and output mapping
+                if 'conv1.' not in name and 'conv18.' not in name:
+                    parameters_to_prune.append((module, 'weight'))
+        
+        prune.global_unstructured(
+            parameters_to_prune,
+            pruning_method=prune.L1Unstructured,
+            amount=args.prune_amount
+        )
+        print("Global pruning applied! Mask is active. Ready to fine-tune the sparse model.")
     
     exps_path = './exps/{}'.format(args.exp_id)
     tb_path = os.path.join(exps_path, 'plots')
