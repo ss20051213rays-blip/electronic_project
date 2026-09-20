@@ -121,8 +121,10 @@ class TrackNetDetector:
         target_shape = (360, 640)
         crop_size = 256
         if roi_center is not None:
-            # roi_center is in 1280x720, map to 640x360
-            cx, cy = int(roi_center[0] / self.scale), int(roi_center[1] / self.scale)
+            # roi_center is in native frame resolution (e.g. 1920x1080)
+            orig_h, orig_w = frame.shape[:2]
+            cx = int(roi_center[0] * 640 / orig_w)
+            cy = int(roi_center[1] * 360 / orig_h)
             
             x1 = max(0, cx - crop_size // 2)
             y1 = max(0, cy - crop_size // 2)
