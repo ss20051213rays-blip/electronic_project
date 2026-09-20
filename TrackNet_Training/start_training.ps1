@@ -1,3 +1,7 @@
+# 0. 无论从哪个目录运行此脚本，强制将工作目录切换到脚本所在的 TrackNet_Training 文件夹
+$ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+Set-Location -Path $ScriptDir
+
 # 1. 准备 TrackNet 必须的输出目录结构
 $OutputFolder = "datasets/trackNet"
 if (-not (Test-Path -Path $OutputFolder)) {
