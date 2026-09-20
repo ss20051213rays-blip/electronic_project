@@ -18,48 +18,24 @@ except ImportError:
 
 def postprocess(feature_map, scale=2, shape=(360, 640)):
     """
-    Postprocess the feature map to find the ball center using confidence threshold.
+    Postprocess the feature map to find the ball center.
+    Simply finds the peak pixel - the ball is tiny in the heatmap so
+    the highest-confidence pixel IS the ball center.
     """
-    # Find the maximum confidence value in the heatmap
     max_conf = int(np.max(feature_map))
     
     if max_conf < 100:
-        # Confidence too low, reject
         return None, None, max_conf
 
     feature_map = feature_map.reshape(shape)
     
-    # Use dynamic thresholding to catch blurry hits, but keep a noise floor
-    thresh_val = max(80, int(max_conf * 0.5))
-    ret, heatmap = cv2.threshold(feature_map.astype(np.uint8), thresh_val, 255, cv2.THRESH_BINARY)
+    # Find the single highest-confidence pixel
+    _, _, _, maxLoc = cv2.minMaxLoc(feature_map.astype(np.float32))
+    cx, cy = maxLoc  # (x, y) in heatmap coords
     
-    contours, _ = cv2.findContours(heatmap, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    x = cx * scale
+    y = cy * scale
     
-    x, y = None, None
-    if contours:
-        # Find the pixel with the absolute highest confidence
-        _, _, _, maxLoc = cv2.minMaxLoc(feature_map)
-        target_max_x, target_max_y = maxLoc
-        
-        # Select the contour that contains the maxLoc (or is closest to it)
-        best_contour = None
-        for cnt in contours:
-            # cv2.pointPolygonTest returns >= 0 if point is inside or on edge
-            if cv2.pointPolygonTest(cnt, (target_max_x, target_max_y), False) >= 0:
-                best_contour = cnt
-                break
-                
-        # Fallback to the contour with the highest peak if pointPolygonTest fails (e.g. weird shapes)
-        if best_contour is None:
-            best_contour = max(contours, key=lambda c: np.max(feature_map[c[:, 0, 1], c[:, 0, 0]]))
-            
-        M = cv2.moments(best_contour)
-        if M["m00"] != 0:
-            cx = int(M["m10"] / M["m00"])
-            cy = int(M["m01"] / M["m00"])
-            x = cx * scale
-            y = cy * scale
-            
     return x, y, max_conf
 
 

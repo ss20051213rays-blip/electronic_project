@@ -9,7 +9,6 @@ import threading
 import queue
 import torch
 from threading import Thread
-import queue
 from src.calibration_manager import CalibrationManager
 from src.calibrate import calibrate_extrinsic
 from src.tracknet_detector import TrackNetDetector
@@ -94,7 +93,7 @@ def main():
     cv2.namedWindow("Tennis Trajectory Demo", cv2.WINDOW_NORMAL)
     cv2.resizeWindow("Tennis Trajectory Demo", 1280, 720)
 
-    # LK Optical Flow params (Velocity-Compensated)
+    # LK Optical Flow params
     lk_params = dict(winSize=(31, 31),
                      maxLevel=2,
                      criteria=(cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 10, 0.03))
@@ -105,34 +104,35 @@ def main():
     # --- ASYNC TRACKING SETUP ---
     task_queue = queue.Queue(maxsize=1)
     result_queue = queue.Queue(maxsize=1)
+    ai_busy = threading.Event()  # Set when AI worker is busy
     
     def ai_worker():
         while True:
             task = task_queue.get()
             if task is None:
-                break # Poison pill to exit
-            idx, gray2, gray1, gray0, orig_size = task
+                break  # Poison pill to exit
+            ai_busy.set()
+            idx, f2, f1, f0, orig_size = task
             start_ai = time.time()
-            # Disable ROI completely: always run Full Frame (640x360) to maintain global context and prevent losing the ball during fast direction changes (hits)
-            x, y, conf = detector.process_3_frames(gray2, gray1, gray0, roi_center=None, orig_size=orig_size)
+            x, y, conf = detector.process_3_frames(f2, f1, f0, roi_center=None, orig_size=orig_size)
             ai_cost = (time.time() - start_ai) * 1000
             
-            # Put result back (force overwrite if full to avoid stalling)
+            # Force overwrite old result
             while not result_queue.empty():
                 try: result_queue.get_nowait()
                 except: pass
             result_queue.put((idx, x, y, conf, ai_cost))
-            
-            # Thermal throttling cooldown for EdgePC (10ms)
-            time.sleep(0.01)
+            ai_busy.clear()
 
     worker = threading.Thread(target=ai_worker, daemon=True)
     worker.start()
     
-    # Time-Machine Buffer
-    frame_history = {} # idx: {'gray': gray_img, 'rgb_resized': resized}
-    current_ball_pos = None # Tracker state [[x, y]]
-    ball_velocity = np.array([[[0.0, 0.0]]], dtype=np.float32) # Velocity compensation state
+    # Tracking state
+    prev_gray = None
+    current_ball_pos = None   # np.array [[[x, y]]] in original resolution
+    lk_coast_count = 0        # How many consecutive frames LK has failed
+    MAX_LK_COAST = 3          # Max frames to coast before giving up
+    ai_last_frame_idx = 0     # Frame index of the last AI result we consumed
     
     while True:
         start_time = time.time()
@@ -145,95 +145,72 @@ def main():
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
         rgb_resized = cv2.resize(frame, (640, 360))
         orig_size = (frame.shape[1], frame.shape[0])
-        
-        frame_history[frame_count] = {'gray': gray, 'rgb_resized': rgb_resized}
-        
-        # Memory Leak Prevention: keep only last 60 frames
-        if frame_count > 60:
-            del frame_history[frame_count - 60]
 
-        # 1. Async Result Processing (Time-Machine Catch-up)
+        # 1. Check for AI result
         if not result_queue.empty():
             ai_idx, ai_x, ai_y, ai_conf, ai_cost = result_queue.get()
-            if frame_count % 15 <= 5: # Print occasionally
-                print(f"[Profiler] AI Thread | Engine: CNN (Full Frame) | Cost: {ai_cost:.1f} ms | Drift corrected at frame {ai_idx}")
+            if frame_count % 10 == 0:
+                print(f"[Profiler] AI cost: {ai_cost:.0f}ms | conf: {ai_conf} | frame gap: {frame_count - ai_idx}")
             
             if ai_conf > 100 and ai_x is not None and ai_y is not None:
-                # Time-machine catch up
-                temp_pos = np.array([[[float(ai_x), float(ai_y)]]], dtype=np.float32)
-                temp_vel = np.array([[[0.0, 0.0]]], dtype=np.float32)
-                
-                catch_up_success = True
-                for i in range(ai_idx, frame_count - 1):
-                    if i not in frame_history or (i+1) not in frame_history:
-                        continue
-                    prev_g = frame_history[i]['gray']
-                    curr_g = frame_history[i+1]['gray']
-                    
-                    next_pos_guess = temp_pos + temp_vel
-                    p1, st, err = cv2.calcOpticalFlowPyrLK(
-                        prev_g, curr_g, temp_pos, next_pos_guess, 
-                        flags=cv2.OPTFLOW_USE_INITIAL_FLOW, **lk_params
-                    )
-                    
-                    if st[0][0] == 1:
-                        temp_vel = p1 - temp_pos
-                        temp_pos = p1
-                    else:
-                        # Coast blindly using velocity if LK fails (e.g. uniform background)
-                        temp_pos = next_pos_guess
-                        
-                if catch_up_success:
-                    current_ball_pos = temp_pos
-                    ball_velocity = temp_vel
-                else:
-                    current_ball_pos = None
-                    ball_velocity = np.array([[[0.0, 0.0]]], dtype=np.float32)
+                # Directly use AI result as ground truth position
+                current_ball_pos = np.array([[[float(ai_x), float(ai_y)]]], dtype=np.float32)
+                lk_coast_count = 0
+                ai_last_frame_idx = ai_idx
             else:
+                # AI says no ball found - reset tracking
                 current_ball_pos = None
-                ball_velocity = np.array([[[0.0, 0.0]]], dtype=np.float32)
+                lk_coast_count = 0
 
-        # 2. Synchronous LK Tracking for current frame display
+        # 2. LK Optical Flow tracking for the current frame
         x_draw, y_draw = None, None
-        if current_ball_pos is not None and frame_count - 1 in frame_history:
-            prev_gray = frame_history[frame_count - 1]['gray']
-            
-            next_pos_guess = current_ball_pos + ball_velocity
+        if current_ball_pos is not None and prev_gray is not None:
             p1, st, err = cv2.calcOpticalFlowPyrLK(
-                prev_gray, gray, current_ball_pos, next_pos_guess, 
-                flags=cv2.OPTFLOW_USE_INITIAL_FLOW, **lk_params
+                prev_gray, gray, current_ball_pos, None, **lk_params
             )
             
-            if st[0][0] == 1:
-                ball_velocity = p1 - current_ball_pos
+            if st is not None and st[0][0] == 1:
                 current_ball_pos = p1
+                lk_coast_count = 0
+                x_draw, y_draw = p1.ravel()
             else:
-                # Coast blindly using velocity
-                current_ball_pos = next_pos_guess
-                
-            x_draw, y_draw = current_ball_pos.ravel()
+                # LK failed - increment coast counter
+                lk_coast_count += 1
+                if lk_coast_count > MAX_LK_COAST:
+                    # Lost tracking, reset and wait for AI
+                    current_ball_pos = None
+                    lk_coast_count = 0
+                else:
+                    # Keep old position for a few frames (don't coast with velocity)
+                    x_draw, y_draw = current_ball_pos.ravel()
 
-        # 3. Feed the AI worker
-        if frame_count >= 3:
-            # Force clear the queue so the AI always gets the absolute freshest frame!
+        # 3. Build 3-frame buffer and feed AI worker when idle
+        if not hasattr(main, '_frame_buf'):
+            main._frame_buf = []
+        main._frame_buf.append(rgb_resized)
+        if len(main._frame_buf) > 3:
+            main._frame_buf = main._frame_buf[-3:]
+        
+        if len(main._frame_buf) >= 3 and not ai_busy.is_set():
             while not task_queue.empty():
                 try: task_queue.get_nowait()
                 except: pass
-                
             try:
-                g2 = frame_history[frame_count-2]['rgb_resized']
-                g1 = frame_history[frame_count-1]['rgb_resized']
-                g0 = frame_history[frame_count]['rgb_resized']
-                task_queue.put((frame_count, g2, g1, g0, orig_size))
-            except KeyError:
+                buf = main._frame_buf
+                task_queue.put_nowait((frame_count, buf[-3], buf[-2], buf[-1], orig_size))
+            except (queue.Full, IndexError):
                 pass
-                
+                         
         # 4. Draw Detection
         if x_draw is not None and y_draw is not None:
-            cv2.circle(frame, (int(x_draw), int(y_draw)), 10, (0, 255, 0), -1)
-            cv2.putText(frame, "LK Sync", (int(x_draw)+15, int(y_draw)-15), 
-                        cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 2)
-                        
+            ix, iy = int(x_draw), int(y_draw)
+            # Bounds check
+            h, w = frame.shape[:2]
+            if 0 <= ix < w and 0 <= iy < h:
+                cv2.circle(frame, (ix, iy), 10, (0, 255, 0), -1)
+                cv2.putText(frame, "Ball", (ix+15, iy-15), 
+                            cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 2)
+                         
         # 5. FPS Limiter & Display
         elapsed_total = time.time() - start_time
         if args.max_fps > 0:
@@ -252,6 +229,8 @@ def main():
         
         cv2.putText(frame, status_text, (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.8, color, 2)
         cv2.imshow("Tennis Trajectory Demo", frame)
+        
+        prev_gray = gray
         
         key = cv2.waitKey(wait_time) & 0xFF
 
