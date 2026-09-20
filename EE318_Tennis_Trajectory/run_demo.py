@@ -130,10 +130,14 @@ def main():
         tn_x, tn_y, tn_conf = detector.process_frame(frame, skip_inference=use_lk)
         
         if not use_lk:
-            x_pred, y_pred, conf = tn_x, tn_y, tn_conf
-            if x_pred is not None:
+            if tn_x is not None and tn_y is not None:
+                orig_h, orig_w = frame.shape[:2]
+                x_pred = int(tn_x * orig_w / 1280)
+                y_pred = int(tn_y * orig_h / 720)
+                conf = tn_conf
                 last_ball_pos = np.array([[[x_pred, y_pred]]], dtype=np.float32)
             else:
+                x_pred, y_pred, conf = None, None, tn_conf
                 last_ball_pos = None
 
         prev_gray = gray
