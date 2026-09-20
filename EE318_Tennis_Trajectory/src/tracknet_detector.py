@@ -78,20 +78,29 @@ class TrackNetDetector:
                 self.model = None
                 return
         else:
-            if BallTrackerNet is None:
-                print("[Warning] TrackNet model not found. Please clone the repository properly.")
-                self.model = None
-                return
-
-            self.model = BallTrackerNet().to(self.device)
-            self.model.eval()
-            
             if model_path and Path(model_path).exists():
                 print(f"[Info] Loading PyTorch weights from {model_path}")
-                state_dict = torch.load(model_path, map_location=self.device)
-                self.model.load_state_dict(state_dict)
+                loaded = torch.load(model_path, map_location=self.device)
+                if isinstance(loaded, torch.nn.Module):
+                    print("[Info] Detected full model object (e.g. from structural pruning).")
+                    self.model = loaded.to(self.device)
+                else:
+                    if BallTrackerNet is None:
+                        print("[Warning] TrackNet model not found. Please clone the repository properly.")
+                        self.model = None
+                        return
+                    print("[Info] Detected state_dict. Loading into base BallTrackerNet architecture.")
+                    self.model = BallTrackerNet().to(self.device)
+                    self.model.load_state_dict(loaded)
+                
+                self.model.eval()
             else:
                 print("[Warning] No valid model weights provided. Operating in dummy/untrained mode!")
+                if BallTrackerNet is not None:
+                    self.model = BallTrackerNet().to(self.device)
+                    self.model.eval()
+                else:
+                    self.model = None
                 
     def process_frame(self, frame, skip_inference=False, roi_center=None):
         """

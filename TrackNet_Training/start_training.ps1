@@ -34,7 +34,7 @@ python main.py --batch_size 2 --num_epochs 100 --exp_id prune_retrain --structur
 
 # 5. 自动导出最终的纯净版剪枝模型
 Write-Host "Training finished! Exporting physically shrunk model for EdgePC deployment..."
-Copy-Item -Path "./exps/prune_retrain/model_best.pt" -Destination "./tracknet_pruned_struct.pt" -Force
+Copy-Item -Path "./exps/prune_retrain/model_best.pt" -Destination "../models/tracknet_pruned_struct.pt" -Force
 
 Write-Host "All Done! Your compressed model is saved as tracknet_pruned_struct.pt"
 
