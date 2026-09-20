@@ -80,7 +80,7 @@ class TrackNetDetector:
         else:
             if model_path and Path(model_path).exists():
                 print(f"[Info] Loading PyTorch weights from {model_path}")
-                loaded = torch.load(model_path, map_location=self.device)
+                loaded = torch.load(model_path, map_location=self.device, weights_only=False)
                 if isinstance(loaded, torch.nn.Module):
                     print("[Info] Detected full model object (e.g. from structural pruning).")
                     self.model = loaded.to(self.device)

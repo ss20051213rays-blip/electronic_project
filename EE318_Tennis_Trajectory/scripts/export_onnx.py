@@ -16,7 +16,7 @@ except ImportError:
 def export_to_onnx(model_path, onnx_path, use_fp16=False):
     device = 'cpu'
     print(f"Loading weights from {model_path}...")
-    loaded = torch.load(model_path, map_location=device)
+    loaded = torch.load(model_path, map_location=device, weights_only=False)
     if isinstance(loaded, torch.nn.Module):
         print("Detected full model object (e.g. from structural pruning).")
         model = loaded.to(device)
