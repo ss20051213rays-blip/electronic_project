@@ -23,7 +23,7 @@ def postprocess(feature_map, scale=2, shape=(360, 640)):
     # Find the maximum confidence value in the heatmap
     max_conf = int(np.max(feature_map))
     
-    if max_conf < 150:
+    if max_conf < 200:
         # Confidence too low, reject
         return None, None, max_conf
 
@@ -179,9 +179,9 @@ class TrackNetDetector:
         
         # Simple Outlier Rejection / Tracking Filter
         if x_pred is not None and y_pred is not None:
-            if self.last_pos is not None and self.missing_frames < 5:
+            if self.last_pos is not None and self.missing_frames < 10:
                 dist = ((x_pred - self.last_pos[0])**2 + (y_pred - self.last_pos[1])**2)**0.5
-                if dist > 250: # Teleportation detected, likely a false positive
+                if dist > 400: # Teleportation detected, likely a false positive (e.g. tracking a head)
                     self.missing_frames += 1
                     return None, None, conf
             self.last_pos = (x_pred, y_pred)
