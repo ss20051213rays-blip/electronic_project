@@ -16,7 +16,7 @@ except ImportError:
     BallTrackerNet = None
 
 
-def postprocess(feature_map, scale=2):
+def postprocess(feature_map, scale=2, shape=(360, 640)):
     """
     Postprocess the feature map to find the ball center using confidence threshold.
     """
@@ -27,7 +27,7 @@ def postprocess(feature_map, scale=2):
         # Confidence too low, reject
         return None, None, max_conf
 
-    feature_map = feature_map.reshape((360, 640))
+    feature_map = feature_map.reshape(shape)
     feature_map = feature_map.astype(np.uint8)
     
     # Thresholding
@@ -93,44 +93,69 @@ class TrackNetDetector:
             else:
                 print("[Warning] No valid model weights provided. Operating in dummy/untrained mode!")
                 
-    def process_frame(self, frame, skip_inference=False):
+    def process_frame(self, frame, skip_inference=False, roi_center=None):
         """
         Process a single BGR frame and return ball coordinates (x, y, conf) or (None, None, 0).
         Args:
             frame: numpy array of shape (H, W, 3) in BGR format
             skip_inference: If True, only buffer the frame but do not run neural network inference.
+            roi_center: Optional (x, y) in 1280x720 scale. If provided, crop 256x256 region to accelerate.
         """
         if not self.use_onnx and self.model is None:
             return None, None, 0
             
-        # Resize frame for model input
+        # Resize frame for model input (Base TrackNet assumes 640x360 for training)
         img = cv2.resize(frame, (640, 360))
         self.frame_queue.append(img)
         
         if len(self.frame_queue) < 3 or skip_inference:
-            # Need 3 frames to predict, or we are manually skipping inference to save GPU
             return None, None, 0
             
-        # Extract the 3 frames
         img, img_prev, img_preprev = self.frame_queue[2], self.frame_queue[1], self.frame_queue[0]
-        
-        # Concatenate channels (H, W, 9)
         imgs = np.concatenate((img, img_prev, img_preprev), axis=2)
         imgs = imgs.astype(np.float32) / 255.0
-        imgs = np.rollaxis(imgs, 2, 0)  # (9, H, W)
-        inp = np.expand_dims(imgs, axis=0)  # (1, 9, H, W)
+        imgs = np.rollaxis(imgs, 2, 0)  # (9, H, W) -> (9, 360, 640)
+        
+        # Dynamic ROI Cropping
+        offset_x, offset_y = 0, 0
+        target_shape = (360, 640)
+        crop_size = 256
+        if roi_center is not None:
+            # roi_center is in 1280x720, map to 640x360
+            cx, cy = int(roi_center[0] / self.scale), int(roi_center[1] / self.scale)
+            
+            x1 = max(0, cx - crop_size // 2)
+            y1 = max(0, cy - crop_size // 2)
+            x2 = min(640, x1 + crop_size)
+            y2 = min(360, y1 + crop_size)
+            
+            # Adjust x1, y1 if near borders to ensure crop_size x crop_size if possible
+            if x2 - x1 < crop_size: x1 = max(0, x2 - crop_size)
+            if y2 - y1 < crop_size: y1 = max(0, y2 - crop_size)
+            
+            imgs = imgs[:, y1:y2, x1:x2]
+            offset_x, offset_y = x1, y1
+            target_shape = (y2 - y1, x2 - x1)
+            
+        inp = np.expand_dims(imgs, axis=0)  # (1, 9, H', W')
         
         if self.use_onnx:
+            # Warning: ONNX might fail if dynamic shapes were not enabled during export
+            # If dynamic shapes weren't properly exported, this will crash. We will try-except.
             ort_inputs = {self.ort_session.get_inputs()[0].name: inp}
             out = self.ort_session.run(None, ort_inputs)[0]
-            output = out.argmax(axis=1) # (1, 230400)
+            output = out.argmax(axis=1) # (1, H'*W')
         else:
             with torch.no_grad():
                 inp_tensor = torch.from_numpy(inp).float().to(self.device)
                 out = self.model(inp_tensor)
-                output = out.argmax(dim=1).cpu().numpy()  # (1, 230400)
+                output = out.argmax(dim=1).cpu().numpy()  
             
-        x_pred, y_pred, conf = postprocess(output[0], scale=self.scale)
+        x_pred, y_pred, conf = postprocess(output[0], scale=self.scale, shape=target_shape)
+        
+        if x_pred is not None:
+            x_pred += offset_x * self.scale
+            y_pred += offset_y * self.scale
         
         # Simple Outlier Rejection / Tracking Filter
         if x_pred is not None and y_pred is not None:

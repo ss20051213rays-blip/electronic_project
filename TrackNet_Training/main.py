@@ -17,7 +17,7 @@ if __name__ == '__main__':
     parser.add_argument('--val_intervals', type=int, default=5, help='number of epochs to run validation')
     parser.add_argument('--steps_per_epoch', type=int, default=200, help='number of steps per one epoch')
     parser.add_argument('--resume', type=str, default='', help='path to .pt file to resume training from')
-    parser.add_argument('--prune_amount', type=float, default=0.0, help='Fraction of weights to prune (e.g. 0.3 for 30%)')
+    parser.add_argument('--structured_prune', type=float, default=0.0, help='Fraction of channels to physically prune (e.g. 0.3 for 30%)')
     args = parser.parse_args()
     
     train_dataset = trackNetDataset('train')
@@ -41,39 +41,49 @@ if __name__ == '__main__':
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     model = BallTrackerNet().to(device)
 
-    import torch.nn.utils.prune as prune
+    is_structured_pruned = False
 
-    # --- RESUME & PRUNING LOGIC ---
-    is_pruned = False
     if args.resume and os.path.exists(args.resume):
         print(f"Resuming training from {args.resume}...")
         state = torch.load(args.resume, map_location=device)
-        is_pruned = any('weight_mask' in k for k in state.keys())
         
-        if is_pruned:
-            print("Detected pruned checkpoint. Applying dummy hooks to match state_dict keys...")
-            for name, module in model.named_modules():
-                if isinstance(module, torch.nn.Conv2d):
-                    if 'conv1.' not in name and 'conv18.' not in name:
-                        prune.l1_unstructured(module, name='weight', amount=0.0)
-        
-        model.load_state_dict(state)
+        # Check if the loaded object is an entire model (structured pruning) or just state_dict
+        if isinstance(state, torch.nn.Module):
+            model = state
+            is_structured_pruned = True
+            print("Loaded physically pruned model architecture and weights.")
+        else:
+            model.load_state_dict(state)
 
-    if args.prune_amount > 0 and not is_pruned:
-        print(f"Applying Global L1 Unstructured Pruning: removing {args.prune_amount*100}% of weights globally...")
-        parameters_to_prune = []
-        for name, module in model.named_modules():
-            if isinstance(module, torch.nn.Conv2d):
-                if 'conv1.' not in name and 'conv18.' not in name:
-                    parameters_to_prune.append((module, 'weight'))
-        prune.global_unstructured(
-            parameters_to_prune,
-            pruning_method=prune.L1Unstructured,
-            amount=args.prune_amount
+    if args.structured_prune > 0 and not is_structured_pruned:
+        print(f"Applying True Structured Pruning: removing {args.structured_prune*100}% of channels globally...")
+        try:
+            import torch_pruning as tp
+        except ImportError:
+            print("[Error] torch-pruning is not installed. Please install it to use structured pruning.")
+            import sys; sys.exit(1)
+            
+        example_inputs = torch.randn(1, 9, 360, 640).to(device)
+        imp = tp.importance.MagnitudeImportance(p=2)
+        
+        ignored_layers = []
+        for m in model.modules():
+            # Don't prune the final classification output layer
+            if isinstance(m, torch.nn.Conv2d) and m.out_channels == 256 and m.in_channels == 64:
+                ignored_layers.append(m)
+                
+        pruner = tp.pruner.MagnitudePruner(
+            model,
+            example_inputs,
+            importance=imp,
+            ch_sparsity=args.structured_prune,
+            ignored_layers=ignored_layers,
         )
-        print("Global pruning applied! Mask is active. Ready to fine-tune the sparse model.")
-    elif is_pruned:
-        print("Model is already pruned (loaded from checkpoint). Continuing fine-tuning.")
+        
+        # Perform structured pruning
+        pruner.step()
+        print("Structured pruning complete! Model architecture physically shrunk. Ready for Fine-tuning.")
+        is_structured_pruned = True
     
     exps_path = './exps/{}'.format(args.exp_id)
     tb_path = os.path.join(exps_path, 'plots')
@@ -101,5 +111,12 @@ if __name__ == '__main__':
             log_writer.add_scalar('Val/f1', f1, epoch)
             if f1 > val_best_metric:
                 val_best_metric = f1
-                torch.save(model.state_dict(), model_best_path)           
-            torch.save(model.state_dict(), model_last_path)
+                if is_structured_pruned:
+                    torch.save(model, model_best_path)
+                else:
+                    torch.save(model.state_dict(), model_best_path)           
+            
+            if is_structured_pruned:
+                torch.save(model, model_last_path)
+            else:
+                torch.save(model.state_dict(), model_last_path)

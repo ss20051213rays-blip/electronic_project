@@ -127,7 +127,12 @@ def main():
                 
         # To save GPU compute on EdgePC, if we used LK successfully, we skip the heavy neural network forward pass.
         # But we must still call process_frame(skip_inference=True) to keep the internal 3-frame buffer populated.
-        tn_x, tn_y, tn_conf = detector.process_frame(frame, skip_inference=use_lk)
+        
+        roi = None
+        if last_ball_pos is not None:
+            roi = (last_ball_pos[0][0][0], last_ball_pos[0][0][1])
+            
+        tn_x, tn_y, tn_conf = detector.process_frame(frame, skip_inference=use_lk, roi_center=roi)
         
         if not use_lk:
             if tn_x is not None and tn_y is not None:

@@ -13,17 +13,24 @@ except ImportError:
     print("Cannot import BallTrackerNet. Make sure tracknet_pytorch is available.")
     sys.exit(1)
 
-def export_to_onnx(model_path, onnx_path):
+def export_to_onnx(model_path, onnx_path, use_fp16=False):
     device = 'cpu'
     model = BallTrackerNet().to(device)
     
     print(f"Loading weights from {model_path}...")
     state_dict = torch.load(model_path, map_location=device)
     model.load_state_dict(state_dict)
+    
+    if use_fp16:
+        print("Converting model to FP16...")
+        model = model.half()
+        
     model.eval()
 
     # TrackNet takes 3 concatenated frames: [batch_size, 9, 360, 640]
     dummy_input = torch.randn(1, 9, 360, 640, device=device)
+    if use_fp16:
+        dummy_input = dummy_input.half()
 
     print(f"Exporting to ONNX: {onnx_path}...")
     # Export the model
@@ -36,7 +43,10 @@ def export_to_onnx(model_path, onnx_path):
         do_constant_folding=True,
         input_names=['input_frames'],
         output_names=['heatmap'],
-        dynamic_axes={'input_frames': {0: 'batch_size'}, 'heatmap': {0: 'batch_size'}}
+        dynamic_axes={
+            'input_frames': {0: 'batch_size', 2: 'height', 3: 'width'}, 
+            'heatmap': {0: 'batch_size', 2: 'spatial_dim'}
+        }
     )
     print("ONNX export complete! The model is now ready for hardware acceleration (e.g., TensorRT via ONNX Runtime).")
 
@@ -45,9 +55,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument('--weights', default='../models/tracknet_full.pt', help='Path to PyTorch weights')
     parser.add_argument('--output', default='../models/tracknet_full.onnx', help='Path to save ONNX model')
+    parser.add_argument('--fp16', action='store_true', help='Export model to FP16 format for half size and faster inference')
     args = parser.parse_args()
     
     weights_path = (current_dir / args.weights).resolve()
     onnx_path = (current_dir / args.output).resolve()
-    export_to_onnx(weights_path, onnx_path)
+    
+    if args.fp16 and not str(onnx_path).endswith('_fp16.onnx'):
+        # Automatically append _fp16 to output name if not specified
+        onnx_path = onnx_path.with_name(onnx_path.stem + "_fp16.onnx")
+        
+    export_to_onnx(weights_path, onnx_path, args.fp16)
 
