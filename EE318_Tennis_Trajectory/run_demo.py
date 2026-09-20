@@ -158,7 +158,7 @@ def main():
             if frame_count % 15 <= 5: # Print occasionally
                 print(f"[Profiler] AI Thread | Engine: CNN ({roi_mode}) | Cost: {ai_cost:.1f} ms | Drift corrected at frame {ai_idx}")
             
-            if ai_conf > 200 and ai_x is not None and ai_y is not None:
+            if ai_conf > 180 and ai_x is not None and ai_y is not None:
                 # Time-machine catch up
                 temp_pos = np.array([[[float(ai_x), float(ai_y)]]], dtype=np.float32)
                 temp_vel = np.array([[[0.0, 0.0]]], dtype=np.float32)
@@ -180,8 +180,8 @@ def main():
                         temp_vel = p1 - temp_pos
                         temp_pos = p1
                     else:
-                        catch_up_success = False
-                        break
+                        # Coast blindly using velocity if LK fails (e.g. uniform background)
+                        temp_pos = next_pos_guess
                         
                 if catch_up_success:
                     current_ball_pos = temp_pos
@@ -207,10 +207,11 @@ def main():
             if st[0][0] == 1:
                 ball_velocity = p1 - current_ball_pos
                 current_ball_pos = p1
-                x_draw, y_draw = p1.ravel()
             else:
-                current_ball_pos = None
-                ball_velocity = np.array([[[0.0, 0.0]]], dtype=np.float32)
+                # Coast blindly using velocity
+                current_ball_pos = next_pos_guess
+                
+            x_draw, y_draw = current_ball_pos.ravel()
 
         # 3. Feed the AI worker
         if frame_count >= 3:
