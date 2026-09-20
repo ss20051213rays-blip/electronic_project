@@ -4,3 +4,9 @@ datasets/
 exps/
 *.pt
 *.onnx
+*.onnx.data
+
+# 允许同步最终发布的模型（只要单个文件不超过 GitHub 100MB 限制）
+!EE318_Tennis_Trajectory/models/*.pt
+!EE318_Tennis_Trajectory/models/*.onnx
+!EE318_Tennis_Trajectory/models/*.onnx.data

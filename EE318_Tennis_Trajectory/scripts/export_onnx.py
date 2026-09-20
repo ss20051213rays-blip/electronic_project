@@ -43,8 +43,8 @@ def export_to_onnx(model_path, onnx_path):
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
-    parser.add_argument('--weights', default='../models/model_best.pt', help='Path to PyTorch weights')
-    parser.add_argument('--output', default='../models/tracknet.onnx', help='Path to save ONNX model')
+    parser.add_argument('--weights', default='../models/tracknet_full.pt', help='Path to PyTorch weights')
+    parser.add_argument('--output', default='../models/tracknet_full.onnx', help='Path to save ONNX model')
     args = parser.parse_args()
     
     weights_path = (current_dir / args.weights).resolve()
