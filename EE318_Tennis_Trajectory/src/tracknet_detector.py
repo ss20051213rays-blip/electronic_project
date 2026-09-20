@@ -169,9 +169,13 @@ class TrackNetDetector:
             
         x_pred, y_pred, conf = postprocess(output[0], scale=self.scale, shape=target_shape)
         
-        if x_pred is not None:
+        if x_pred is not None and y_pred is not None:
             x_pred += offset_x * self.scale
             y_pred += offset_y * self.scale
+            
+            orig_w, orig_h = orig_size
+            x_pred = float(x_pred * orig_w / 1280.0)
+            y_pred = float(y_pred * orig_h / 720.0)
         
         # Simple Outlier Rejection / Tracking Filter
         if x_pred is not None and y_pred is not None:
