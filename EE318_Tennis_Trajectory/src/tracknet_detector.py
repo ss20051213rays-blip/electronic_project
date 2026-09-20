@@ -28,26 +28,38 @@ def postprocess(feature_map, scale=2, shape=(360, 640)):
         return None, None, max_conf
 
     feature_map = feature_map.reshape(shape)
-    feature_map = feature_map.astype(np.uint8)
     
-    # Thresholding
-    ret, heatmap = cv2.threshold(feature_map, 127, 255, cv2.THRESH_BINARY)
+    # Use dynamic thresholding to catch blurry hits, but keep a noise floor
+    thresh_val = max(80, int(max_conf * 0.5))
+    ret, heatmap = cv2.threshold(feature_map.astype(np.uint8), thresh_val, 255, cv2.THRESH_BINARY)
     
-    # Instead of HoughCircles, just find the center of mass of the largest contour
-    # or the peak pixel to be more robust than HoughCircles which can fail on shapes
     contours, _ = cv2.findContours(heatmap, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
     
     x, y = None, None
     if contours:
-        # Pick the largest contour (most likely the ball)
-        largest_contour = max(contours, key=cv2.contourArea)
-        M = cv2.moments(largest_contour)
+        # Find the pixel with the absolute highest confidence
+        _, _, _, maxLoc = cv2.minMaxLoc(feature_map)
+        target_max_x, target_max_y = maxLoc
+        
+        # Select the contour that contains the maxLoc (or is closest to it)
+        best_contour = None
+        for cnt in contours:
+            # cv2.pointPolygonTest returns >= 0 if point is inside or on edge
+            if cv2.pointPolygonTest(cnt, (target_max_x, target_max_y), False) >= 0:
+                best_contour = cnt
+                break
+                
+        # Fallback to the contour with the highest peak if pointPolygonTest fails (e.g. weird shapes)
+        if best_contour is None:
+            best_contour = max(contours, key=lambda c: np.max(feature_map[c[:, 0, 1], c[:, 0, 0]]))
+            
+        M = cv2.moments(best_contour)
         if M["m00"] != 0:
             cx = int(M["m10"] / M["m00"])
             cy = int(M["m01"] / M["m00"])
             x = cx * scale
             y = cy * scale
-
+            
     return x, y, max_conf
 
 
