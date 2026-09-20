@@ -1,2765 +1,0 @@
-
-pytorch2.11.0+cu128:˙¡
-∞
-input_frames
-conv1.block.0.weight
-conv1.block.0.biasconv2dnode_conv2d"Conv*
-kernel_shape@@†*
-group†*
-auto_pad"NOTSET†*
-	dilations@@†*
-strides@@†*
-pads@@@@†J∂
-	namespace®: model.BallTrackerNet/conv1: model.ConvBlock/conv1.block: torch.nn.modules.container.Sequential/conv1.block.0: torch.nn.modules.conv.Conv2d/conv2d: aten.conv2d.defaultJÆ
-pkg.torch.onnx.class_hierarchyã['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.conv.Conv2d', 'aten.conv2d.default']J¬
-pkg.torch.onnx.fx_nodeß%conv2d : [num_users=1] = call_function[target=torch.ops.aten.conv2d.default](args = (%x, %p_conv1_block_0_weight, %p_conv1_block_0_bias, [1, 1], [1, 1]), kwargs = {})JU
-pkg.torch.onnx.name_scopes7['', 'conv1', 'conv1.block', 'conv1.block.0', 'conv2d']Jﬂ
-pkg.torch.onnx.stack_trace¿File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 51, in forward
-    x = self.conv1(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\conv.py", line 553, in forward
-    return self._conv_forward(input, self.weight, self.bias)
-¿	
-conv2drelu	node_relu"ReluJ∂
-	namespace®: model.BallTrackerNet/conv1: model.ConvBlock/conv1.block: torch.nn.modules.container.Sequential/conv1.block.1: torch.nn.modules.activation.ReLU/relu: aten.relu.defaultJ∞
-pkg.torch.onnx.class_hierarchyç['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.activation.ReLU', 'aten.relu.default']JÉ
-pkg.torch.onnx.fx_nodei%relu : [num_users=1] = call_function[target=torch.ops.aten.relu.default](args = (%conv2d,), kwargs = {})JS
-pkg.torch.onnx.name_scopes5['', 'conv1', 'conv1.block', 'conv1.block.1', 'relu']J◊
-pkg.torch.onnx.stack_trace∏File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 51, in forward
-    x = self.conv1(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\activation.py", line 143, in forward
-    return F.relu(input, inplace=self.inplace)
-¶
-relu
-conv1.block.2.weight
-conv1.block.2.bias
-conv1.block.2.running_mean
-conv1.block.2.running_vargetitem,node__native_batch_norm_legit_no_training__0"BatchNormalization*
-epsilon¨≈'7†*
-momentumfff?†J¸
-	namespaceÓ: model.BallTrackerNet/conv1: model.ConvBlock/conv1.block: torch.nn.modules.container.Sequential/conv1.block.2: torch.nn.modules.batchnorm.BatchNorm2d/_native_batch_norm_legit_no_training: aten._native_batch_norm_legit_no_training.defaultJ÷
-pkg.torch.onnx.class_hierarchy≥['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.batchnorm.BatchNorm2d', 'aten._native_batch_norm_legit_no_training.default']J∫
-pkg.torch.onnx.fx_nodeü%_native_batch_norm_legit_no_training : [num_users=1] = call_function[target=torch.ops.aten._native_batch_norm_legit_no_training.default](args = (%relu, %p_conv1_block_2_weight, %p_conv1_block_2_bias, %b_conv1_block_2_running_mean, %b_conv1_block_2_running_var, 0.1, 1e-05), kwargs = {})Js
-pkg.torch.onnx.name_scopesU['', 'conv1', 'conv1.block', 'conv1.block.2', '_native_batch_norm_legit_no_training']J¿
-pkg.torch.onnx.stack_trace°File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 51, in forward
-    x = self.conv1(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\batchnorm.py", line 194, in forward
-    return F.batch_norm(
-ª
-getitem
-conv2.block.0.weight
-conv2.block.0.biasconv2d_1node_conv2d_1"Conv*
-kernel_shape@@†*
-group†*
-auto_pad"NOTSET†*
-	dilations@@†*
-strides@@†*
-pads@@@@†J∏
-	namespace™: model.BallTrackerNet/conv2: model.ConvBlock/conv2.block: torch.nn.modules.container.Sequential/conv2.block.0: torch.nn.modules.conv.Conv2d/conv2d_1: aten.conv2d.defaultJÆ
-pkg.torch.onnx.class_hierarchyã['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.conv.Conv2d', 'aten.conv2d.default']J 
-pkg.torch.onnx.fx_nodeØ%conv2d_1 : [num_users=1] = call_function[target=torch.ops.aten.conv2d.default](args = (%getitem, %p_conv2_block_0_weight, %p_conv2_block_0_bias, [1, 1], [1, 1]), kwargs = {})JW
-pkg.torch.onnx.name_scopes9['', 'conv2', 'conv2.block', 'conv2.block.0', 'conv2d_1']Jﬂ
-pkg.torch.onnx.stack_trace¿File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 52, in forward
-    x = self.conv2(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\conv.py", line 553, in forward
-    return self._conv_forward(input, self.weight, self.bias)
-Œ	
-conv2d_1relu_1node_relu_1"ReluJ∏
-	namespace™: model.BallTrackerNet/conv2: model.ConvBlock/conv2.block: torch.nn.modules.container.Sequential/conv2.block.1: torch.nn.modules.activation.ReLU/relu_1: aten.relu.defaultJ∞
-pkg.torch.onnx.class_hierarchyç['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.activation.ReLU', 'aten.relu.default']Já
-pkg.torch.onnx.fx_nodem%relu_1 : [num_users=1] = call_function[target=torch.ops.aten.relu.default](args = (%conv2d_1,), kwargs = {})JU
-pkg.torch.onnx.name_scopes7['', 'conv2', 'conv2.block', 'conv2.block.1', 'relu_1']J◊
-pkg.torch.onnx.stack_trace∏File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 52, in forward
-    x = self.conv2(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\activation.py", line 143, in forward
-    return F.relu(input, inplace=self.inplace)
-¥
-relu_1
-conv2.block.2.weight
-conv2.block.2.bias
-conv2.block.2.running_mean
-conv2.block.2.running_var	getitem_3.node__native_batch_norm_legit_no_training_1__0"BatchNormalization*
-epsilon¨≈'7†*
-momentumfff?†J˛
-	namespace: model.BallTrackerNet/conv2: model.ConvBlock/conv2.block: torch.nn.modules.container.Sequential/conv2.block.2: torch.nn.modules.batchnorm.BatchNorm2d/_native_batch_norm_legit_no_training_1: aten._native_batch_norm_legit_no_training.defaultJ÷
-pkg.torch.onnx.class_hierarchy≥['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.batchnorm.BatchNorm2d', 'aten._native_batch_norm_legit_no_training.default']Jæ
-pkg.torch.onnx.fx_node£%_native_batch_norm_legit_no_training_1 : [num_users=1] = call_function[target=torch.ops.aten._native_batch_norm_legit_no_training.default](args = (%relu_1, %p_conv2_block_2_weight, %p_conv2_block_2_bias, %b_conv2_block_2_running_mean, %b_conv2_block_2_running_var, 0.1, 1e-05), kwargs = {})Ju
-pkg.torch.onnx.name_scopesW['', 'conv2', 'conv2.block', 'conv2.block.2', '_native_batch_norm_legit_no_training_1']J¿
-pkg.torch.onnx.stack_trace°File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 52, in forward
-    x = self.conv2(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\batchnorm.py", line 194, in forward
-    return F.batch_norm(
-Ω
-	getitem_3
-max_pool2dnode_max_pool2d"MaxPool*
-kernel_shape@@†*
-strides@@†*
-	dilations@@†*
-auto_pad"NOTSET†*
-pads@ @ @ @ †*
-	ceil_mode †*
-storage_order †Jq
-	namespaced: model.BallTrackerNet/pool1: torch.nn.modules.pooling.MaxPool2d/max_pool2d: aten.max_pool2d.defaultJ{
-pkg.torch.onnx.class_hierarchyY['model.BallTrackerNet', 'torch.nn.modules.pooling.MaxPool2d', 'aten.max_pool2d.default']J¢
-pkg.torch.onnx.fx_nodeá%max_pool2d : [num_users=1] = call_function[target=torch.ops.aten.max_pool2d.default](args = (%getitem_3, [2, 2], [2, 2]), kwargs = {})J9
-pkg.torch.onnx.name_scopes['', 'pool1', 'max_pool2d']J™
-pkg.torch.onnx.stack_traceãFile "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 53, in forward
-    x = self.pool1(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\pooling.py", line 224, in forward
-    return F.max_pool2d(
-¡
-
-max_pool2d
-conv3.block.0.weight
-conv3.block.0.biasconv2d_2node_conv2d_2"Conv*
-kernel_shape@@†*
-group†*
-auto_pad"NOTSET†*
-	dilations@@†*
-strides@@†*
-pads@@@@†J∏
-	namespace™: model.BallTrackerNet/conv3: model.ConvBlock/conv3.block: torch.nn.modules.container.Sequential/conv3.block.0: torch.nn.modules.conv.Conv2d/conv2d_2: aten.conv2d.defaultJÆ
-pkg.torch.onnx.class_hierarchyã['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.conv.Conv2d', 'aten.conv2d.default']JÕ
-pkg.torch.onnx.fx_node≤%conv2d_2 : [num_users=1] = call_function[target=torch.ops.aten.conv2d.default](args = (%max_pool2d, %p_conv3_block_0_weight, %p_conv3_block_0_bias, [1, 1], [1, 1]), kwargs = {})JW
-pkg.torch.onnx.name_scopes9['', 'conv3', 'conv3.block', 'conv3.block.0', 'conv2d_2']Jﬂ
-pkg.torch.onnx.stack_trace¿File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 54, in forward
-    x = self.conv3(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\conv.py", line 553, in forward
-    return self._conv_forward(input, self.weight, self.bias)
-Œ	
-conv2d_2relu_2node_relu_2"ReluJ∏
-	namespace™: model.BallTrackerNet/conv3: model.ConvBlock/conv3.block: torch.nn.modules.container.Sequential/conv3.block.1: torch.nn.modules.activation.ReLU/relu_2: aten.relu.defaultJ∞
-pkg.torch.onnx.class_hierarchyç['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.activation.ReLU', 'aten.relu.default']Já
-pkg.torch.onnx.fx_nodem%relu_2 : [num_users=1] = call_function[target=torch.ops.aten.relu.default](args = (%conv2d_2,), kwargs = {})JU
-pkg.torch.onnx.name_scopes7['', 'conv3', 'conv3.block', 'conv3.block.1', 'relu_2']J◊
-pkg.torch.onnx.stack_trace∏File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 54, in forward
-    x = self.conv3(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\activation.py", line 143, in forward
-    return F.relu(input, inplace=self.inplace)
-¥
-relu_2
-conv3.block.2.weight
-conv3.block.2.bias
-conv3.block.2.running_mean
-conv3.block.2.running_var	getitem_6.node__native_batch_norm_legit_no_training_2__0"BatchNormalization*
-epsilon¨≈'7†*
-momentumfff?†J˛
-	namespace: model.BallTrackerNet/conv3: model.ConvBlock/conv3.block: torch.nn.modules.container.Sequential/conv3.block.2: torch.nn.modules.batchnorm.BatchNorm2d/_native_batch_norm_legit_no_training_2: aten._native_batch_norm_legit_no_training.defaultJ÷
-pkg.torch.onnx.class_hierarchy≥['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.batchnorm.BatchNorm2d', 'aten._native_batch_norm_legit_no_training.default']Jæ
-pkg.torch.onnx.fx_node£%_native_batch_norm_legit_no_training_2 : [num_users=1] = call_function[target=torch.ops.aten._native_batch_norm_legit_no_training.default](args = (%relu_2, %p_conv3_block_2_weight, %p_conv3_block_2_bias, %b_conv3_block_2_running_mean, %b_conv3_block_2_running_var, 0.1, 1e-05), kwargs = {})Ju
-pkg.torch.onnx.name_scopesW['', 'conv3', 'conv3.block', 'conv3.block.2', '_native_batch_norm_legit_no_training_2']J¿
-pkg.torch.onnx.stack_trace°File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 54, in forward
-    x = self.conv3(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\batchnorm.py", line 194, in forward
-    return F.batch_norm(
-ø
-	getitem_6
-conv4.block.0.weight
-conv4.block.0.biasconv2d_3node_conv2d_3"Conv*
-kernel_shape@@†*
-group†*
-auto_pad"NOTSET†*
-	dilations@@†*
-strides@@†*
-pads@@@@†J∏
-	namespace™: model.BallTrackerNet/conv4: model.ConvBlock/conv4.block: torch.nn.modules.container.Sequential/conv4.block.0: torch.nn.modules.conv.Conv2d/conv2d_3: aten.conv2d.defaultJÆ
-pkg.torch.onnx.class_hierarchyã['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.conv.Conv2d', 'aten.conv2d.default']JÃ
-pkg.torch.onnx.fx_node±%conv2d_3 : [num_users=1] = call_function[target=torch.ops.aten.conv2d.default](args = (%getitem_6, %p_conv4_block_0_weight, %p_conv4_block_0_bias, [1, 1], [1, 1]), kwargs = {})JW
-pkg.torch.onnx.name_scopes9['', 'conv4', 'conv4.block', 'conv4.block.0', 'conv2d_3']Jﬂ
-pkg.torch.onnx.stack_trace¿File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 55, in forward
-    x = self.conv4(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\conv.py", line 553, in forward
-    return self._conv_forward(input, self.weight, self.bias)
-Œ	
-conv2d_3relu_3node_relu_3"ReluJ∏
-	namespace™: model.BallTrackerNet/conv4: model.ConvBlock/conv4.block: torch.nn.modules.container.Sequential/conv4.block.1: torch.nn.modules.activation.ReLU/relu_3: aten.relu.defaultJ∞
-pkg.torch.onnx.class_hierarchyç['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.activation.ReLU', 'aten.relu.default']Já
-pkg.torch.onnx.fx_nodem%relu_3 : [num_users=1] = call_function[target=torch.ops.aten.relu.default](args = (%conv2d_3,), kwargs = {})JU
-pkg.torch.onnx.name_scopes7['', 'conv4', 'conv4.block', 'conv4.block.1', 'relu_3']J◊
-pkg.torch.onnx.stack_trace∏File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 55, in forward
-    x = self.conv4(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\activation.py", line 143, in forward
-    return F.relu(input, inplace=self.inplace)
-¥
-relu_3
-conv4.block.2.weight
-conv4.block.2.bias
-conv4.block.2.running_mean
-conv4.block.2.running_var	getitem_9.node__native_batch_norm_legit_no_training_3__0"BatchNormalization*
-epsilon¨≈'7†*
-momentumfff?†J˛
-	namespace: model.BallTrackerNet/conv4: model.ConvBlock/conv4.block: torch.nn.modules.container.Sequential/conv4.block.2: torch.nn.modules.batchnorm.BatchNorm2d/_native_batch_norm_legit_no_training_3: aten._native_batch_norm_legit_no_training.defaultJ÷
-pkg.torch.onnx.class_hierarchy≥['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.batchnorm.BatchNorm2d', 'aten._native_batch_norm_legit_no_training.default']Jæ
-pkg.torch.onnx.fx_node£%_native_batch_norm_legit_no_training_3 : [num_users=1] = call_function[target=torch.ops.aten._native_batch_norm_legit_no_training.default](args = (%relu_3, %p_conv4_block_2_weight, %p_conv4_block_2_bias, %b_conv4_block_2_running_mean, %b_conv4_block_2_running_var, 0.1, 1e-05), kwargs = {})Ju
-pkg.torch.onnx.name_scopesW['', 'conv4', 'conv4.block', 'conv4.block.2', '_native_batch_norm_legit_no_training_3']J¿
-pkg.torch.onnx.stack_trace°File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 55, in forward
-    x = self.conv4(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\batchnorm.py", line 194, in forward
-    return F.batch_norm(
-«
-	getitem_9max_pool2d_1node_max_pool2d_1"MaxPool*
-kernel_shape@@†*
-strides@@†*
-	dilations@@†*
-auto_pad"NOTSET†*
-pads@ @ @ @ †*
-	ceil_mode †*
-storage_order †Js
-	namespacef: model.BallTrackerNet/pool2: torch.nn.modules.pooling.MaxPool2d/max_pool2d_1: aten.max_pool2d.defaultJ{
-pkg.torch.onnx.class_hierarchyY['model.BallTrackerNet', 'torch.nn.modules.pooling.MaxPool2d', 'aten.max_pool2d.default']J§
-pkg.torch.onnx.fx_nodeâ%max_pool2d_1 : [num_users=1] = call_function[target=torch.ops.aten.max_pool2d.default](args = (%getitem_9, [2, 2], [2, 2]), kwargs = {})J;
-pkg.torch.onnx.name_scopes['', 'pool2', 'max_pool2d_1']J™
-pkg.torch.onnx.stack_traceãFile "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 56, in forward
-    x = self.pool2(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\pooling.py", line 224, in forward
-    return F.max_pool2d(
-≈
-max_pool2d_1
-conv5.block.0.weight
-conv5.block.0.biasconv2d_4node_conv2d_4"Conv*
-kernel_shape@@†*
-group†*
-auto_pad"NOTSET†*
-	dilations@@†*
-strides@@†*
-pads@@@@†J∏
-	namespace™: model.BallTrackerNet/conv5: model.ConvBlock/conv5.block: torch.nn.modules.container.Sequential/conv5.block.0: torch.nn.modules.conv.Conv2d/conv2d_4: aten.conv2d.defaultJÆ
-pkg.torch.onnx.class_hierarchyã['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.conv.Conv2d', 'aten.conv2d.default']Jœ
-pkg.torch.onnx.fx_node¥%conv2d_4 : [num_users=1] = call_function[target=torch.ops.aten.conv2d.default](args = (%max_pool2d_1, %p_conv5_block_0_weight, %p_conv5_block_0_bias, [1, 1], [1, 1]), kwargs = {})JW
-pkg.torch.onnx.name_scopes9['', 'conv5', 'conv5.block', 'conv5.block.0', 'conv2d_4']Jﬂ
-pkg.torch.onnx.stack_trace¿File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 57, in forward
-    x = self.conv5(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\conv.py", line 553, in forward
-    return self._conv_forward(input, self.weight, self.bias)
-Œ	
-conv2d_4relu_4node_relu_4"ReluJ∏
-	namespace™: model.BallTrackerNet/conv5: model.ConvBlock/conv5.block: torch.nn.modules.container.Sequential/conv5.block.1: torch.nn.modules.activation.ReLU/relu_4: aten.relu.defaultJ∞
-pkg.torch.onnx.class_hierarchyç['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.activation.ReLU', 'aten.relu.default']Já
-pkg.torch.onnx.fx_nodem%relu_4 : [num_users=1] = call_function[target=torch.ops.aten.relu.default](args = (%conv2d_4,), kwargs = {})JU
-pkg.torch.onnx.name_scopes7['', 'conv5', 'conv5.block', 'conv5.block.1', 'relu_4']J◊
-pkg.torch.onnx.stack_trace∏File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 57, in forward
-    x = self.conv5(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\activation.py", line 143, in forward
-    return F.relu(input, inplace=self.inplace)
-µ
-relu_4
-conv5.block.2.weight
-conv5.block.2.bias
-conv5.block.2.running_mean
-conv5.block.2.running_var
-getitem_12.node__native_batch_norm_legit_no_training_4__0"BatchNormalization*
-epsilon¨≈'7†*
-momentumfff?†J˛
-	namespace: model.BallTrackerNet/conv5: model.ConvBlock/conv5.block: torch.nn.modules.container.Sequential/conv5.block.2: torch.nn.modules.batchnorm.BatchNorm2d/_native_batch_norm_legit_no_training_4: aten._native_batch_norm_legit_no_training.defaultJ÷
-pkg.torch.onnx.class_hierarchy≥['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.batchnorm.BatchNorm2d', 'aten._native_batch_norm_legit_no_training.default']Jæ
-pkg.torch.onnx.fx_node£%_native_batch_norm_legit_no_training_4 : [num_users=1] = call_function[target=torch.ops.aten._native_batch_norm_legit_no_training.default](args = (%relu_4, %p_conv5_block_2_weight, %p_conv5_block_2_bias, %b_conv5_block_2_running_mean, %b_conv5_block_2_running_var, 0.1, 1e-05), kwargs = {})Ju
-pkg.torch.onnx.name_scopesW['', 'conv5', 'conv5.block', 'conv5.block.2', '_native_batch_norm_legit_no_training_4']J¿
-pkg.torch.onnx.stack_trace°File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 57, in forward
-    x = self.conv5(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\batchnorm.py", line 194, in forward
-    return F.batch_norm(
-¡
-
-getitem_12
-conv6.block.0.weight
-conv6.block.0.biasconv2d_5node_conv2d_5"Conv*
-kernel_shape@@†*
-group†*
-auto_pad"NOTSET†*
-	dilations@@†*
-strides@@†*
-pads@@@@†J∏
-	namespace™: model.BallTrackerNet/conv6: model.ConvBlock/conv6.block: torch.nn.modules.container.Sequential/conv6.block.0: torch.nn.modules.conv.Conv2d/conv2d_5: aten.conv2d.defaultJÆ
-pkg.torch.onnx.class_hierarchyã['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.conv.Conv2d', 'aten.conv2d.default']JÕ
-pkg.torch.onnx.fx_node≤%conv2d_5 : [num_users=1] = call_function[target=torch.ops.aten.conv2d.default](args = (%getitem_12, %p_conv6_block_0_weight, %p_conv6_block_0_bias, [1, 1], [1, 1]), kwargs = {})JW
-pkg.torch.onnx.name_scopes9['', 'conv6', 'conv6.block', 'conv6.block.0', 'conv2d_5']Jﬂ
-pkg.torch.onnx.stack_trace¿File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 58, in forward
-    x = self.conv6(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\conv.py", line 553, in forward
-    return self._conv_forward(input, self.weight, self.bias)
-Œ	
-conv2d_5relu_5node_relu_5"ReluJ∏
-	namespace™: model.BallTrackerNet/conv6: model.ConvBlock/conv6.block: torch.nn.modules.container.Sequential/conv6.block.1: torch.nn.modules.activation.ReLU/relu_5: aten.relu.defaultJ∞
-pkg.torch.onnx.class_hierarchyç['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.activation.ReLU', 'aten.relu.default']Já
-pkg.torch.onnx.fx_nodem%relu_5 : [num_users=1] = call_function[target=torch.ops.aten.relu.default](args = (%conv2d_5,), kwargs = {})JU
-pkg.torch.onnx.name_scopes7['', 'conv6', 'conv6.block', 'conv6.block.1', 'relu_5']J◊
-pkg.torch.onnx.stack_trace∏File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 58, in forward
-    x = self.conv6(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\activation.py", line 143, in forward
-    return F.relu(input, inplace=self.inplace)
-µ
-relu_5
-conv6.block.2.weight
-conv6.block.2.bias
-conv6.block.2.running_mean
-conv6.block.2.running_var
-getitem_15.node__native_batch_norm_legit_no_training_5__0"BatchNormalization*
-epsilon¨≈'7†*
-momentumfff?†J˛
-	namespace: model.BallTrackerNet/conv6: model.ConvBlock/conv6.block: torch.nn.modules.container.Sequential/conv6.block.2: torch.nn.modules.batchnorm.BatchNorm2d/_native_batch_norm_legit_no_training_5: aten._native_batch_norm_legit_no_training.defaultJ÷
-pkg.torch.onnx.class_hierarchy≥['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.batchnorm.BatchNorm2d', 'aten._native_batch_norm_legit_no_training.default']Jæ
-pkg.torch.onnx.fx_node£%_native_batch_norm_legit_no_training_5 : [num_users=1] = call_function[target=torch.ops.aten._native_batch_norm_legit_no_training.default](args = (%relu_5, %p_conv6_block_2_weight, %p_conv6_block_2_bias, %b_conv6_block_2_running_mean, %b_conv6_block_2_running_var, 0.1, 1e-05), kwargs = {})Ju
-pkg.torch.onnx.name_scopesW['', 'conv6', 'conv6.block', 'conv6.block.2', '_native_batch_norm_legit_no_training_5']J¿
-pkg.torch.onnx.stack_trace°File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 58, in forward
-    x = self.conv6(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\batchnorm.py", line 194, in forward
-    return F.batch_norm(
-¡
-
-getitem_15
-conv7.block.0.weight
-conv7.block.0.biasconv2d_6node_conv2d_6"Conv*
-kernel_shape@@†*
-group†*
-auto_pad"NOTSET†*
-	dilations@@†*
-strides@@†*
-pads@@@@†J∏
-	namespace™: model.BallTrackerNet/conv7: model.ConvBlock/conv7.block: torch.nn.modules.container.Sequential/conv7.block.0: torch.nn.modules.conv.Conv2d/conv2d_6: aten.conv2d.defaultJÆ
-pkg.torch.onnx.class_hierarchyã['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.conv.Conv2d', 'aten.conv2d.default']JÕ
-pkg.torch.onnx.fx_node≤%conv2d_6 : [num_users=1] = call_function[target=torch.ops.aten.conv2d.default](args = (%getitem_15, %p_conv7_block_0_weight, %p_conv7_block_0_bias, [1, 1], [1, 1]), kwargs = {})JW
-pkg.torch.onnx.name_scopes9['', 'conv7', 'conv7.block', 'conv7.block.0', 'conv2d_6']Jﬂ
-pkg.torch.onnx.stack_trace¿File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 59, in forward
-    x = self.conv7(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\conv.py", line 553, in forward
-    return self._conv_forward(input, self.weight, self.bias)
-Œ	
-conv2d_6relu_6node_relu_6"ReluJ∏
-	namespace™: model.BallTrackerNet/conv7: model.ConvBlock/conv7.block: torch.nn.modules.container.Sequential/conv7.block.1: torch.nn.modules.activation.ReLU/relu_6: aten.relu.defaultJ∞
-pkg.torch.onnx.class_hierarchyç['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.activation.ReLU', 'aten.relu.default']Já
-pkg.torch.onnx.fx_nodem%relu_6 : [num_users=1] = call_function[target=torch.ops.aten.relu.default](args = (%conv2d_6,), kwargs = {})JU
-pkg.torch.onnx.name_scopes7['', 'conv7', 'conv7.block', 'conv7.block.1', 'relu_6']J◊
-pkg.torch.onnx.stack_trace∏File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 59, in forward
-    x = self.conv7(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\activation.py", line 143, in forward
-    return F.relu(input, inplace=self.inplace)
-µ
-relu_6
-conv7.block.2.weight
-conv7.block.2.bias
-conv7.block.2.running_mean
-conv7.block.2.running_var
-getitem_18.node__native_batch_norm_legit_no_training_6__0"BatchNormalization*
-epsilon¨≈'7†*
-momentumfff?†J˛
-	namespace: model.BallTrackerNet/conv7: model.ConvBlock/conv7.block: torch.nn.modules.container.Sequential/conv7.block.2: torch.nn.modules.batchnorm.BatchNorm2d/_native_batch_norm_legit_no_training_6: aten._native_batch_norm_legit_no_training.defaultJ÷
-pkg.torch.onnx.class_hierarchy≥['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.batchnorm.BatchNorm2d', 'aten._native_batch_norm_legit_no_training.default']Jæ
-pkg.torch.onnx.fx_node£%_native_batch_norm_legit_no_training_6 : [num_users=1] = call_function[target=torch.ops.aten._native_batch_norm_legit_no_training.default](args = (%relu_6, %p_conv7_block_2_weight, %p_conv7_block_2_bias, %b_conv7_block_2_running_mean, %b_conv7_block_2_running_var, 0.1, 1e-05), kwargs = {})Ju
-pkg.torch.onnx.name_scopesW['', 'conv7', 'conv7.block', 'conv7.block.2', '_native_batch_norm_legit_no_training_6']J¿
-pkg.torch.onnx.stack_trace°File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 59, in forward
-    x = self.conv7(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\batchnorm.py", line 194, in forward
-    return F.batch_norm(
-…
-
-getitem_18max_pool2d_2node_max_pool2d_2"MaxPool*
-kernel_shape@@†*
-strides@@†*
-	dilations@@†*
-auto_pad"NOTSET†*
-pads@ @ @ @ †*
-	ceil_mode †*
-storage_order †Js
-	namespacef: model.BallTrackerNet/pool3: torch.nn.modules.pooling.MaxPool2d/max_pool2d_2: aten.max_pool2d.defaultJ{
-pkg.torch.onnx.class_hierarchyY['model.BallTrackerNet', 'torch.nn.modules.pooling.MaxPool2d', 'aten.max_pool2d.default']J•
-pkg.torch.onnx.fx_nodeä%max_pool2d_2 : [num_users=1] = call_function[target=torch.ops.aten.max_pool2d.default](args = (%getitem_18, [2, 2], [2, 2]), kwargs = {})J;
-pkg.torch.onnx.name_scopes['', 'pool3', 'max_pool2d_2']J™
-pkg.torch.onnx.stack_traceãFile "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 60, in forward
-    x = self.pool3(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\pooling.py", line 224, in forward
-    return F.max_pool2d(
-≈
-max_pool2d_2
-conv8.block.0.weight
-conv8.block.0.biasconv2d_7node_conv2d_7"Conv*
-kernel_shape@@†*
-group†*
-auto_pad"NOTSET†*
-	dilations@@†*
-strides@@†*
-pads@@@@†J∏
-	namespace™: model.BallTrackerNet/conv8: model.ConvBlock/conv8.block: torch.nn.modules.container.Sequential/conv8.block.0: torch.nn.modules.conv.Conv2d/conv2d_7: aten.conv2d.defaultJÆ
-pkg.torch.onnx.class_hierarchyã['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.conv.Conv2d', 'aten.conv2d.default']Jœ
-pkg.torch.onnx.fx_node¥%conv2d_7 : [num_users=1] = call_function[target=torch.ops.aten.conv2d.default](args = (%max_pool2d_2, %p_conv8_block_0_weight, %p_conv8_block_0_bias, [1, 1], [1, 1]), kwargs = {})JW
-pkg.torch.onnx.name_scopes9['', 'conv8', 'conv8.block', 'conv8.block.0', 'conv2d_7']Jﬂ
-pkg.torch.onnx.stack_trace¿File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 61, in forward
-    x = self.conv8(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\conv.py", line 553, in forward
-    return self._conv_forward(input, self.weight, self.bias)
-Œ	
-conv2d_7relu_7node_relu_7"ReluJ∏
-	namespace™: model.BallTrackerNet/conv8: model.ConvBlock/conv8.block: torch.nn.modules.container.Sequential/conv8.block.1: torch.nn.modules.activation.ReLU/relu_7: aten.relu.defaultJ∞
-pkg.torch.onnx.class_hierarchyç['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.activation.ReLU', 'aten.relu.default']Já
-pkg.torch.onnx.fx_nodem%relu_7 : [num_users=1] = call_function[target=torch.ops.aten.relu.default](args = (%conv2d_7,), kwargs = {})JU
-pkg.torch.onnx.name_scopes7['', 'conv8', 'conv8.block', 'conv8.block.1', 'relu_7']J◊
-pkg.torch.onnx.stack_trace∏File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 61, in forward
-    x = self.conv8(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\activation.py", line 143, in forward
-    return F.relu(input, inplace=self.inplace)
-µ
-relu_7
-conv8.block.2.weight
-conv8.block.2.bias
-conv8.block.2.running_mean
-conv8.block.2.running_var
-getitem_21.node__native_batch_norm_legit_no_training_7__0"BatchNormalization*
-epsilon¨≈'7†*
-momentumfff?†J˛
-	namespace: model.BallTrackerNet/conv8: model.ConvBlock/conv8.block: torch.nn.modules.container.Sequential/conv8.block.2: torch.nn.modules.batchnorm.BatchNorm2d/_native_batch_norm_legit_no_training_7: aten._native_batch_norm_legit_no_training.defaultJ÷
-pkg.torch.onnx.class_hierarchy≥['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.batchnorm.BatchNorm2d', 'aten._native_batch_norm_legit_no_training.default']Jæ
-pkg.torch.onnx.fx_node£%_native_batch_norm_legit_no_training_7 : [num_users=1] = call_function[target=torch.ops.aten._native_batch_norm_legit_no_training.default](args = (%relu_7, %p_conv8_block_2_weight, %p_conv8_block_2_bias, %b_conv8_block_2_running_mean, %b_conv8_block_2_running_var, 0.1, 1e-05), kwargs = {})Ju
-pkg.torch.onnx.name_scopesW['', 'conv8', 'conv8.block', 'conv8.block.2', '_native_batch_norm_legit_no_training_7']J¿
-pkg.torch.onnx.stack_trace°File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 61, in forward
-    x = self.conv8(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\batchnorm.py", line 194, in forward
-    return F.batch_norm(
-¡
-
-getitem_21
-conv9.block.0.weight
-conv9.block.0.biasconv2d_8node_conv2d_8"Conv*
-kernel_shape@@†*
-group†*
-auto_pad"NOTSET†*
-	dilations@@†*
-strides@@†*
-pads@@@@†J∏
-	namespace™: model.BallTrackerNet/conv9: model.ConvBlock/conv9.block: torch.nn.modules.container.Sequential/conv9.block.0: torch.nn.modules.conv.Conv2d/conv2d_8: aten.conv2d.defaultJÆ
-pkg.torch.onnx.class_hierarchyã['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.conv.Conv2d', 'aten.conv2d.default']JÕ
-pkg.torch.onnx.fx_node≤%conv2d_8 : [num_users=1] = call_function[target=torch.ops.aten.conv2d.default](args = (%getitem_21, %p_conv9_block_0_weight, %p_conv9_block_0_bias, [1, 1], [1, 1]), kwargs = {})JW
-pkg.torch.onnx.name_scopes9['', 'conv9', 'conv9.block', 'conv9.block.0', 'conv2d_8']Jﬂ
-pkg.torch.onnx.stack_trace¿File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 62, in forward
-    x = self.conv9(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\conv.py", line 553, in forward
-    return self._conv_forward(input, self.weight, self.bias)
-Œ	
-conv2d_8relu_8node_relu_8"ReluJ∏
-	namespace™: model.BallTrackerNet/conv9: model.ConvBlock/conv9.block: torch.nn.modules.container.Sequential/conv9.block.1: torch.nn.modules.activation.ReLU/relu_8: aten.relu.defaultJ∞
-pkg.torch.onnx.class_hierarchyç['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.activation.ReLU', 'aten.relu.default']Já
-pkg.torch.onnx.fx_nodem%relu_8 : [num_users=1] = call_function[target=torch.ops.aten.relu.default](args = (%conv2d_8,), kwargs = {})JU
-pkg.torch.onnx.name_scopes7['', 'conv9', 'conv9.block', 'conv9.block.1', 'relu_8']J◊
-pkg.torch.onnx.stack_trace∏File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 62, in forward
-    x = self.conv9(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\activation.py", line 143, in forward
-    return F.relu(input, inplace=self.inplace)
-µ
-relu_8
-conv9.block.2.weight
-conv9.block.2.bias
-conv9.block.2.running_mean
-conv9.block.2.running_var
-getitem_24.node__native_batch_norm_legit_no_training_8__0"BatchNormalization*
-epsilon¨≈'7†*
-momentumfff?†J˛
-	namespace: model.BallTrackerNet/conv9: model.ConvBlock/conv9.block: torch.nn.modules.container.Sequential/conv9.block.2: torch.nn.modules.batchnorm.BatchNorm2d/_native_batch_norm_legit_no_training_8: aten._native_batch_norm_legit_no_training.defaultJ÷
-pkg.torch.onnx.class_hierarchy≥['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.batchnorm.BatchNorm2d', 'aten._native_batch_norm_legit_no_training.default']Jæ
-pkg.torch.onnx.fx_node£%_native_batch_norm_legit_no_training_8 : [num_users=1] = call_function[target=torch.ops.aten._native_batch_norm_legit_no_training.default](args = (%relu_8, %p_conv9_block_2_weight, %p_conv9_block_2_bias, %b_conv9_block_2_running_mean, %b_conv9_block_2_running_var, 0.1, 1e-05), kwargs = {})Ju
-pkg.torch.onnx.name_scopesW['', 'conv9', 'conv9.block', 'conv9.block.2', '_native_batch_norm_legit_no_training_8']J¿
-pkg.torch.onnx.stack_trace°File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 62, in forward
-    x = self.conv9(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\batchnorm.py", line 194, in forward
-    return F.batch_norm(
-Ã
-
-getitem_24
-conv10.block.0.weight
-conv10.block.0.biasconv2d_9node_conv2d_9"Conv*
-kernel_shape@@†*
-group†*
-auto_pad"NOTSET†*
-	dilations@@†*
-strides@@†*
-pads@@@@†Jª
-	namespace≠: model.BallTrackerNet/conv10: model.ConvBlock/conv10.block: torch.nn.modules.container.Sequential/conv10.block.0: torch.nn.modules.conv.Conv2d/conv2d_9: aten.conv2d.defaultJÆ
-pkg.torch.onnx.class_hierarchyã['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.conv.Conv2d', 'aten.conv2d.default']Jœ
-pkg.torch.onnx.fx_node¥%conv2d_9 : [num_users=1] = call_function[target=torch.ops.aten.conv2d.default](args = (%getitem_24, %p_conv10_block_0_weight, %p_conv10_block_0_bias, [1, 1], [1, 1]), kwargs = {})JZ
-pkg.torch.onnx.name_scopes<['', 'conv10', 'conv10.block', 'conv10.block.0', 'conv2d_9']J‡
-pkg.torch.onnx.stack_trace¡File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 63, in forward
-    x = self.conv10(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\conv.py", line 553, in forward
-    return self._conv_forward(input, self.weight, self.bias)
-’	
-conv2d_9relu_9node_relu_9"ReluJª
-	namespace≠: model.BallTrackerNet/conv10: model.ConvBlock/conv10.block: torch.nn.modules.container.Sequential/conv10.block.1: torch.nn.modules.activation.ReLU/relu_9: aten.relu.defaultJ∞
-pkg.torch.onnx.class_hierarchyç['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.activation.ReLU', 'aten.relu.default']Já
-pkg.torch.onnx.fx_nodem%relu_9 : [num_users=1] = call_function[target=torch.ops.aten.relu.default](args = (%conv2d_9,), kwargs = {})JX
-pkg.torch.onnx.name_scopes:['', 'conv10', 'conv10.block', 'conv10.block.1', 'relu_9']Jÿ
-pkg.torch.onnx.stack_traceπFile "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 63, in forward
-    x = self.conv10(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\activation.py", line 143, in forward
-    return F.relu(input, inplace=self.inplace)
-ƒ
-relu_9
-conv10.block.2.weight
-conv10.block.2.bias
-conv10.block.2.running_mean
-conv10.block.2.running_var
-getitem_27.node__native_batch_norm_legit_no_training_9__0"BatchNormalization*
-epsilon¨≈'7†*
-momentumfff?†JÅ
-	namespaceÛ: model.BallTrackerNet/conv10: model.ConvBlock/conv10.block: torch.nn.modules.container.Sequential/conv10.block.2: torch.nn.modules.batchnorm.BatchNorm2d/_native_batch_norm_legit_no_training_9: aten._native_batch_norm_legit_no_training.defaultJ÷
-pkg.torch.onnx.class_hierarchy≥['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.batchnorm.BatchNorm2d', 'aten._native_batch_norm_legit_no_training.default']J¬
-pkg.torch.onnx.fx_nodeß%_native_batch_norm_legit_no_training_9 : [num_users=1] = call_function[target=torch.ops.aten._native_batch_norm_legit_no_training.default](args = (%relu_9, %p_conv10_block_2_weight, %p_conv10_block_2_bias, %b_conv10_block_2_running_mean, %b_conv10_block_2_running_var, 0.1, 1e-05), kwargs = {})Jx
-pkg.torch.onnx.name_scopesZ['', 'conv10', 'conv10.block', 'conv10.block.2', '_native_batch_norm_legit_no_training_9']J¡
-pkg.torch.onnx.stack_trace¢File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 63, in forward
-    x = self.conv10(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\batchnorm.py", line 194, in forward
-    return F.batch_norm(
-ﬁ
-
-getitem_27
- 
-val_66upsample_nearest2dnode_upsample_nearest2d"Resize*
-mode"nearest†*
-cubic_coeff_a  @ø†*/
-coordinate_transformation_mode"
-asymmetric†*
-exclude_outside †*
-nearest_mode"floor†*
-	antialias †*
-extrapolation_value    †*&
-keep_aspect_ratio_policy"stretch†J~
-	namespaceq: model.BallTrackerNet/ups1: torch.nn.modules.upsampling.Upsample/upsample_nearest2d: aten.upsample_nearest2d.vecJÅ
-pkg.torch.onnx.class_hierarchy_['model.BallTrackerNet', 'torch.nn.modules.upsampling.Upsample', 'aten.upsample_nearest2d.vec']J±
-pkg.torch.onnx.fx_nodeñ%upsample_nearest2d : [num_users=1] = call_function[target=torch.ops.aten.upsample_nearest2d.vec](args = (%getitem_27, None, [2.0, 2.0]), kwargs = {})J@
-pkg.torch.onnx.name_scopes"['', 'ups1', 'upsample_nearest2d']J≠
-pkg.torch.onnx.stack_traceéFile "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 64, in forward
-    x = self.ups1(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\upsampling.py", line 174, in forward
-    return F.interpolate(
-·
-upsample_nearest2d
-conv11.block.0.weight
-conv11.block.0.bias	conv2d_10node_conv2d_10"Conv*
-kernel_shape@@†*
-group†*
-auto_pad"NOTSET†*
-	dilations@@†*
-strides@@†*
-pads@@@@†Jº
-	namespaceÆ: model.BallTrackerNet/conv11: model.ConvBlock/conv11.block: torch.nn.modules.container.Sequential/conv11.block.0: torch.nn.modules.conv.Conv2d/conv2d_10: aten.conv2d.defaultJÆ
-pkg.torch.onnx.class_hierarchyã['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.conv.Conv2d', 'aten.conv2d.default']Jÿ
-pkg.torch.onnx.fx_nodeΩ%conv2d_10 : [num_users=1] = call_function[target=torch.ops.aten.conv2d.default](args = (%upsample_nearest2d, %p_conv11_block_0_weight, %p_conv11_block_0_bias, [1, 1], [1, 1]), kwargs = {})J[
-pkg.torch.onnx.name_scopes=['', 'conv11', 'conv11.block', 'conv11.block.0', 'conv2d_10']J‡
-pkg.torch.onnx.stack_trace¡File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 65, in forward
-    x = self.conv11(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\conv.py", line 553, in forward
-    return self._conv_forward(input, self.weight, self.bias)
-‹	
-	conv2d_10relu_10node_relu_10"ReluJº
-	namespaceÆ: model.BallTrackerNet/conv11: model.ConvBlock/conv11.block: torch.nn.modules.container.Sequential/conv11.block.1: torch.nn.modules.activation.ReLU/relu_10: aten.relu.defaultJ∞
-pkg.torch.onnx.class_hierarchyç['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.activation.ReLU', 'aten.relu.default']Jâ
-pkg.torch.onnx.fx_nodeo%relu_10 : [num_users=1] = call_function[target=torch.ops.aten.relu.default](args = (%conv2d_10,), kwargs = {})JY
-pkg.torch.onnx.name_scopes;['', 'conv11', 'conv11.block', 'conv11.block.1', 'relu_10']Jÿ
-pkg.torch.onnx.stack_traceπFile "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 65, in forward
-    x = self.conv11(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\activation.py", line 143, in forward
-    return F.relu(input, inplace=self.inplace)
- 
-relu_10
-conv11.block.2.weight
-conv11.block.2.bias
-conv11.block.2.running_mean
-conv11.block.2.running_var
-getitem_30/node__native_batch_norm_legit_no_training_10__0"BatchNormalization*
-epsilon¨≈'7†*
-momentumfff?†JÇ
-	namespaceÙ: model.BallTrackerNet/conv11: model.ConvBlock/conv11.block: torch.nn.modules.container.Sequential/conv11.block.2: torch.nn.modules.batchnorm.BatchNorm2d/_native_batch_norm_legit_no_training_10: aten._native_batch_norm_legit_no_training.defaultJ÷
-pkg.torch.onnx.class_hierarchy≥['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.batchnorm.BatchNorm2d', 'aten._native_batch_norm_legit_no_training.default']Jƒ
-pkg.torch.onnx.fx_node©%_native_batch_norm_legit_no_training_10 : [num_users=1] = call_function[target=torch.ops.aten._native_batch_norm_legit_no_training.default](args = (%relu_10, %p_conv11_block_2_weight, %p_conv11_block_2_bias, %b_conv11_block_2_running_mean, %b_conv11_block_2_running_var, 0.1, 1e-05), kwargs = {})Jy
-pkg.torch.onnx.name_scopes[['', 'conv11', 'conv11.block', 'conv11.block.2', '_native_batch_norm_legit_no_training_10']J¡
-pkg.torch.onnx.stack_trace¢File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 65, in forward
-    x = self.conv11(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\batchnorm.py", line 194, in forward
-    return F.batch_norm(
-—
-
-getitem_30
-conv12.block.0.weight
-conv12.block.0.bias	conv2d_11node_conv2d_11"Conv*
-kernel_shape@@†*
-group†*
-auto_pad"NOTSET†*
-	dilations@@†*
-strides@@†*
-pads@@@@†Jº
-	namespaceÆ: model.BallTrackerNet/conv12: model.ConvBlock/conv12.block: torch.nn.modules.container.Sequential/conv12.block.0: torch.nn.modules.conv.Conv2d/conv2d_11: aten.conv2d.defaultJÆ
-pkg.torch.onnx.class_hierarchyã['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.conv.Conv2d', 'aten.conv2d.default']J–
-pkg.torch.onnx.fx_nodeµ%conv2d_11 : [num_users=1] = call_function[target=torch.ops.aten.conv2d.default](args = (%getitem_30, %p_conv12_block_0_weight, %p_conv12_block_0_bias, [1, 1], [1, 1]), kwargs = {})J[
-pkg.torch.onnx.name_scopes=['', 'conv12', 'conv12.block', 'conv12.block.0', 'conv2d_11']J‡
-pkg.torch.onnx.stack_trace¡File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 66, in forward
-    x = self.conv12(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\conv.py", line 553, in forward
-    return self._conv_forward(input, self.weight, self.bias)
-‹	
-	conv2d_11relu_11node_relu_11"ReluJº
-	namespaceÆ: model.BallTrackerNet/conv12: model.ConvBlock/conv12.block: torch.nn.modules.container.Sequential/conv12.block.1: torch.nn.modules.activation.ReLU/relu_11: aten.relu.defaultJ∞
-pkg.torch.onnx.class_hierarchyç['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.activation.ReLU', 'aten.relu.default']Jâ
-pkg.torch.onnx.fx_nodeo%relu_11 : [num_users=1] = call_function[target=torch.ops.aten.relu.default](args = (%conv2d_11,), kwargs = {})JY
-pkg.torch.onnx.name_scopes;['', 'conv12', 'conv12.block', 'conv12.block.1', 'relu_11']Jÿ
-pkg.torch.onnx.stack_traceπFile "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 66, in forward
-    x = self.conv12(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\activation.py", line 143, in forward
-    return F.relu(input, inplace=self.inplace)
- 
-relu_11
-conv12.block.2.weight
-conv12.block.2.bias
-conv12.block.2.running_mean
-conv12.block.2.running_var
-getitem_33/node__native_batch_norm_legit_no_training_11__0"BatchNormalization*
-epsilon¨≈'7†*
-momentumfff?†JÇ
-	namespaceÙ: model.BallTrackerNet/conv12: model.ConvBlock/conv12.block: torch.nn.modules.container.Sequential/conv12.block.2: torch.nn.modules.batchnorm.BatchNorm2d/_native_batch_norm_legit_no_training_11: aten._native_batch_norm_legit_no_training.defaultJ÷
-pkg.torch.onnx.class_hierarchy≥['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.batchnorm.BatchNorm2d', 'aten._native_batch_norm_legit_no_training.default']Jƒ
-pkg.torch.onnx.fx_node©%_native_batch_norm_legit_no_training_11 : [num_users=1] = call_function[target=torch.ops.aten._native_batch_norm_legit_no_training.default](args = (%relu_11, %p_conv12_block_2_weight, %p_conv12_block_2_bias, %b_conv12_block_2_running_mean, %b_conv12_block_2_running_var, 0.1, 1e-05), kwargs = {})Jy
-pkg.torch.onnx.name_scopes[['', 'conv12', 'conv12.block', 'conv12.block.2', '_native_batch_norm_legit_no_training_11']J¡
-pkg.torch.onnx.stack_trace¢File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 66, in forward
-    x = self.conv12(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\batchnorm.py", line 194, in forward
-    return F.batch_norm(
-—
-
-getitem_33
-conv13.block.0.weight
-conv13.block.0.bias	conv2d_12node_conv2d_12"Conv*
-kernel_shape@@†*
-group†*
-auto_pad"NOTSET†*
-	dilations@@†*
-strides@@†*
-pads@@@@†Jº
-	namespaceÆ: model.BallTrackerNet/conv13: model.ConvBlock/conv13.block: torch.nn.modules.container.Sequential/conv13.block.0: torch.nn.modules.conv.Conv2d/conv2d_12: aten.conv2d.defaultJÆ
-pkg.torch.onnx.class_hierarchyã['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.conv.Conv2d', 'aten.conv2d.default']J–
-pkg.torch.onnx.fx_nodeµ%conv2d_12 : [num_users=1] = call_function[target=torch.ops.aten.conv2d.default](args = (%getitem_33, %p_conv13_block_0_weight, %p_conv13_block_0_bias, [1, 1], [1, 1]), kwargs = {})J[
-pkg.torch.onnx.name_scopes=['', 'conv13', 'conv13.block', 'conv13.block.0', 'conv2d_12']J‡
-pkg.torch.onnx.stack_trace¡File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 67, in forward
-    x = self.conv13(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\conv.py", line 553, in forward
-    return self._conv_forward(input, self.weight, self.bias)
-‹	
-	conv2d_12relu_12node_relu_12"ReluJº
-	namespaceÆ: model.BallTrackerNet/conv13: model.ConvBlock/conv13.block: torch.nn.modules.container.Sequential/conv13.block.1: torch.nn.modules.activation.ReLU/relu_12: aten.relu.defaultJ∞
-pkg.torch.onnx.class_hierarchyç['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.activation.ReLU', 'aten.relu.default']Jâ
-pkg.torch.onnx.fx_nodeo%relu_12 : [num_users=1] = call_function[target=torch.ops.aten.relu.default](args = (%conv2d_12,), kwargs = {})JY
-pkg.torch.onnx.name_scopes;['', 'conv13', 'conv13.block', 'conv13.block.1', 'relu_12']Jÿ
-pkg.torch.onnx.stack_traceπFile "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 67, in forward
-    x = self.conv13(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\activation.py", line 143, in forward
-    return F.relu(input, inplace=self.inplace)
- 
-relu_12
-conv13.block.2.weight
-conv13.block.2.bias
-conv13.block.2.running_mean
-conv13.block.2.running_var
-getitem_36/node__native_batch_norm_legit_no_training_12__0"BatchNormalization*
-epsilon¨≈'7†*
-momentumfff?†JÇ
-	namespaceÙ: model.BallTrackerNet/conv13: model.ConvBlock/conv13.block: torch.nn.modules.container.Sequential/conv13.block.2: torch.nn.modules.batchnorm.BatchNorm2d/_native_batch_norm_legit_no_training_12: aten._native_batch_norm_legit_no_training.defaultJ÷
-pkg.torch.onnx.class_hierarchy≥['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.batchnorm.BatchNorm2d', 'aten._native_batch_norm_legit_no_training.default']Jƒ
-pkg.torch.onnx.fx_node©%_native_batch_norm_legit_no_training_12 : [num_users=1] = call_function[target=torch.ops.aten._native_batch_norm_legit_no_training.default](args = (%relu_12, %p_conv13_block_2_weight, %p_conv13_block_2_bias, %b_conv13_block_2_running_mean, %b_conv13_block_2_running_var, 0.1, 1e-05), kwargs = {})Jy
-pkg.torch.onnx.name_scopes[['', 'conv13', 'conv13.block', 'conv13.block.2', '_native_batch_norm_legit_no_training_12']J¡
-pkg.torch.onnx.stack_trace¢File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 67, in forward
-    x = self.conv13(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\batchnorm.py", line 194, in forward
-    return F.batch_norm(
-È
-
-getitem_36
- 
-val_66upsample_nearest2d_1node_upsample_nearest2d_1"Resize*
-mode"nearest†*
-cubic_coeff_a  @ø†*/
-coordinate_transformation_mode"
-asymmetric†*
-exclude_outside †*
-nearest_mode"floor†*
-	antialias †*
-extrapolation_value    †*&
-keep_aspect_ratio_policy"stretch†JÄ
-	namespaces: model.BallTrackerNet/ups2: torch.nn.modules.upsampling.Upsample/upsample_nearest2d_1: aten.upsample_nearest2d.vecJÅ
-pkg.torch.onnx.class_hierarchy_['model.BallTrackerNet', 'torch.nn.modules.upsampling.Upsample', 'aten.upsample_nearest2d.vec']J≥
-pkg.torch.onnx.fx_nodeò%upsample_nearest2d_1 : [num_users=1] = call_function[target=torch.ops.aten.upsample_nearest2d.vec](args = (%getitem_36, None, [2.0, 2.0]), kwargs = {})JB
-pkg.torch.onnx.name_scopes$['', 'ups2', 'upsample_nearest2d_1']J≠
-pkg.torch.onnx.stack_traceéFile "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 68, in forward
-    x = self.ups2(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\upsampling.py", line 174, in forward
-    return F.interpolate(
-Â
-upsample_nearest2d_1
-conv14.block.0.weight
-conv14.block.0.bias	conv2d_13node_conv2d_13"Conv*
-kernel_shape@@†*
-group†*
-auto_pad"NOTSET†*
-	dilations@@†*
-strides@@†*
-pads@@@@†Jº
-	namespaceÆ: model.BallTrackerNet/conv14: model.ConvBlock/conv14.block: torch.nn.modules.container.Sequential/conv14.block.0: torch.nn.modules.conv.Conv2d/conv2d_13: aten.conv2d.defaultJÆ
-pkg.torch.onnx.class_hierarchyã['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.conv.Conv2d', 'aten.conv2d.default']J⁄
-pkg.torch.onnx.fx_nodeø%conv2d_13 : [num_users=1] = call_function[target=torch.ops.aten.conv2d.default](args = (%upsample_nearest2d_1, %p_conv14_block_0_weight, %p_conv14_block_0_bias, [1, 1], [1, 1]), kwargs = {})J[
-pkg.torch.onnx.name_scopes=['', 'conv14', 'conv14.block', 'conv14.block.0', 'conv2d_13']J‡
-pkg.torch.onnx.stack_trace¡File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 69, in forward
-    x = self.conv14(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\conv.py", line 553, in forward
-    return self._conv_forward(input, self.weight, self.bias)
-‹	
-	conv2d_13relu_13node_relu_13"ReluJº
-	namespaceÆ: model.BallTrackerNet/conv14: model.ConvBlock/conv14.block: torch.nn.modules.container.Sequential/conv14.block.1: torch.nn.modules.activation.ReLU/relu_13: aten.relu.defaultJ∞
-pkg.torch.onnx.class_hierarchyç['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.activation.ReLU', 'aten.relu.default']Jâ
-pkg.torch.onnx.fx_nodeo%relu_13 : [num_users=1] = call_function[target=torch.ops.aten.relu.default](args = (%conv2d_13,), kwargs = {})JY
-pkg.torch.onnx.name_scopes;['', 'conv14', 'conv14.block', 'conv14.block.1', 'relu_13']Jÿ
-pkg.torch.onnx.stack_traceπFile "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 69, in forward
-    x = self.conv14(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\activation.py", line 143, in forward
-    return F.relu(input, inplace=self.inplace)
- 
-relu_13
-conv14.block.2.weight
-conv14.block.2.bias
-conv14.block.2.running_mean
-conv14.block.2.running_var
-getitem_39/node__native_batch_norm_legit_no_training_13__0"BatchNormalization*
-epsilon¨≈'7†*
-momentumfff?†JÇ
-	namespaceÙ: model.BallTrackerNet/conv14: model.ConvBlock/conv14.block: torch.nn.modules.container.Sequential/conv14.block.2: torch.nn.modules.batchnorm.BatchNorm2d/_native_batch_norm_legit_no_training_13: aten._native_batch_norm_legit_no_training.defaultJ÷
-pkg.torch.onnx.class_hierarchy≥['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.batchnorm.BatchNorm2d', 'aten._native_batch_norm_legit_no_training.default']Jƒ
-pkg.torch.onnx.fx_node©%_native_batch_norm_legit_no_training_13 : [num_users=1] = call_function[target=torch.ops.aten._native_batch_norm_legit_no_training.default](args = (%relu_13, %p_conv14_block_2_weight, %p_conv14_block_2_bias, %b_conv14_block_2_running_mean, %b_conv14_block_2_running_var, 0.1, 1e-05), kwargs = {})Jy
-pkg.torch.onnx.name_scopes[['', 'conv14', 'conv14.block', 'conv14.block.2', '_native_batch_norm_legit_no_training_13']J¡
-pkg.torch.onnx.stack_trace¢File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 69, in forward
-    x = self.conv14(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\batchnorm.py", line 194, in forward
-    return F.batch_norm(
-—
-
-getitem_39
-conv15.block.0.weight
-conv15.block.0.bias	conv2d_14node_conv2d_14"Conv*
-kernel_shape@@†*
-group†*
-auto_pad"NOTSET†*
-	dilations@@†*
-strides@@†*
-pads@@@@†Jº
-	namespaceÆ: model.BallTrackerNet/conv15: model.ConvBlock/conv15.block: torch.nn.modules.container.Sequential/conv15.block.0: torch.nn.modules.conv.Conv2d/conv2d_14: aten.conv2d.defaultJÆ
-pkg.torch.onnx.class_hierarchyã['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.conv.Conv2d', 'aten.conv2d.default']J–
-pkg.torch.onnx.fx_nodeµ%conv2d_14 : [num_users=1] = call_function[target=torch.ops.aten.conv2d.default](args = (%getitem_39, %p_conv15_block_0_weight, %p_conv15_block_0_bias, [1, 1], [1, 1]), kwargs = {})J[
-pkg.torch.onnx.name_scopes=['', 'conv15', 'conv15.block', 'conv15.block.0', 'conv2d_14']J‡
-pkg.torch.onnx.stack_trace¡File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 70, in forward
-    x = self.conv15(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\conv.py", line 553, in forward
-    return self._conv_forward(input, self.weight, self.bias)
-‹	
-	conv2d_14relu_14node_relu_14"ReluJº
-	namespaceÆ: model.BallTrackerNet/conv15: model.ConvBlock/conv15.block: torch.nn.modules.container.Sequential/conv15.block.1: torch.nn.modules.activation.ReLU/relu_14: aten.relu.defaultJ∞
-pkg.torch.onnx.class_hierarchyç['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.activation.ReLU', 'aten.relu.default']Jâ
-pkg.torch.onnx.fx_nodeo%relu_14 : [num_users=1] = call_function[target=torch.ops.aten.relu.default](args = (%conv2d_14,), kwargs = {})JY
-pkg.torch.onnx.name_scopes;['', 'conv15', 'conv15.block', 'conv15.block.1', 'relu_14']Jÿ
-pkg.torch.onnx.stack_traceπFile "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 70, in forward
-    x = self.conv15(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\activation.py", line 143, in forward
-    return F.relu(input, inplace=self.inplace)
- 
-relu_14
-conv15.block.2.weight
-conv15.block.2.bias
-conv15.block.2.running_mean
-conv15.block.2.running_var
-getitem_42/node__native_batch_norm_legit_no_training_14__0"BatchNormalization*
-epsilon¨≈'7†*
-momentumfff?†JÇ
-	namespaceÙ: model.BallTrackerNet/conv15: model.ConvBlock/conv15.block: torch.nn.modules.container.Sequential/conv15.block.2: torch.nn.modules.batchnorm.BatchNorm2d/_native_batch_norm_legit_no_training_14: aten._native_batch_norm_legit_no_training.defaultJ÷
-pkg.torch.onnx.class_hierarchy≥['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.batchnorm.BatchNorm2d', 'aten._native_batch_norm_legit_no_training.default']Jƒ
-pkg.torch.onnx.fx_node©%_native_batch_norm_legit_no_training_14 : [num_users=1] = call_function[target=torch.ops.aten._native_batch_norm_legit_no_training.default](args = (%relu_14, %p_conv15_block_2_weight, %p_conv15_block_2_bias, %b_conv15_block_2_running_mean, %b_conv15_block_2_running_var, 0.1, 1e-05), kwargs = {})Jy
-pkg.torch.onnx.name_scopes[['', 'conv15', 'conv15.block', 'conv15.block.2', '_native_batch_norm_legit_no_training_14']J¡
-pkg.torch.onnx.stack_trace¢File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 70, in forward
-    x = self.conv15(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\batchnorm.py", line 194, in forward
-    return F.batch_norm(
-È
-
-getitem_42
- 
-val_66upsample_nearest2d_2node_upsample_nearest2d_2"Resize*
-mode"nearest†*
-cubic_coeff_a  @ø†*/
-coordinate_transformation_mode"
-asymmetric†*
-exclude_outside †*
-nearest_mode"floor†*
-	antialias †*
-extrapolation_value    †*&
-keep_aspect_ratio_policy"stretch†JÄ
-	namespaces: model.BallTrackerNet/ups3: torch.nn.modules.upsampling.Upsample/upsample_nearest2d_2: aten.upsample_nearest2d.vecJÅ
-pkg.torch.onnx.class_hierarchy_['model.BallTrackerNet', 'torch.nn.modules.upsampling.Upsample', 'aten.upsample_nearest2d.vec']J≥
-pkg.torch.onnx.fx_nodeò%upsample_nearest2d_2 : [num_users=1] = call_function[target=torch.ops.aten.upsample_nearest2d.vec](args = (%getitem_42, None, [2.0, 2.0]), kwargs = {})JB
-pkg.torch.onnx.name_scopes$['', 'ups3', 'upsample_nearest2d_2']J≠
-pkg.torch.onnx.stack_traceéFile "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 71, in forward
-    x = self.ups3(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\upsampling.py", line 174, in forward
-    return F.interpolate(
-Â
-upsample_nearest2d_2
-conv16.block.0.weight
-conv16.block.0.bias	conv2d_15node_conv2d_15"Conv*
-kernel_shape@@†*
-group†*
-auto_pad"NOTSET†*
-	dilations@@†*
-strides@@†*
-pads@@@@†Jº
-	namespaceÆ: model.BallTrackerNet/conv16: model.ConvBlock/conv16.block: torch.nn.modules.container.Sequential/conv16.block.0: torch.nn.modules.conv.Conv2d/conv2d_15: aten.conv2d.defaultJÆ
-pkg.torch.onnx.class_hierarchyã['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.conv.Conv2d', 'aten.conv2d.default']J⁄
-pkg.torch.onnx.fx_nodeø%conv2d_15 : [num_users=1] = call_function[target=torch.ops.aten.conv2d.default](args = (%upsample_nearest2d_2, %p_conv16_block_0_weight, %p_conv16_block_0_bias, [1, 1], [1, 1]), kwargs = {})J[
-pkg.torch.onnx.name_scopes=['', 'conv16', 'conv16.block', 'conv16.block.0', 'conv2d_15']J‡
-pkg.torch.onnx.stack_trace¡File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 72, in forward
-    x = self.conv16(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\conv.py", line 553, in forward
-    return self._conv_forward(input, self.weight, self.bias)
-‹	
-	conv2d_15relu_15node_relu_15"ReluJº
-	namespaceÆ: model.BallTrackerNet/conv16: model.ConvBlock/conv16.block: torch.nn.modules.container.Sequential/conv16.block.1: torch.nn.modules.activation.ReLU/relu_15: aten.relu.defaultJ∞
-pkg.torch.onnx.class_hierarchyç['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.activation.ReLU', 'aten.relu.default']Jâ
-pkg.torch.onnx.fx_nodeo%relu_15 : [num_users=1] = call_function[target=torch.ops.aten.relu.default](args = (%conv2d_15,), kwargs = {})JY
-pkg.torch.onnx.name_scopes;['', 'conv16', 'conv16.block', 'conv16.block.1', 'relu_15']Jÿ
-pkg.torch.onnx.stack_traceπFile "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 72, in forward
-    x = self.conv16(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\activation.py", line 143, in forward
-    return F.relu(input, inplace=self.inplace)
- 
-relu_15
-conv16.block.2.weight
-conv16.block.2.bias
-conv16.block.2.running_mean
-conv16.block.2.running_var
-getitem_45/node__native_batch_norm_legit_no_training_15__0"BatchNormalization*
-epsilon¨≈'7†*
-momentumfff?†JÇ
-	namespaceÙ: model.BallTrackerNet/conv16: model.ConvBlock/conv16.block: torch.nn.modules.container.Sequential/conv16.block.2: torch.nn.modules.batchnorm.BatchNorm2d/_native_batch_norm_legit_no_training_15: aten._native_batch_norm_legit_no_training.defaultJ÷
-pkg.torch.onnx.class_hierarchy≥['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.batchnorm.BatchNorm2d', 'aten._native_batch_norm_legit_no_training.default']Jƒ
-pkg.torch.onnx.fx_node©%_native_batch_norm_legit_no_training_15 : [num_users=1] = call_function[target=torch.ops.aten._native_batch_norm_legit_no_training.default](args = (%relu_15, %p_conv16_block_2_weight, %p_conv16_block_2_bias, %b_conv16_block_2_running_mean, %b_conv16_block_2_running_var, 0.1, 1e-05), kwargs = {})Jy
-pkg.torch.onnx.name_scopes[['', 'conv16', 'conv16.block', 'conv16.block.2', '_native_batch_norm_legit_no_training_15']J¡
-pkg.torch.onnx.stack_trace¢File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 72, in forward
-    x = self.conv16(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\batchnorm.py", line 194, in forward
-    return F.batch_norm(
-—
-
-getitem_45
-conv17.block.0.weight
-conv17.block.0.bias	conv2d_16node_conv2d_16"Conv*
-kernel_shape@@†*
-group†*
-auto_pad"NOTSET†*
-	dilations@@†*
-strides@@†*
-pads@@@@†Jº
-	namespaceÆ: model.BallTrackerNet/conv17: model.ConvBlock/conv17.block: torch.nn.modules.container.Sequential/conv17.block.0: torch.nn.modules.conv.Conv2d/conv2d_16: aten.conv2d.defaultJÆ
-pkg.torch.onnx.class_hierarchyã['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.conv.Conv2d', 'aten.conv2d.default']J–
-pkg.torch.onnx.fx_nodeµ%conv2d_16 : [num_users=1] = call_function[target=torch.ops.aten.conv2d.default](args = (%getitem_45, %p_conv17_block_0_weight, %p_conv17_block_0_bias, [1, 1], [1, 1]), kwargs = {})J[
-pkg.torch.onnx.name_scopes=['', 'conv17', 'conv17.block', 'conv17.block.0', 'conv2d_16']J‡
-pkg.torch.onnx.stack_trace¡File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 73, in forward
-    x = self.conv17(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\conv.py", line 553, in forward
-    return self._conv_forward(input, self.weight, self.bias)
-‹	
-	conv2d_16relu_16node_relu_16"ReluJº
-	namespaceÆ: model.BallTrackerNet/conv17: model.ConvBlock/conv17.block: torch.nn.modules.container.Sequential/conv17.block.1: torch.nn.modules.activation.ReLU/relu_16: aten.relu.defaultJ∞
-pkg.torch.onnx.class_hierarchyç['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.activation.ReLU', 'aten.relu.default']Jâ
-pkg.torch.onnx.fx_nodeo%relu_16 : [num_users=1] = call_function[target=torch.ops.aten.relu.default](args = (%conv2d_16,), kwargs = {})JY
-pkg.torch.onnx.name_scopes;['', 'conv17', 'conv17.block', 'conv17.block.1', 'relu_16']Jÿ
-pkg.torch.onnx.stack_traceπFile "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 73, in forward
-    x = self.conv17(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\activation.py", line 143, in forward
-    return F.relu(input, inplace=self.inplace)
- 
-relu_16
-conv17.block.2.weight
-conv17.block.2.bias
-conv17.block.2.running_mean
-conv17.block.2.running_var
-getitem_48/node__native_batch_norm_legit_no_training_16__0"BatchNormalization*
-epsilon¨≈'7†*
-momentumfff?†JÇ
-	namespaceÙ: model.BallTrackerNet/conv17: model.ConvBlock/conv17.block: torch.nn.modules.container.Sequential/conv17.block.2: torch.nn.modules.batchnorm.BatchNorm2d/_native_batch_norm_legit_no_training_16: aten._native_batch_norm_legit_no_training.defaultJ÷
-pkg.torch.onnx.class_hierarchy≥['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.batchnorm.BatchNorm2d', 'aten._native_batch_norm_legit_no_training.default']Jƒ
-pkg.torch.onnx.fx_node©%_native_batch_norm_legit_no_training_16 : [num_users=1] = call_function[target=torch.ops.aten._native_batch_norm_legit_no_training.default](args = (%relu_16, %p_conv17_block_2_weight, %p_conv17_block_2_bias, %b_conv17_block_2_running_mean, %b_conv17_block_2_running_var, 0.1, 1e-05), kwargs = {})Jy
-pkg.torch.onnx.name_scopes[['', 'conv17', 'conv17.block', 'conv17.block.2', '_native_batch_norm_legit_no_training_16']J¡
-pkg.torch.onnx.stack_trace¢File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 73, in forward
-    x = self.conv17(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\batchnorm.py", line 194, in forward
-    return F.batch_norm(
-—
-
-getitem_48
-conv18.block.0.weight
-conv18.block.0.bias	conv2d_17node_conv2d_17"Conv*
-kernel_shape@@†*
-group†*
-auto_pad"NOTSET†*
-	dilations@@†*
-strides@@†*
-pads@@@@†Jº
-	namespaceÆ: model.BallTrackerNet/conv18: model.ConvBlock/conv18.block: torch.nn.modules.container.Sequential/conv18.block.0: torch.nn.modules.conv.Conv2d/conv2d_17: aten.conv2d.defaultJÆ
-pkg.torch.onnx.class_hierarchyã['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.conv.Conv2d', 'aten.conv2d.default']J–
-pkg.torch.onnx.fx_nodeµ%conv2d_17 : [num_users=1] = call_function[target=torch.ops.aten.conv2d.default](args = (%getitem_48, %p_conv18_block_0_weight, %p_conv18_block_0_bias, [1, 1], [1, 1]), kwargs = {})J[
-pkg.torch.onnx.name_scopes=['', 'conv18', 'conv18.block', 'conv18.block.0', 'conv2d_17']J‡
-pkg.torch.onnx.stack_trace¡File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 74, in forward
-    x = self.conv18(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\conv.py", line 553, in forward
-    return self._conv_forward(input, self.weight, self.bias)
-‹	
-	conv2d_17relu_17node_relu_17"ReluJº
-	namespaceÆ: model.BallTrackerNet/conv18: model.ConvBlock/conv18.block: torch.nn.modules.container.Sequential/conv18.block.1: torch.nn.modules.activation.ReLU/relu_17: aten.relu.defaultJ∞
-pkg.torch.onnx.class_hierarchyç['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.activation.ReLU', 'aten.relu.default']Jâ
-pkg.torch.onnx.fx_nodeo%relu_17 : [num_users=1] = call_function[target=torch.ops.aten.relu.default](args = (%conv2d_17,), kwargs = {})JY
-pkg.torch.onnx.name_scopes;['', 'conv18', 'conv18.block', 'conv18.block.1', 'relu_17']Jÿ
-pkg.torch.onnx.stack_traceπFile "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 74, in forward
-    x = self.conv18(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\activation.py", line 143, in forward
-    return F.relu(input, inplace=self.inplace)
- 
-relu_17
-conv18.block.2.weight
-conv18.block.2.bias
-conv18.block.2.running_mean
-conv18.block.2.running_var
-getitem_51/node__native_batch_norm_legit_no_training_17__0"BatchNormalization*
-epsilon¨≈'7†*
-momentumfff?†JÇ
-	namespaceÙ: model.BallTrackerNet/conv18: model.ConvBlock/conv18.block: torch.nn.modules.container.Sequential/conv18.block.2: torch.nn.modules.batchnorm.BatchNorm2d/_native_batch_norm_legit_no_training_17: aten._native_batch_norm_legit_no_training.defaultJ÷
-pkg.torch.onnx.class_hierarchy≥['model.BallTrackerNet', 'model.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.batchnorm.BatchNorm2d', 'aten._native_batch_norm_legit_no_training.default']Jƒ
-pkg.torch.onnx.fx_node©%_native_batch_norm_legit_no_training_17 : [num_users=1] = call_function[target=torch.ops.aten._native_batch_norm_legit_no_training.default](args = (%relu_17, %p_conv18_block_2_weight, %p_conv18_block_2_bias, %b_conv18_block_2_running_mean, %b_conv18_block_2_running_var, 0.1, 1e-05), kwargs = {})Jy
-pkg.torch.onnx.name_scopes[['', 'conv18', 'conv18.block', 'conv18.block.2', '_native_batch_norm_legit_no_training_17']J¡
-pkg.torch.onnx.stack_trace¢File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 74, in forward
-    x = self.conv18(x)
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 14, in forward
-    return self.block(x)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 253, in forward
-    input = module(input)
-  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\nn\modules\batchnorm.py", line 194, in forward
-    return F.batch_norm(
-∂
-
-getitem_51
-val_122heatmapnode_Reshape_121"Reshape*
-	allowzero†J;
-	namespace.: model.BallTrackerNet/view: aten.view.defaultJ<
-!pkg.onnxscript.rewriter.rule_nameMaterializeReshapeShapeJO
-pkg.torch.onnx.class_hierarchy-['model.BallTrackerNet', 'aten.view.default']J£
-pkg.torch.onnx.fx_nodeà%view : [num_users=1] = call_function[target=torch.ops.aten.view.default](args = (%getitem_51, [%sym_size_int_1, 256, -1]), kwargs = {})J*
-pkg.torch.onnx.name_scopes['', 'view']J 
-pkg.torch.onnx.stack_trace´File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py", line 76, in forward
-    out = x.reshape(batch_size, self.out_channels, -1)
-main_graph*õ@Bconv1.block.0.biasJÄ‚E1º¸4º<l/ª<&≤º?@jºr›·;A§€º£∑Ç=5Œ1=±<]çWºï¯x>é,º-‰3=≈0=ï*ªˇ&{=ñYº_ûä<Åz≤;{Ò':j6[º	‹ººÚ`=ºµ.ﬂªø€Îº◊∞ºOõ
-ª‘‹=óÙ±º7·JºÉ¿h;-Ú<K=ïÂ≤º“ñ/ºtºïŸºP=]óí>cˆú;æµá=Gîk;»Úèºöù∑ºÙ‡6<∆¢M<Àîãº‰3F<i*∏:z+éªBÜy9ÔÃ%:ò»dº	©<Ê™=8ûü<‚.ºØúõºù_%:–˝~ºòtºKﬂ,ºqvá;*ù@Bconv1.block.2.weightJÄ_VÄ?…˝Ç?7w?ÂH?ä(?{?e…w?≠0}?æN~?ªÿw?7Í~?¬ÿ†?Ìª?ãÌz?◊≥x?¥≈{?›æx?√®Ä? v?ÃZÄ?DÌx?ö\Ä?˚N?\I?âö?/P~?@∏Å?ÅDu?lkÄ?áÜx?P-Ä?ìw?î^}?ìÏu?/Ä?—?Rë~?ˆ¬?ÄJs? d¶?1 x?)‡Å?zz?
-Ä?yÅ{?^•Ä?lÌx?S Ä?DÈy?´§~?éî|?÷Èy?ÇMw?√ˇ?µ*y?2\Ñ?—_x?Ê~?TÄ?Z{}?Ñœ{?wG{?ÖN?ªÚ?*õ@Bconv1.block.2.biasJÄ¯ªÿÏ!Ω
-íº[¿ºb€&=°˙"=JÑ“<bÕ=Gtß:˚=qÄΩ¸∂<π‰<:fÇΩ0q˚<˚˚—;"† ºW6‚Ω´ÙÜ=ºè™ΩyÊÒºÅ˜ªÚ…Ãªjˆº∑Øû=‰`}<àª?e<ÆWH=i<@¨7='i—ªœ›:ºÌÙ∏;ºÀ§<Ω;âº«X=–:ãªÚ dºDpô=”qä<ŒûΩ4¢⁄<àÚ4=À≤xº“_áº„€Ú<Æ|∫¨”Œ<,!=Qb=}X¸ªl)d<æ∏˙:µ4Ω:ä=•>ºTﬁ º≤\…<ôœä<
-ı4<≥˜«<¡<xê~º*õ@Bconv2.block.0.biasJÄ X˙ªä$ººÜ∏ªªº„:*h‚ª&CrΩ-_;ªòÚlΩûºΩJÌŸºπ‰º$êNΩ°ﬁùªŸ∫yL ΩoÅﬂΩ◊éæß	Qºi‰™º®z<~öªât¨<	…Ä;˚˙ZΩä`ªlBMΩ!ıNªyºÁªHóºZvΩoW6ªófª3ƒºcOºá>ºËP¨∫ûuº?‚∏NpSΩÈ5;ΩúΩbÌêºB¥ˇºπEPΩ `.º≤z¬∫ë_œΩÁªW˘º§;€∆ΩÅ{<≥˘Æºµ Ÿ:ãêºûL®º?i«ºfkº÷Aîºì‚ΩeÇ<\}º€‡˜;”dMΩ*ù@Bconv2.block.2.weightJÄ⁄ü{?¿‹|?—q|?À{?◊ë}?™µÄ?§{?«˜Ä?ˇÑ?î’}? ˘{?bHÜ?24}?Trz?WâÄ?ƒ∆á?e√â?‘}?ùr{?ÀÃz?p? ≠z?”|?'Ω~?ø˝}?ZîÇ?∂|?Oü}?≤‰Ç?”d?ÒÈ}?	∑}?\|?ºƒ}?û?}?Ì|?û3|?<kz?—á?w+Å?jÛz?ùÛ|?È`Ü?Ç?U∞z?$Ä|?ë.â?…~?€∆~?§à|?Ô6Ü?LÁx?) {?—Ä?¢{?Ïœ}?S?6©|?Ê{?¯êÑ?⁄Ω{?lÄ}?>íy?i£}?*õ@Bconv2.block.2.biasJÄtêòªŒ]5Ωc Œºg;πkkºp>Zº4°ñ<˚{ıºÕkZ;5A=Û≈sº◊éΩ 	Àº_˛Œº:¥WΩÍΩWhºåc=jS·ª€yxºB6/<†öõ∫û\é<π
-◊;˘øo<Á$õ:Ëˇ∞;œó`ºŸG=πtG<Oèè;E ‹;s"O=[.ñ<‘ïº⁄qµ;2,⁄;Â√Öº`CºsÇ9Ω8˝S<–Wº¿n<#ó<…ı<ÃÂΩe‰¶<›RAºêd†9„∂SΩTéæºSq%<38<	fîºØ£<gD‘∫‰œ
-Ω¶	Ω#øº4Xê<mvb;d=áäΩ*WÄBconv3.block.0.biasj
-locationtracknet.onnx.dataj
-offset0j
-length512p*[ÄBconv3.block.2.weightj
-locationtracknet.onnx.dataj
-offset512j
-length512p*ZÄBconv3.block.2.biasj
-locationtracknet.onnx.dataj
-offset1024j
-length512p*ZÄBconv4.block.0.biasj
-locationtracknet.onnx.dataj
-offset1536j
-length512p*\ÄBconv4.block.2.weightj
-locationtracknet.onnx.dataj
-offset2048j
-length512p*ZÄBconv4.block.2.biasj
-locationtracknet.onnx.dataj
-offset2560j
-length512p*\ÄBconv5.block.0.biasj
-locationtracknet.onnx.dataj
-offset10240j
-length1024p*^ÄBconv5.block.2.weightj
-locationtracknet.onnx.dataj
-offset11264j
-length1024p*\ÄBconv5.block.2.biasj
-locationtracknet.onnx.dataj
-offset12288j
-length1024p*\ÄBconv6.block.0.biasj
-locationtracknet.onnx.dataj
-offset13312j
-length1024p*^ÄBconv6.block.2.weightj
-locationtracknet.onnx.dataj
-offset14336j
-length1024p*\ÄBconv6.block.2.biasj
-locationtracknet.onnx.dataj
-offset15360j
-length1024p*\ÄBconv7.block.0.biasj
-locationtracknet.onnx.dataj
-offset16384j
-length1024p*^ÄBconv7.block.2.weightj
-locationtracknet.onnx.dataj
-offset17408j
-length1024p*\ÄBconv7.block.2.biasj
-locationtracknet.onnx.dataj
-offset18432j
-length1024p*\ÄBconv8.block.0.biasj
-locationtracknet.onnx.dataj
-offset46080j
-length2048p*^ÄBconv8.block.2.weightj
-locationtracknet.onnx.dataj
-offset48128j
-length2048p*\ÄBconv8.block.2.biasj
-locationtracknet.onnx.dataj
-offset50176j
-length2048p*\ÄBconv9.block.0.biasj
-locationtracknet.onnx.dataj
-offset52224j
-length2048p*^ÄBconv9.block.2.weightj
-locationtracknet.onnx.dataj
-offset54272j
-length2048p*\ÄBconv9.block.2.biasj
-locationtracknet.onnx.dataj
-offset56320j
-length2048p*]ÄBconv10.block.0.biasj
-locationtracknet.onnx.dataj
-offset58368j
-length2048p*_ÄBconv10.block.2.weightj
-locationtracknet.onnx.dataj
-offset60416j
-length2048p*]ÄBconv10.block.2.biasj
-locationtracknet.onnx.dataj
-offset62464j
-length2048p*]ÄBconv11.block.0.biasj
-locationtracknet.onnx.dataj
-offset19456j
-length1024p*_ÄBconv11.block.2.weightj
-locationtracknet.onnx.dataj
-offset20480j
-length1024p*]ÄBconv11.block.2.biasj
-locationtracknet.onnx.dataj
-offset21504j
-length1024p*]ÄBconv12.block.0.biasj
-locationtracknet.onnx.dataj
-offset22528j
-length1024p*_ÄBconv12.block.2.weightj
-locationtracknet.onnx.dataj
-offset23552j
-length1024p*]ÄBconv12.block.2.biasj
-locationtracknet.onnx.dataj
-offset24576j
-length1024p*]ÄBconv13.block.0.biasj
-locationtracknet.onnx.dataj
-offset25600j
-length1024p*_ÄBconv13.block.2.weightj
-locationtracknet.onnx.dataj
-offset26624j
-length1024p*]ÄBconv13.block.2.biasj
-locationtracknet.onnx.dataj
-offset27648j
-length1024p*[ÄBconv14.block.0.biasj
-locationtracknet.onnx.dataj
-offset3072j
-length512p*]ÄBconv14.block.2.weightj
-locationtracknet.onnx.dataj
-offset3584j
-length512p*[ÄBconv14.block.2.biasj
-locationtracknet.onnx.dataj
-offset4096j
-length512p*[ÄBconv15.block.0.biasj
-locationtracknet.onnx.dataj
-offset4608j
-length512p*]ÄBconv15.block.2.weightj
-locationtracknet.onnx.dataj
-offset5120j
-length512p*[ÄBconv15.block.2.biasj
-locationtracknet.onnx.dataj
-offset5632j
-length512p*ú@Bconv16.block.0.biasJÄÏﬁyª4gKº6Öºöº9E≠ª°wª¢ﬂíª.íW<∫wÈº’F,º∂º3˝äªñ•€ªnÚ#º·Eèºïß‡º%ü±º?Àtº)iBº_ªπ≠4º√J;º∑èºÎ˙Ñº¥Êªq7Hº±ÎTªÑrº;Nrº3¶™ºòRPºó«ìª}Jå<# EªeJWª∫IrªpÀ1ªÌO˘ºùﬁÅªz');ì>Yº|k∆ªé)Vº˛ªÊ¨7º)ïª´:yºnEŒªÕrºfâº˙/<º¥Dóº∂´1ºg™Á∫Ä<ÏˇZºÙ≠7ªª≤º\⁄∑ª=Cªª¬%˜ª,êQººçBº6G¥º*û@Bconv16.block.2.weightJÄ—Á|?/QÄ?zÅÄ?èAÇ?≈Q}?e}?f›}?ÆÓ?2'Ä?sÄ?Ê?∫˜|?ê˚|?0?ZHÇ?˛[Å?Y£Å?gN?ó^Ä?ﬁ}?‚ıÄ?Pöw?s˙Ç?ÅÅ?ªIÄ?ZÁÄ?È>}?Ö%~?ä\Ä?´◊Å?øÀ?Î8}?Ö?~?d~?•u|?˘z~?x}?#„x?¸Æ|?;æ{?sß?¨I}?âDÄ?Ê0}?∫Ä?|}?P?- }?ˇ?7∂Ä?˝eÅ?’Å?Æ}?xP?WMÅ?º´Ä?a}?éXÅ?⁄ò}?√9}?πû~?`\?¿∏Ä?‰!Å?*ú@Bconv16.block.2.biasJÄ,q≠:Iæ"Ω%U¥Ω∆Û≤ΩVù≥<%º{§»º·<%<ˇmª"˛UΩœ¸ΩùÙ1ºw¢´:≠wwΩÌ ßΩﬁ©ΩàÒõΩô`Èº‘}ÖΩZ3=G¥Ω£Ø@ΩeZΩvÖΩóœ√º¡ç>ΩjŸû=˙ûìΩ~Ù™Ωòw∑Ω·SΩ+ﬁé<«•Ω!pì<Ô(ΩŒ2 <7LÃ<;H’ΩÊΩm=ó7=U/≠<^WQº«ifΩHﬂ<§2x<ïÖ‹<îß¸ªw˚ªõ∏	Ω∂üΩPW¶Ω¥í={cΩ·çcº=¥—º%Ω))•;ü•™ΩÜ(Ω$ˆ±ºa4Ωª,áΩ\¡œºùôΩ*ú@Bconv17.block.0.biasJÄæ&∫º–cÆº"Úªs1<Óöáºæ=©º«¬≠ºBäºmˇ"º–ºk´Ωπ¨Ω F£ºÕÙŸºÕÄAºrFΩoΩn¶ºQA^< å¶ºw-ÉºpŒºt&˜º5”pº˝Ä™ºùZÂΩ˜âºZ™§º£≤ΩòÄºº+:ºïΩQFïº?Ç´ºD˚“º>˘º˝4º ~ñºvxºÃòÀº\⁄º6î‰º$?ßª+gíºnÿ”º>e›:˘úØºŒªÿºãÍ∏ºÿ"¿ºkŒº˛’Ω,+ºÿ´ºdúº¯fÙºˆÙ¶ºhüºå«ˇºœ#≠º§-Æ:ﬂ\T<ß«⁄º¸…º*û@Bconv17.block.2.weightJÄÀcÑ?⁄à~?5≤l?[»r?°Ä?HÄ?Ñ¥Å?ØÍ}?^}Ä?˜Ä?ÄxÉ?sMÅ?HÑ?´}?Ÿ}|?_®Å?NÄ?CEÅ?ÑYr?){?x|?d~?/¢~?˝Û{?C¨y?v?[p}?˝Ç?hLs?êvÄ?â±p?I<x?¢&}?”nÇ?
-í?πÅ?ìMÄ?Üäo?ÇèÄ?’Å?ÊéÅ?€+Ç?Ô t?ê†Ä?ŒkÅ?tâ?üÇ?0sÅ?'ˆ?¿æÉ?0Å~?¶ Ä?›Û~?xÇ?r)Å?ﬂZÅ?j\}?¡ö{?ñTÉ?≈ˆ}?jCo?Î<q?óœÇ?ÌMÅ?*ú@Bconv17.block.2.biasJÄ0Ú1Ω¶∞ΩŒ<≤∑'ºˇT∫ΩQqΩH18Ω7¡ñΩÈˇº”*≥Ωö˝≤Ω}/_ΩÎm;Ωä≈◊Ωz7Ωsê Ω/”ΩÉÀ·Ωß] ΩùQ5Ω3GΩæÖÎΩ'æ‚3Ω›æΩ√˜öΩL5qΩeÜ8∫OrÜΩm+Vºû≤ë;Öã4ΩêDBΩÙ—mΩ)˙ Ωò
-æ‹˜ßΩ	O=ÇoΩ0“Tºv¬ΩöÂÕΩf∞ ªì´çΩNóÒΩMæ3=PøΩ#d"ΩLì‘Ωò¶˚Ω{VåΩù»èΩDJ<ºB˙¨<ªSΩ˙‚ΩE7ØΩ°ô>ΩµdiΩ9¸êºõ&;Ç™ºMxΩû‘‡Ω*]ÄBconv18.block.0.biasj
-locationtracknet.onnx.dataj
-offset28672j
-length1024p*_ÄBconv18.block.2.weightj
-locationtracknet.onnx.dataj
-offset29696j
-length1024p*]ÄBconv18.block.2.biasj
-locationtracknet.onnx.dataj
-offset30720j
-length1024p*£@Bconv1.block.2.running_meanJÄ˘)‹4˙I-9xºd>£'E3ﬁq6ÜeW>¿@4=5Ü˜=≤€,>Tûé>ñ‘/’‹q>Ìï1(">ûÙ<q£6mpD>ö¨é3[På>)˘(5-‰G>∞W\0&πÑ3 è3êúÜ5êíL1väÍ4â›Ø>›.R>””?>#C1,™T>d>ä∞∫=‹é/ó£51ßâ.4J6hÌ;D?ë>HÃT>t©A:äÑv>}ª<2ˇrE6çgß9°•$>ÈÒ1K¸B>=∆†4µø7i>gë>¶è2∑f>qﬂB:¯LF>Yﬂ˚3Vq2Ú%o4ŒU4ƒ¥‰6´À]**÷;4*¢@Bconv1.block.2.running_varJÄ5ñG2Ê“î7÷µ|<Éò0ç·4 
-
-<ì<qù;Øïz;…Ds<Ùò+z:b;´á-‘Q@;ÅÇ@;
-ë4Æ—Ç;á˜Ù0®<Jè>2<ªﬂ;U|,≤k´0n1‰€ö2xÒ¨.ÀÑ2^ë<S%;†X<ªén-ƒ•ı;*‰∫;]CM;bi+s<J-á12\;	4÷–2:¯π˘:§— ;¬
-8™Å'<´™.å4◊=8≤¯;n--∏ÚÃ;	w2‡Í5¬2<c(≤;‰/ˇñ-<¡vÓ7¬:"<‹‘1ÅùÍ.7Úä1º”1^tg4ŒL&Èò~0*£@Bconv2.block.2.running_meanJÄl„ä>‹‘ª>°µ>∂-∫>7/≠>Êö=`[©>≠Ω=≈«€=’Ÿê>Œíà>NØ=ö”> Ã∆>˛2U>m^=~πÜ=ßß∂>]jÉ>BRﬂ>ì¨>_kº>àD«>◊#>˚ıÅ>àÏ> Øê>2qÀ>Ï>€Q˜>#ôÕ>®∆ >sÖ>Áó>⁄ªE>x:?A÷>˜rÖ>Î«=Q◊*>G]t>8ûƒ>s¨Å>fÎ=ˇ‚>‡Ç>∑∂Ä=»Äs>≥Ü¬>∆{>*ıå=–ü
-?òeπ>T2‚> ı±>™x÷>Pà>„iŒ>ÿ•¢>lå >mÉÅ>◊Êñ>∆ø?}S_>*¢@Bconv2.block.2.running_varJÄê¨p>•æŒ>ÓwÄ>Ã z>g§>tﬁ=ñé‚>¢Ç	>É˛Q>¶(É>	ˇÄ>Ωi>&õ?∆‹í>@Òg>€ÀÌ=Ò ›=}ø>gNK>î(?Ôöê>#≠L>Mj‹>øÌ>-®D>¯ÓÖ>—q]>±ºπ>Og.>±*?ﬂæ…>†{•>ÌÓN>zÑò>)2+>êÄ≈>r¶ê>u,Q>ﬂ$>ûtJ>L˘R>6Ó®>ùê¶>Hù>,?U%>ev˚=^—*>Oí∑>F¨E>ø>z$
-?÷…>g6˙>åz§>C‘‡>‘ı≥>K¡Ù>˜‹r> ë>=0>îsn>t} ?™á>>*bÄBconv3.block.2.running_meanj
-locationtracknet.onnx.dataj
-offset6144j
-length512p*aÄBconv3.block.2.running_varj
-locationtracknet.onnx.dataj
-offset6656j
-length512p*bÄBconv4.block.2.running_meanj
-locationtracknet.onnx.dataj
-offset7168j
-length512p*aÄBconv4.block.2.running_varj
-locationtracknet.onnx.dataj
-offset7680j
-length512p*dÄBconv5.block.2.running_meanj
-locationtracknet.onnx.dataj
-offset31744j
-length1024p*cÄBconv5.block.2.running_varj
-locationtracknet.onnx.dataj
-offset32768j
-length1024p*dÄBconv6.block.2.running_meanj
-locationtracknet.onnx.dataj
-offset33792j
-length1024p*cÄBconv6.block.2.running_varj
-locationtracknet.onnx.dataj
-offset34816j
-length1024p*dÄBconv7.block.2.running_meanj
-locationtracknet.onnx.dataj
-offset35840j
-length1024p*cÄBconv7.block.2.running_varj
-locationtracknet.onnx.dataj
-offset36864j
-length1024p*dÄBconv8.block.2.running_meanj
-locationtracknet.onnx.dataj
-offset64512j
-length2048p*cÄBconv8.block.2.running_varj
-locationtracknet.onnx.dataj
-offset66560j
-length2048p*dÄBconv9.block.2.running_meanj
-locationtracknet.onnx.dataj
-offset68608j
-length2048p*cÄBconv9.block.2.running_varj
-locationtracknet.onnx.dataj
-offset70656j
-length2048p*eÄBconv10.block.2.running_meanj
-locationtracknet.onnx.dataj
-offset72704j
-length2048p*dÄBconv10.block.2.running_varj
-locationtracknet.onnx.dataj
-offset74752j
-length2048p*eÄBconv11.block.2.running_meanj
-locationtracknet.onnx.dataj
-offset37888j
-length1024p*dÄBconv11.block.2.running_varj
-locationtracknet.onnx.dataj
-offset38912j
-length1024p*eÄBconv12.block.2.running_meanj
-locationtracknet.onnx.dataj
-offset39936j
-length1024p*dÄBconv12.block.2.running_varj
-locationtracknet.onnx.dataj
-offset40960j
-length1024p*eÄBconv13.block.2.running_meanj
-locationtracknet.onnx.dataj
-offset41984j
-length1024p*dÄBconv13.block.2.running_varj
-locationtracknet.onnx.dataj
-offset43008j
-length1024p*cÄBconv14.block.2.running_meanj
-locationtracknet.onnx.dataj
-offset8192j
-length512p*bÄBconv14.block.2.running_varj
-locationtracknet.onnx.dataj
-offset8704j
-length512p*cÄBconv15.block.2.running_meanj
-locationtracknet.onnx.dataj
-offset9216j
-length512p*bÄBconv15.block.2.running_varj
-locationtracknet.onnx.dataj
-offset9728j
-length512p*§@Bconv16.block.2.running_meanJÄ8hü>˘S∏>Õmî>_°>◊Á>zøÕ>º?„œ?G{?Ák‡>t ü>á7?„˘>Û©µ>Û6ƒ>tAN?©J>4%8?C«>Jç•>\'¬>,¡>˙Ãé>Ô¢>5LÂ>æâØ>.›>9?£Œ†>≤6ö>h8°>IÆ?tâ>?Æö?=ﬂı>9i?£>?F°≠>›á?iÇ¸>ÂNˆ>*S?x¬>óL	?Ç?⁄9Ã>#ÌÂ>zØ®>ˇ ?˜Û?cÒu>£ñ\>Ëæ >˜y/?¨™Ü?º…´> ˜'?£^…>‚æ?ñµ	?6Ü≈>®Ã÷>R∞ú>sv∞>*£@Bconv16.block.2.running_varJÄ+æ‹?ó%7@´™◊?±ã}?;ÏÁ?√˚@∞}@ïEï>Iìû?˚ @äı—?>0l@¶zE@@ˇ?w?+ß◊@wÎø@1˙A}®@ÙÈ>#a@s(—>«{ë>sÉW?|ß@ò`°>îA
-@P1@Iπ@∑@DkŸ?ôí@Ë‰å>w^F@…
-C@¥ê@±>ÿ¶?F]@0Ò@Ù@¿^A@>S?6+e@©ﬁê@ä/@Tª@≤%@Déà@ÀΩÕ@b¯Í=Ï'>dW@ºuµ@c¸?ø?9_ë@ÃF†@q⁄ã@≥yó@u:@ä™t@ö˜?*«c@*§@Bconv17.block.2.running_meanJÄøÈ⁄=™˝†>ZEÉ>W⁄ ?9è>à)U>+∑≈=Ò>yhÇ>!≥>‚…V>:c>uÃf>"0û>áo>’≈'>‘%ô>|∆x>∫á?L4h>ªOï>∏áé>É˝å>}q2>Tîo>ÂÇ∞=üPj>≠+>¨5π=˙¯>©Ë>z—>9€P>ë¥î>ΩxÄ>ªt>ËkN>jWÄ>Úù->√Ó™>·äì>ïâx><ﬁ>O?õ>üSó>≤ºÔ>πæä>Nd<>ek>.à>s±ä>ÍaG>Zv>]Æy>ãëì>êêd>á˜C>S±•>‘∑i>ë>‹-‰>u%˛>ºíc>àﬁu>*£@Bconv17.block.2.running_varJÄi\Ã>Ê,P@ÌG?ü¶m>¯Ó4@Ó]@[ıÕ=Œ
-1?r@°lå@oı?–Î@‘=/@äˇÜ@5a@Êô?jZ@yÀ?baá>"ê˝?mh)@Hz@/Q5@Ãr?ˆ@cN>\≥@≠]?§ãU>)ﬂƒ>˝ˆÜ>€˝=õ‚Î?í|@O»@7/5@>ƒ˙?¨.º=•Î9?ªÊ†@p|@ÑÇ@˝ç@T,í@ü_i@?¢ﬂW@ÂÌÕ?[5@sQ+?‰S@⁄Î?Rí@Ÿ)Ï?™â@±Ω@lxù?≥üp@]˙:@VL?@´ç/>ı%<>wØ—?*º7@*eÄBconv18.block.2.running_meanj
-locationtracknet.onnx.dataj
-offset44032j
-length1024p*dÄBconv18.block.2.running_varj
-locationtracknet.onnx.dataj
-offset45056j
-length1024p*d@	Bconv1.block.0.weightj
-locationtracknet.onnx.dataj
-offset76800j
-length20736p*e@@Bconv2.block.0.weightj
-locationtracknet.onnx.dataj
-offset97536j
-length147456p*gÄ@Bconv3.block.0.weightj
-locationtracknet.onnx.dataj
-offset392448j
-length294912p*hÄÄBconv4.block.0.weightj
-locationtracknet.onnx.dataj
-offset982272j
-length589824p*jÄÄBconv5.block.0.weightj
-locationtracknet.onnx.dataj
-offset2752512j
-length1179648p*jÄÄBconv6.block.0.weightj
-locationtracknet.onnx.dataj
-offset5111808j
-length2359296p*jÄÄBconv7.block.0.weightj
-locationtracknet.onnx.dataj
-offset7471104j
-length2359296p*kÄÄBconv8.block.0.weightj
-locationtracknet.onnx.dataj
-offset14548992j
-length4718592p*kÄÄBconv9.block.0.weightj
-locationtracknet.onnx.dataj
-offset23986176j
-length9437184p*lÄÄBconv10.block.0.weightj
-locationtracknet.onnx.dataj
-offset33423360j
-length9437184p*lÄÄBconv11.block.0.weightj
-locationtracknet.onnx.dataj
-offset19267584j
-length4718592p*kÄÄBconv12.block.0.weightj
-locationtracknet.onnx.dataj
-offset9830400j
-length2359296p*lÄÄBconv13.block.0.weightj
-locationtracknet.onnx.dataj
-offset12189696j
-length2359296p*kÄÄBconv14.block.0.weightj
-locationtracknet.onnx.dataj
-offset3932160j
-length1179648p*jÄÄBconv15.block.0.weightj
-locationtracknet.onnx.dataj
-offset1572096j
-length589824p*h@ÄBconv16.block.0.weightj
-locationtracknet.onnx.dataj
-offset687360j
-length294912p*g@@Bconv17.block.0.weightj
-locationtracknet.onnx.dataj
-offset244992j
-length147456p*iÄ@Bconv18.block.0.weightj
-locationtracknet.onnx.dataj
-offset2161920j
-length589824p*Bval_66J  Ä?  Ä?   @   @*'Bval_122Jˇˇˇˇˇˇˇˇ        Ñ     Zÿ
-input_frames"
- 
-
-batch_size
-	
-Ë
-Ä"=
-/pkg.torch.export.graph_signature.InputSpec.kind
-USER_INPUT"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone"&
-!pkg.torch.onnx.original_node_namexbU
-heatmap
-
-
-batch_size
-Ä
-Äà")
-!pkg.torch.onnx.original_node_nameviewjÿ
-conv1.block.0.bias
-
-
-@"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone"9
-!pkg.torch.onnx.original_node_namep_conv1_block_0_biasj‹
-conv1.block.2.weight
-
-
-@"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone";
-!pkg.torch.onnx.original_node_namep_conv1_block_2_weightjÿ
-conv1.block.2.bias
-
-
-@"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone"9
-!pkg.torch.onnx.original_node_namep_conv1_block_2_biasjÿ
-conv2.block.0.bias
-
-
-@"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone"9
-!pkg.torch.onnx.original_node_namep_conv2_block_0_biasj‹
-conv2.block.2.weight
-
-
-@"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone";
-!pkg.torch.onnx.original_node_namep_conv2_block_2_weightjÿ
-conv2.block.2.bias
-
-
-@"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone"9
-!pkg.torch.onnx.original_node_namep_conv2_block_2_biasjŸ
-conv3.block.0.bias
-	
-Ä"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone"9
-!pkg.torch.onnx.original_node_namep_conv3_block_0_biasj›
-conv3.block.2.weight
-	
-Ä"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone";
-!pkg.torch.onnx.original_node_namep_conv3_block_2_weightjŸ
-conv3.block.2.bias
-	
-Ä"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone"9
-!pkg.torch.onnx.original_node_namep_conv3_block_2_biasjŸ
-conv4.block.0.bias
-	
-Ä"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone"9
-!pkg.torch.onnx.original_node_namep_conv4_block_0_biasj›
-conv4.block.2.weight
-	
-Ä"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone";
-!pkg.torch.onnx.original_node_namep_conv4_block_2_weightjŸ
-conv4.block.2.bias
-	
-Ä"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone"9
-!pkg.torch.onnx.original_node_namep_conv4_block_2_biasjŸ
-conv5.block.0.bias
-	
-Ä"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone"9
-!pkg.torch.onnx.original_node_namep_conv5_block_0_biasj›
-conv5.block.2.weight
-	
-Ä"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone";
-!pkg.torch.onnx.original_node_namep_conv5_block_2_weightjŸ
-conv5.block.2.bias
-	
-Ä"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone"9
-!pkg.torch.onnx.original_node_namep_conv5_block_2_biasjŸ
-conv6.block.0.bias
-	
-Ä"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone"9
-!pkg.torch.onnx.original_node_namep_conv6_block_0_biasj›
-conv6.block.2.weight
-	
-Ä"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone";
-!pkg.torch.onnx.original_node_namep_conv6_block_2_weightjŸ
-conv6.block.2.bias
-	
-Ä"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone"9
-!pkg.torch.onnx.original_node_namep_conv6_block_2_biasjŸ
-conv7.block.0.bias
-	
-Ä"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone"9
-!pkg.torch.onnx.original_node_namep_conv7_block_0_biasj›
-conv7.block.2.weight
-	
-Ä"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone";
-!pkg.torch.onnx.original_node_namep_conv7_block_2_weightjŸ
-conv7.block.2.bias
-	
-Ä"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone"9
-!pkg.torch.onnx.original_node_namep_conv7_block_2_biasjŸ
-conv8.block.0.bias
-	
-Ä"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone"9
-!pkg.torch.onnx.original_node_namep_conv8_block_0_biasj›
-conv8.block.2.weight
-	
-Ä"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone";
-!pkg.torch.onnx.original_node_namep_conv8_block_2_weightjŸ
-conv8.block.2.bias
-	
-Ä"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone"9
-!pkg.torch.onnx.original_node_namep_conv8_block_2_biasjŸ
-conv9.block.0.bias
-	
-Ä"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone"9
-!pkg.torch.onnx.original_node_namep_conv9_block_0_biasj›
-conv9.block.2.weight
-	
-Ä"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone";
-!pkg.torch.onnx.original_node_namep_conv9_block_2_weightjŸ
-conv9.block.2.bias
-	
-Ä"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone"9
-!pkg.torch.onnx.original_node_namep_conv9_block_2_biasj€
-conv10.block.0.bias
-	
-Ä"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone":
-!pkg.torch.onnx.original_node_namep_conv10_block_0_biasjﬂ
-conv10.block.2.weight
-	
-Ä"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone"<
-!pkg.torch.onnx.original_node_namep_conv10_block_2_weightj€
-conv10.block.2.bias
-	
-Ä"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone":
-!pkg.torch.onnx.original_node_namep_conv10_block_2_biasj€
-conv11.block.0.bias
-	
-Ä"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone":
-!pkg.torch.onnx.original_node_namep_conv11_block_0_biasjﬂ
-conv11.block.2.weight
-	
-Ä"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone"<
-!pkg.torch.onnx.original_node_namep_conv11_block_2_weightj€
-conv11.block.2.bias
-	
-Ä"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone":
-!pkg.torch.onnx.original_node_namep_conv11_block_2_biasj€
-conv12.block.0.bias
-	
-Ä"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone":
-!pkg.torch.onnx.original_node_namep_conv12_block_0_biasjﬂ
-conv12.block.2.weight
-	
-Ä"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone"<
-!pkg.torch.onnx.original_node_namep_conv12_block_2_weightj€
-conv12.block.2.bias
-	
-Ä"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone":
-!pkg.torch.onnx.original_node_namep_conv12_block_2_biasj€
-conv13.block.0.bias
-	
-Ä"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone":
-!pkg.torch.onnx.original_node_namep_conv13_block_0_biasjﬂ
-conv13.block.2.weight
-	
-Ä"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone"<
-!pkg.torch.onnx.original_node_namep_conv13_block_2_weightj€
-conv13.block.2.bias
-	
-Ä"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone":
-!pkg.torch.onnx.original_node_namep_conv13_block_2_biasj€
-conv14.block.0.bias
-	
-Ä"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone":
-!pkg.torch.onnx.original_node_namep_conv14_block_0_biasjﬂ
-conv14.block.2.weight
-	
-Ä"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone"<
-!pkg.torch.onnx.original_node_namep_conv14_block_2_weightj€
-conv14.block.2.bias
-	
-Ä"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone":
-!pkg.torch.onnx.original_node_namep_conv14_block_2_biasj€
-conv15.block.0.bias
-	
-Ä"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone":
-!pkg.torch.onnx.original_node_namep_conv15_block_0_biasjﬂ
-conv15.block.2.weight
-	
-Ä"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone"<
-!pkg.torch.onnx.original_node_namep_conv15_block_2_weightj€
-conv15.block.2.bias
-	
-Ä"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone":
-!pkg.torch.onnx.original_node_namep_conv15_block_2_biasj⁄
-conv16.block.0.bias
-
-
-@"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone":
-!pkg.torch.onnx.original_node_namep_conv16_block_0_biasjﬁ
-conv16.block.2.weight
-
-
-@"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone"<
-!pkg.torch.onnx.original_node_namep_conv16_block_2_weightj⁄
-conv16.block.2.bias
-
-
-@"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone":
-!pkg.torch.onnx.original_node_namep_conv16_block_2_biasj⁄
-conv17.block.0.bias
-
-
-@"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone":
-!pkg.torch.onnx.original_node_namep_conv17_block_0_biasjﬁ
-conv17.block.2.weight
-
-
-@"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone"<
-!pkg.torch.onnx.original_node_namep_conv17_block_2_weightj⁄
-conv17.block.2.bias
-
-
-@"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone":
-!pkg.torch.onnx.original_node_namep_conv17_block_2_biasj€
-conv18.block.0.bias
-	
-Ä"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone":
-!pkg.torch.onnx.original_node_namep_conv18_block_0_biasjﬂ
-conv18.block.2.weight
-	
-Ä"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone"<
-!pkg.torch.onnx.original_node_namep_conv18_block_2_weightj€
-conv18.block.2.bias
-	
-Ä"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone":
-!pkg.torch.onnx.original_node_namep_conv18_block_2_biasjÂ
-conv1.block.2.running_mean
-
-
-@"9
-/pkg.torch.export.graph_signature.InputSpec.kindBUFFER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentTrue"A
-!pkg.torch.onnx.original_node_nameb_conv1_block_2_running_meanj„
-conv1.block.2.running_var
-
-
-@"9
-/pkg.torch.export.graph_signature.InputSpec.kindBUFFER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentTrue"@
-!pkg.torch.onnx.original_node_nameb_conv1_block_2_running_varjÂ
-conv2.block.2.running_mean
-
-
-@"9
-/pkg.torch.export.graph_signature.InputSpec.kindBUFFER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentTrue"A
-!pkg.torch.onnx.original_node_nameb_conv2_block_2_running_meanj„
-conv2.block.2.running_var
-
-
-@"9
-/pkg.torch.export.graph_signature.InputSpec.kindBUFFER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentTrue"@
-!pkg.torch.onnx.original_node_nameb_conv2_block_2_running_varjÊ
-conv3.block.2.running_mean
-	
-Ä"9
-/pkg.torch.export.graph_signature.InputSpec.kindBUFFER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentTrue"A
-!pkg.torch.onnx.original_node_nameb_conv3_block_2_running_meanj‰
-conv3.block.2.running_var
-	
-Ä"9
-/pkg.torch.export.graph_signature.InputSpec.kindBUFFER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentTrue"@
-!pkg.torch.onnx.original_node_nameb_conv3_block_2_running_varjÊ
-conv4.block.2.running_mean
-	
-Ä"9
-/pkg.torch.export.graph_signature.InputSpec.kindBUFFER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentTrue"A
-!pkg.torch.onnx.original_node_nameb_conv4_block_2_running_meanj‰
-conv4.block.2.running_var
-	
-Ä"9
-/pkg.torch.export.graph_signature.InputSpec.kindBUFFER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentTrue"@
-!pkg.torch.onnx.original_node_nameb_conv4_block_2_running_varjÊ
-conv5.block.2.running_mean
-	
-Ä"9
-/pkg.torch.export.graph_signature.InputSpec.kindBUFFER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentTrue"A
-!pkg.torch.onnx.original_node_nameb_conv5_block_2_running_meanj‰
-conv5.block.2.running_var
-	
-Ä"9
-/pkg.torch.export.graph_signature.InputSpec.kindBUFFER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentTrue"@
-!pkg.torch.onnx.original_node_nameb_conv5_block_2_running_varjÊ
-conv6.block.2.running_mean
-	
-Ä"9
-/pkg.torch.export.graph_signature.InputSpec.kindBUFFER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentTrue"A
-!pkg.torch.onnx.original_node_nameb_conv6_block_2_running_meanj‰
-conv6.block.2.running_var
-	
-Ä"9
-/pkg.torch.export.graph_signature.InputSpec.kindBUFFER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentTrue"@
-!pkg.torch.onnx.original_node_nameb_conv6_block_2_running_varjÊ
-conv7.block.2.running_mean
-	
-Ä"9
-/pkg.torch.export.graph_signature.InputSpec.kindBUFFER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentTrue"A
-!pkg.torch.onnx.original_node_nameb_conv7_block_2_running_meanj‰
-conv7.block.2.running_var
-	
-Ä"9
-/pkg.torch.export.graph_signature.InputSpec.kindBUFFER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentTrue"@
-!pkg.torch.onnx.original_node_nameb_conv7_block_2_running_varjÊ
-conv8.block.2.running_mean
-	
-Ä"9
-/pkg.torch.export.graph_signature.InputSpec.kindBUFFER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentTrue"A
-!pkg.torch.onnx.original_node_nameb_conv8_block_2_running_meanj‰
-conv8.block.2.running_var
-	
-Ä"9
-/pkg.torch.export.graph_signature.InputSpec.kindBUFFER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentTrue"@
-!pkg.torch.onnx.original_node_nameb_conv8_block_2_running_varjÊ
-conv9.block.2.running_mean
-	
-Ä"9
-/pkg.torch.export.graph_signature.InputSpec.kindBUFFER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentTrue"A
-!pkg.torch.onnx.original_node_nameb_conv9_block_2_running_meanj‰
-conv9.block.2.running_var
-	
-Ä"9
-/pkg.torch.export.graph_signature.InputSpec.kindBUFFER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentTrue"@
-!pkg.torch.onnx.original_node_nameb_conv9_block_2_running_varjË
-conv10.block.2.running_mean
-	
-Ä"9
-/pkg.torch.export.graph_signature.InputSpec.kindBUFFER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentTrue"B
-!pkg.torch.onnx.original_node_nameb_conv10_block_2_running_meanjÊ
-conv10.block.2.running_var
-	
-Ä"9
-/pkg.torch.export.graph_signature.InputSpec.kindBUFFER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentTrue"A
-!pkg.torch.onnx.original_node_nameb_conv10_block_2_running_varjË
-conv11.block.2.running_mean
-	
-Ä"9
-/pkg.torch.export.graph_signature.InputSpec.kindBUFFER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentTrue"B
-!pkg.torch.onnx.original_node_nameb_conv11_block_2_running_meanjÊ
-conv11.block.2.running_var
-	
-Ä"9
-/pkg.torch.export.graph_signature.InputSpec.kindBUFFER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentTrue"A
-!pkg.torch.onnx.original_node_nameb_conv11_block_2_running_varjË
-conv12.block.2.running_mean
-	
-Ä"9
-/pkg.torch.export.graph_signature.InputSpec.kindBUFFER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentTrue"B
-!pkg.torch.onnx.original_node_nameb_conv12_block_2_running_meanjÊ
-conv12.block.2.running_var
-	
-Ä"9
-/pkg.torch.export.graph_signature.InputSpec.kindBUFFER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentTrue"A
-!pkg.torch.onnx.original_node_nameb_conv12_block_2_running_varjË
-conv13.block.2.running_mean
-	
-Ä"9
-/pkg.torch.export.graph_signature.InputSpec.kindBUFFER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentTrue"B
-!pkg.torch.onnx.original_node_nameb_conv13_block_2_running_meanjÊ
-conv13.block.2.running_var
-	
-Ä"9
-/pkg.torch.export.graph_signature.InputSpec.kindBUFFER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentTrue"A
-!pkg.torch.onnx.original_node_nameb_conv13_block_2_running_varjË
-conv14.block.2.running_mean
-	
-Ä"9
-/pkg.torch.export.graph_signature.InputSpec.kindBUFFER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentTrue"B
-!pkg.torch.onnx.original_node_nameb_conv14_block_2_running_meanjÊ
-conv14.block.2.running_var
-	
-Ä"9
-/pkg.torch.export.graph_signature.InputSpec.kindBUFFER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentTrue"A
-!pkg.torch.onnx.original_node_nameb_conv14_block_2_running_varjË
-conv15.block.2.running_mean
-	
-Ä"9
-/pkg.torch.export.graph_signature.InputSpec.kindBUFFER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentTrue"B
-!pkg.torch.onnx.original_node_nameb_conv15_block_2_running_meanjÊ
-conv15.block.2.running_var
-	
-Ä"9
-/pkg.torch.export.graph_signature.InputSpec.kindBUFFER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentTrue"A
-!pkg.torch.onnx.original_node_nameb_conv15_block_2_running_varjÁ
-conv16.block.2.running_mean
-
-
-@"9
-/pkg.torch.export.graph_signature.InputSpec.kindBUFFER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentTrue"B
-!pkg.torch.onnx.original_node_nameb_conv16_block_2_running_meanjÂ
-conv16.block.2.running_var
-
-
-@"9
-/pkg.torch.export.graph_signature.InputSpec.kindBUFFER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentTrue"A
-!pkg.torch.onnx.original_node_nameb_conv16_block_2_running_varjÁ
-conv17.block.2.running_mean
-
-
-@"9
-/pkg.torch.export.graph_signature.InputSpec.kindBUFFER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentTrue"B
-!pkg.torch.onnx.original_node_nameb_conv17_block_2_running_meanjÂ
-conv17.block.2.running_var
-
-
-@"9
-/pkg.torch.export.graph_signature.InputSpec.kindBUFFER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentTrue"A
-!pkg.torch.onnx.original_node_nameb_conv17_block_2_running_varjË
-conv18.block.2.running_mean
-	
-Ä"9
-/pkg.torch.export.graph_signature.InputSpec.kindBUFFER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentTrue"B
-!pkg.torch.onnx.original_node_nameb_conv18_block_2_running_meanjÊ
-conv18.block.2.running_var
-	
-Ä"9
-/pkg.torch.export.graph_signature.InputSpec.kindBUFFER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentTrue"A
-!pkg.torch.onnx.original_node_nameb_conv18_block_2_running_varjË
-conv1.block.0.weight
-
-@
-	
-
-"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone";
-!pkg.torch.onnx.original_node_namep_conv1_block_0_weightjË
-conv2.block.0.weight
-
-@
-@
-
-"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone";
-!pkg.torch.onnx.original_node_namep_conv2_block_0_weightjÈ
-conv3.block.0.weight
-
-Ä
-@
-
-"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone";
-!pkg.torch.onnx.original_node_namep_conv3_block_0_weightjÍ
-conv4.block.0.weight
-
-Ä
-Ä
-
-"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone";
-!pkg.torch.onnx.original_node_namep_conv4_block_0_weightjÍ
-conv5.block.0.weight
-
-Ä
-Ä
-
-"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone";
-!pkg.torch.onnx.original_node_namep_conv5_block_0_weightjÍ
-conv6.block.0.weight
-
-Ä
-Ä
-
-"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone";
-!pkg.torch.onnx.original_node_namep_conv6_block_0_weightjÍ
-conv7.block.0.weight
-
-Ä
-Ä
-
-"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone";
-!pkg.torch.onnx.original_node_namep_conv7_block_0_weightjÍ
-conv8.block.0.weight
-
-Ä
-Ä
-
-"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone";
-!pkg.torch.onnx.original_node_namep_conv8_block_0_weightjÍ
-conv9.block.0.weight
-
-Ä
-Ä
-
-"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone";
-!pkg.torch.onnx.original_node_namep_conv9_block_0_weightjÏ
-conv10.block.0.weight
-
-Ä
-Ä
-
-"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone"<
-!pkg.torch.onnx.original_node_namep_conv10_block_0_weightjÏ
-conv11.block.0.weight
-
-Ä
-Ä
-
-"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone"<
-!pkg.torch.onnx.original_node_namep_conv11_block_0_weightjÏ
-conv12.block.0.weight
-
-Ä
-Ä
-
-"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone"<
-!pkg.torch.onnx.original_node_namep_conv12_block_0_weightjÏ
-conv13.block.0.weight
-
-Ä
-Ä
-
-"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone"<
-!pkg.torch.onnx.original_node_namep_conv13_block_0_weightjÏ
-conv14.block.0.weight
-
-Ä
-Ä
-
-"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone"<
-!pkg.torch.onnx.original_node_namep_conv14_block_0_weightjÏ
-conv15.block.0.weight
-
-Ä
-Ä
-
-"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone"<
-!pkg.torch.onnx.original_node_namep_conv15_block_0_weightjÎ
-conv16.block.0.weight
-
-@
-Ä
-
-"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone"<
-!pkg.torch.onnx.original_node_namep_conv16_block_0_weightjÍ
-conv17.block.0.weight
-
-@
-@
-
-"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone"<
-!pkg.torch.onnx.original_node_namep_conv17_block_0_weightjÎ
-conv18.block.0.weight
-
-Ä
-@
-
-"<
-/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
-5pkg.torch.export.graph_signature.InputSpec.persistentNone"<
-!pkg.torch.onnx.original_node_namep_conv18_block_0_weightj
-val_66
-
-
-j
-val_122
-
-
-j,
-conv2d"
- 
-
-batch_size
-@
-Ë
-Äj*
-relu"
- 
-
-batch_size
-@
-Ë
-Äj-
-getitem"
- 
-
-batch_size
-@
-Ë
-Äj.
-conv2d_1"
- 
-
-batch_size
-@
-Ë
-Äj,
-relu_1"
- 
-
-batch_size
-@
-Ë
-Äj/
-	getitem_3"
- 
-
-batch_size
-@
-Ë
-Äj0
-
-max_pool2d"
- 
-
-batch_size
-@
-¥
-¿j/
-conv2d_2#
-!
-
-batch_size
-Ä
-¥
-¿j-
-relu_2#
-!
-
-batch_size
-Ä
-¥
-¿j0
-	getitem_6#
-!
-
-batch_size
-Ä
-¥
-¿j/
-conv2d_3#
-!
-
-batch_size
-Ä
-¥
-¿j-
-relu_3#
-!
-
-batch_size
-Ä
-¥
-¿j0
-	getitem_9#
-!
-
-batch_size
-Ä
-¥
-¿j2
-max_pool2d_1"
- 
-
-batch_size
-Ä
-Z
-†j.
-conv2d_4"
- 
-
-batch_size
-Ä
-Z
-†j,
-relu_4"
- 
-
-batch_size
-Ä
-Z
-†j0
-
-getitem_12"
- 
-
-batch_size
-Ä
-Z
-†j.
-conv2d_5"
- 
-
-batch_size
-Ä
-Z
-†j,
-relu_5"
- 
-
-batch_size
-Ä
-Z
-†j0
-
-getitem_15"
- 
-
-batch_size
-Ä
-Z
-†j.
-conv2d_6"
- 
-
-batch_size
-Ä
-Z
-†j,
-relu_6"
- 
-
-batch_size
-Ä
-Z
-†j0
-
-getitem_18"
- 
-
-batch_size
-Ä
-Z
-†j1
-max_pool2d_2!
-
-
-batch_size
-Ä
--
-Pj-
-conv2d_7!
-
-
-batch_size
-Ä
--
-Pj+
-relu_7!
-
-
-batch_size
-Ä
--
-Pj/
-
-getitem_21!
-
-
-batch_size
-Ä
--
-Pj-
-conv2d_8!
-
-
-batch_size
-Ä
--
-Pj+
-relu_8!
-
-
-batch_size
-Ä
--
-Pj/
-
-getitem_24!
-
-
-batch_size
-Ä
--
-Pj-
-conv2d_9!
-
-
-batch_size
-Ä
--
-Pj+
-relu_9!
-
-
-batch_size
-Ä
--
-Pj/
-
-getitem_27!
-
-
-batch_size
-Ä
--
-Pj8
-upsample_nearest2d"
- 
-
-batch_size
-Ä
-Z
-†j/
-	conv2d_10"
- 
-
-batch_size
-Ä
-Z
-†j-
-relu_10"
- 
-
-batch_size
-Ä
-Z
-†j0
-
-getitem_30"
- 
-
-batch_size
-Ä
-Z
-†j/
-	conv2d_11"
- 
-
-batch_size
-Ä
-Z
-†j-
-relu_11"
- 
-
-batch_size
-Ä
-Z
-†j0
-
-getitem_33"
- 
-
-batch_size
-Ä
-Z
-†j/
-	conv2d_12"
- 
-
-batch_size
-Ä
-Z
-†j-
-relu_12"
- 
-
-batch_size
-Ä
-Z
-†j0
-
-getitem_36"
- 
-
-batch_size
-Ä
-Z
-†j;
-upsample_nearest2d_1#
-!
-
-batch_size
-Ä
-¥
-¿j0
-	conv2d_13#
-!
-
-batch_size
-Ä
-¥
-¿j.
-relu_13#
-!
-
-batch_size
-Ä
-¥
-¿j1
-
-getitem_39#
-!
-
-batch_size
-Ä
-¥
-¿j0
-	conv2d_14#
-!
-
-batch_size
-Ä
-¥
-¿j.
-relu_14#
-!
-
-batch_size
-Ä
-¥
-¿j1
-
-getitem_42#
-!
-
-batch_size
-Ä
-¥
-¿j;
-upsample_nearest2d_2#
-!
-
-batch_size
-Ä
-Ë
-Äj/
-	conv2d_15"
- 
-
-batch_size
-@
-Ë
-Äj-
-relu_15"
- 
-
-batch_size
-@
-Ë
-Äj0
-
-getitem_45"
- 
-
-batch_size
-@
-Ë
-Äj/
-	conv2d_16"
- 
-
-batch_size
-@
-Ë
-Äj-
-relu_16"
- 
-
-batch_size
-@
-Ë
-Äj0
-
-getitem_48"
- 
-
-batch_size
-@
-Ë
-Äj0
-	conv2d_17#
-!
-
-batch_size
-Ä
-Ë
-Äj.
-relu_17#
-!
-
-batch_size
-Ä
-Ë
-Äj1
-
-getitem_51#
-!
-
-batch_size
-Ä
-Ë
-ÄÇˆK
-0pkg.torch.export.ExportedProgram.graph_signature¡K
-# inputs
-p_conv1_block_0_weight: PARAMETER target='conv1.block.0.weight'
-p_conv1_block_0_bias: PARAMETER target='conv1.block.0.bias'
-p_conv1_block_2_weight: PARAMETER target='conv1.block.2.weight'
-p_conv1_block_2_bias: PARAMETER target='conv1.block.2.bias'
-p_conv2_block_0_weight: PARAMETER target='conv2.block.0.weight'
-p_conv2_block_0_bias: PARAMETER target='conv2.block.0.bias'
-p_conv2_block_2_weight: PARAMETER target='conv2.block.2.weight'
-p_conv2_block_2_bias: PARAMETER target='conv2.block.2.bias'
-p_conv3_block_0_weight: PARAMETER target='conv3.block.0.weight'
-p_conv3_block_0_bias: PARAMETER target='conv3.block.0.bias'
-p_conv3_block_2_weight: PARAMETER target='conv3.block.2.weight'
-p_conv3_block_2_bias: PARAMETER target='conv3.block.2.bias'
-p_conv4_block_0_weight: PARAMETER target='conv4.block.0.weight'
-p_conv4_block_0_bias: PARAMETER target='conv4.block.0.bias'
-p_conv4_block_2_weight: PARAMETER target='conv4.block.2.weight'
-p_conv4_block_2_bias: PARAMETER target='conv4.block.2.bias'
-p_conv5_block_0_weight: PARAMETER target='conv5.block.0.weight'
-p_conv5_block_0_bias: PARAMETER target='conv5.block.0.bias'
-p_conv5_block_2_weight: PARAMETER target='conv5.block.2.weight'
-p_conv5_block_2_bias: PARAMETER target='conv5.block.2.bias'
-p_conv6_block_0_weight: PARAMETER target='conv6.block.0.weight'
-p_conv6_block_0_bias: PARAMETER target='conv6.block.0.bias'
-p_conv6_block_2_weight: PARAMETER target='conv6.block.2.weight'
-p_conv6_block_2_bias: PARAMETER target='conv6.block.2.bias'
-p_conv7_block_0_weight: PARAMETER target='conv7.block.0.weight'
-p_conv7_block_0_bias: PARAMETER target='conv7.block.0.bias'
-p_conv7_block_2_weight: PARAMETER target='conv7.block.2.weight'
-p_conv7_block_2_bias: PARAMETER target='conv7.block.2.bias'
-p_conv8_block_0_weight: PARAMETER target='conv8.block.0.weight'
-p_conv8_block_0_bias: PARAMETER target='conv8.block.0.bias'
-p_conv8_block_2_weight: PARAMETER target='conv8.block.2.weight'
-p_conv8_block_2_bias: PARAMETER target='conv8.block.2.bias'
-p_conv9_block_0_weight: PARAMETER target='conv9.block.0.weight'
-p_conv9_block_0_bias: PARAMETER target='conv9.block.0.bias'
-p_conv9_block_2_weight: PARAMETER target='conv9.block.2.weight'
-p_conv9_block_2_bias: PARAMETER target='conv9.block.2.bias'
-p_conv10_block_0_weight: PARAMETER target='conv10.block.0.weight'
-p_conv10_block_0_bias: PARAMETER target='conv10.block.0.bias'
-p_conv10_block_2_weight: PARAMETER target='conv10.block.2.weight'
-p_conv10_block_2_bias: PARAMETER target='conv10.block.2.bias'
-p_conv11_block_0_weight: PARAMETER target='conv11.block.0.weight'
-p_conv11_block_0_bias: PARAMETER target='conv11.block.0.bias'
-p_conv11_block_2_weight: PARAMETER target='conv11.block.2.weight'
-p_conv11_block_2_bias: PARAMETER target='conv11.block.2.bias'
-p_conv12_block_0_weight: PARAMETER target='conv12.block.0.weight'
-p_conv12_block_0_bias: PARAMETER target='conv12.block.0.bias'
-p_conv12_block_2_weight: PARAMETER target='conv12.block.2.weight'
-p_conv12_block_2_bias: PARAMETER target='conv12.block.2.bias'
-p_conv13_block_0_weight: PARAMETER target='conv13.block.0.weight'
-p_conv13_block_0_bias: PARAMETER target='conv13.block.0.bias'
-p_conv13_block_2_weight: PARAMETER target='conv13.block.2.weight'
-p_conv13_block_2_bias: PARAMETER target='conv13.block.2.bias'
-p_conv14_block_0_weight: PARAMETER target='conv14.block.0.weight'
-p_conv14_block_0_bias: PARAMETER target='conv14.block.0.bias'
-p_conv14_block_2_weight: PARAMETER target='conv14.block.2.weight'
-p_conv14_block_2_bias: PARAMETER target='conv14.block.2.bias'
-p_conv15_block_0_weight: PARAMETER target='conv15.block.0.weight'
-p_conv15_block_0_bias: PARAMETER target='conv15.block.0.bias'
-p_conv15_block_2_weight: PARAMETER target='conv15.block.2.weight'
-p_conv15_block_2_bias: PARAMETER target='conv15.block.2.bias'
-p_conv16_block_0_weight: PARAMETER target='conv16.block.0.weight'
-p_conv16_block_0_bias: PARAMETER target='conv16.block.0.bias'
-p_conv16_block_2_weight: PARAMETER target='conv16.block.2.weight'
-p_conv16_block_2_bias: PARAMETER target='conv16.block.2.bias'
-p_conv17_block_0_weight: PARAMETER target='conv17.block.0.weight'
-p_conv17_block_0_bias: PARAMETER target='conv17.block.0.bias'
-p_conv17_block_2_weight: PARAMETER target='conv17.block.2.weight'
-p_conv17_block_2_bias: PARAMETER target='conv17.block.2.bias'
-p_conv18_block_0_weight: PARAMETER target='conv18.block.0.weight'
-p_conv18_block_0_bias: PARAMETER target='conv18.block.0.bias'
-p_conv18_block_2_weight: PARAMETER target='conv18.block.2.weight'
-p_conv18_block_2_bias: PARAMETER target='conv18.block.2.bias'
-b_conv1_block_2_running_mean: BUFFER target='conv1.block.2.running_mean' persistent=True
-b_conv1_block_2_running_var: BUFFER target='conv1.block.2.running_var' persistent=True
-b_conv1_block_2_num_batches_tracked: BUFFER target='conv1.block.2.num_batches_tracked' persistent=True
-b_conv2_block_2_running_mean: BUFFER target='conv2.block.2.running_mean' persistent=True
-b_conv2_block_2_running_var: BUFFER target='conv2.block.2.running_var' persistent=True
-b_conv2_block_2_num_batches_tracked: BUFFER target='conv2.block.2.num_batches_tracked' persistent=True
-b_conv3_block_2_running_mean: BUFFER target='conv3.block.2.running_mean' persistent=True
-b_conv3_block_2_running_var: BUFFER target='conv3.block.2.running_var' persistent=True
-b_conv3_block_2_num_batches_tracked: BUFFER target='conv3.block.2.num_batches_tracked' persistent=True
-b_conv4_block_2_running_mean: BUFFER target='conv4.block.2.running_mean' persistent=True
-b_conv4_block_2_running_var: BUFFER target='conv4.block.2.running_var' persistent=True
-b_conv4_block_2_num_batches_tracked: BUFFER target='conv4.block.2.num_batches_tracked' persistent=True
-b_conv5_block_2_running_mean: BUFFER target='conv5.block.2.running_mean' persistent=True
-b_conv5_block_2_running_var: BUFFER target='conv5.block.2.running_var' persistent=True
-b_conv5_block_2_num_batches_tracked: BUFFER target='conv5.block.2.num_batches_tracked' persistent=True
-b_conv6_block_2_running_mean: BUFFER target='conv6.block.2.running_mean' persistent=True
-b_conv6_block_2_running_var: BUFFER target='conv6.block.2.running_var' persistent=True
-b_conv6_block_2_num_batches_tracked: BUFFER target='conv6.block.2.num_batches_tracked' persistent=True
-b_conv7_block_2_running_mean: BUFFER target='conv7.block.2.running_mean' persistent=True
-b_conv7_block_2_running_var: BUFFER target='conv7.block.2.running_var' persistent=True
-b_conv7_block_2_num_batches_tracked: BUFFER target='conv7.block.2.num_batches_tracked' persistent=True
-b_conv8_block_2_running_mean: BUFFER target='conv8.block.2.running_mean' persistent=True
-b_conv8_block_2_running_var: BUFFER target='conv8.block.2.running_var' persistent=True
-b_conv8_block_2_num_batches_tracked: BUFFER target='conv8.block.2.num_batches_tracked' persistent=True
-b_conv9_block_2_running_mean: BUFFER target='conv9.block.2.running_mean' persistent=True
-b_conv9_block_2_running_var: BUFFER target='conv9.block.2.running_var' persistent=True
-b_conv9_block_2_num_batches_tracked: BUFFER target='conv9.block.2.num_batches_tracked' persistent=True
-b_conv10_block_2_running_mean: BUFFER target='conv10.block.2.running_mean' persistent=True
-b_conv10_block_2_running_var: BUFFER target='conv10.block.2.running_var' persistent=True
-b_conv10_block_2_num_batches_tracked: BUFFER target='conv10.block.2.num_batches_tracked' persistent=True
-b_conv11_block_2_running_mean: BUFFER target='conv11.block.2.running_mean' persistent=True
-b_conv11_block_2_running_var: BUFFER target='conv11.block.2.running_var' persistent=True
-b_conv11_block_2_num_batches_tracked: BUFFER target='conv11.block.2.num_batches_tracked' persistent=True
-b_conv12_block_2_running_mean: BUFFER target='conv12.block.2.running_mean' persistent=True
-b_conv12_block_2_running_var: BUFFER target='conv12.block.2.running_var' persistent=True
-b_conv12_block_2_num_batches_tracked: BUFFER target='conv12.block.2.num_batches_tracked' persistent=True
-b_conv13_block_2_running_mean: BUFFER target='conv13.block.2.running_mean' persistent=True
-b_conv13_block_2_running_var: BUFFER target='conv13.block.2.running_var' persistent=True
-b_conv13_block_2_num_batches_tracked: BUFFER target='conv13.block.2.num_batches_tracked' persistent=True
-b_conv14_block_2_running_mean: BUFFER target='conv14.block.2.running_mean' persistent=True
-b_conv14_block_2_running_var: BUFFER target='conv14.block.2.running_var' persistent=True
-b_conv14_block_2_num_batches_tracked: BUFFER target='conv14.block.2.num_batches_tracked' persistent=True
-b_conv15_block_2_running_mean: BUFFER target='conv15.block.2.running_mean' persistent=True
-b_conv15_block_2_running_var: BUFFER target='conv15.block.2.running_var' persistent=True
-b_conv15_block_2_num_batches_tracked: BUFFER target='conv15.block.2.num_batches_tracked' persistent=True
-b_conv16_block_2_running_mean: BUFFER target='conv16.block.2.running_mean' persistent=True
-b_conv16_block_2_running_var: BUFFER target='conv16.block.2.running_var' persistent=True
-b_conv16_block_2_num_batches_tracked: BUFFER target='conv16.block.2.num_batches_tracked' persistent=True
-b_conv17_block_2_running_mean: BUFFER target='conv17.block.2.running_mean' persistent=True
-b_conv17_block_2_running_var: BUFFER target='conv17.block.2.running_var' persistent=True
-b_conv17_block_2_num_batches_tracked: BUFFER target='conv17.block.2.num_batches_tracked' persistent=True
-b_conv18_block_2_running_mean: BUFFER target='conv18.block.2.running_mean' persistent=True
-b_conv18_block_2_running_var: BUFFER target='conv18.block.2.running_var' persistent=True
-b_conv18_block_2_num_batches_tracked: BUFFER target='conv18.block.2.num_batches_tracked' persistent=True
-x: USER_INPUT
-
-# outputs
-view: USER_OUTPUT
-ÇJ
-2pkg.torch.export.ExportedProgram.range_constraints{s77: VR[0, int_oo]}B
- 
