@@ -5,6 +5,8 @@ import os
 from pathlib import Path
 import numpy as np
 import time
+import threading
+import queue
 import torch
 from threading import Thread
 import queue
@@ -97,10 +99,39 @@ def main():
                      maxLevel=2,
                      criteria=(cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 10, 0.03))
 
-    frame_count = 0
-    prev_gray = None
-    last_ball_pos = None # numpy array [[x, y]] for LK
 
+    frame_count = 0
+    
+    # --- ASYNC TRACKING SETUP ---
+    task_queue = queue.Queue(maxsize=1)
+    result_queue = queue.Queue(maxsize=1)
+    
+    def ai_worker():
+        while True:
+            task = task_queue.get()
+            if task is None:
+                break # Poison pill to exit
+            idx, gray2, gray1, gray0, roi_center, orig_size = task
+            start_ai = time.time()
+            x, y, conf = detector.process_3_frames(gray2, gray1, gray0, roi_center=roi_center, orig_size=orig_size)
+            ai_cost = (time.time() - start_ai) * 1000
+            
+            # Put result back (force overwrite if full to avoid stalling)
+            while not result_queue.empty():
+                try: result_queue.get_nowait()
+                except: pass
+            result_queue.put((idx, x, y, conf, ai_cost))
+            
+            # Thermal throttling cooldown for EdgePC (10ms)
+            time.sleep(0.01)
+
+    worker = threading.Thread(target=ai_worker, daemon=True)
+    worker.start()
+    
+    # Time-Machine Buffer
+    frame_history = {} # idx: {'gray': gray_img, 'rgb_resized': resized}
+    current_ball_pos = None # Tracker state [[x, y]]
+    
     while True:
         start_time = time.time()
         ret, frame = cap.read()
@@ -110,72 +141,83 @@ def main():
 
         frame_count += 1
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+        rgb_resized = cv2.resize(frame, (640, 360))
+        orig_size = (frame.shape[1], frame.shape[0])
         
-        x_pred, y_pred, conf = None, None, 0
-        use_lk = False
+        frame_history[frame_count] = {'gray': gray, 'rgb_resized': rgb_resized}
+        
+        # Memory Leak Prevention: keep only last 60 frames
+        if frame_count > 60:
+            del frame_history[frame_count - 60]
 
-        # W4: EdgePC Acceleration - Optical Flow tracking between TrackNet frames
-        if args.skip_frames > 0 and (frame_count % (args.skip_frames + 1) != 0):
-            if last_ball_pos is not None and prev_gray is not None:
-                # Use LK Optical Flow
-                p1, st, err = cv2.calcOpticalFlowPyrLK(prev_gray, gray, last_ball_pos, None, **lk_params)
-                if st[0][0] == 1: # Tracked successfully
-                    x_pred, y_pred = p1.ravel()
-                    use_lk = True
-                    last_ball_pos = np.array([[[x_pred, y_pred]]], dtype=np.float32)
-                else:
-                    last_ball_pos = None
-                    use_lk = True # Ball lost, but still skip CNN to maintain high FPS playback
-            else:
-                # Ball was already lost in previous frame. 
-                # Skip CNN inference to prevent dropping to 2 FPS, only run CNN every N frames to search.
-                use_lk = True 
-                last_ball_pos = None
-                
-        # To save GPU compute on EdgePC, if we used LK successfully, we skip the heavy neural network forward pass.
-        # But we must still call process_frame(skip_inference=True) to keep the internal 3-frame buffer populated.
-        
-        roi = None
-        if last_ball_pos is not None:
-            roi = (last_ball_pos[0][0][0], last_ball_pos[0][0][1])
+        # 1. Async Result Processing (Time-Machine Catch-up)
+        if not result_queue.empty():
+            ai_idx, ai_x, ai_y, ai_conf, ai_cost = result_queue.get()
+            roi_mode = "ROI 256x256" if current_ball_pos is not None else "Full 640x360"
+            if frame_count % 15 <= 5: # Print occasionally
+                print(f"[Profiler] AI Thread | Engine: CNN ({roi_mode}) | Cost: {ai_cost:.1f} ms | Drift corrected at frame {ai_idx}")
             
-        tn_x, tn_y, tn_conf = detector.process_frame(frame, skip_inference=use_lk, roi_center=roi)
-        
-        if not use_lk:
-            if tn_x is not None and tn_y is not None:
-                orig_h, orig_w = frame.shape[:2]
-                x_pred = int(tn_x * orig_w / 1280)
-                y_pred = int(tn_y * orig_h / 720)
-                conf = tn_conf
-                last_ball_pos = np.array([[[x_pred, y_pred]]], dtype=np.float32)
-            else:
-                x_pred, y_pred, conf = None, None, tn_conf
-                last_ball_pos = None
-
-        prev_gray = gray
-        
-        # 2. Draw Detection
-        if x_pred is not None and y_pred is not None:
-            color = (0, 255, 0) if use_lk else (0, 165, 255) # Green for LK, Orange for TrackNet
-            cv2.circle(frame, (int(x_pred), int(y_pred)), 10, color, -1)
-            label = f"LK Track" if use_lk else f"Ball conf:{conf}"
-            cv2.putText(frame, label, (int(x_pred)+15, int(y_pred)-15), 
-                        cv2.FONT_HERSHEY_SIMPLEX, 0.6, color, 2)
+            if ai_conf > 150 and ai_x is not None and ai_y is not None:
+                # Time-machine catch up
+                temp_pos = np.array([[[float(ai_x), float(ai_y)]]], dtype=np.float32)
+                
+                catch_up_success = True
+                for i in range(ai_idx, frame_count):
+                    if i not in frame_history or (i+1) not in frame_history:
+                        continue
+                    prev_g = frame_history[i]['gray']
+                    curr_g = frame_history[i+1]['gray']
+                    
+                    p1, st, err = cv2.calcOpticalFlowPyrLK(prev_g, curr_g, temp_pos, None, **lk_params)
+                    if st[0][0] == 1:
+                        temp_pos = p1
+                    else:
+                        catch_up_success = False
+                        break
                         
-        inference_time = (time.time() - start_time) * 1000
-        if frame_count % 15 == 0:
-            mode = "LK Flow" if use_lk else "CNN"
-            roi_mode = "ROI 256x256" if roi is not None else "Full 640x360"
-            print(f"[Profiler] Frame {frame_count:03d} | Engine: {mode} ({roi_mode}) | Cost: {inference_time:.1f} ms")
+                if catch_up_success:
+                    current_ball_pos = temp_pos
+                else:
+                    current_ball_pos = None
+            else:
+                current_ball_pos = None
 
-        # FPS Limiter (e.g. lock to 24 FPS)
+        # 2. Synchronous LK Tracking for current frame display
+        x_draw, y_draw = None, None
+        if current_ball_pos is not None and frame_count - 1 in frame_history:
+            prev_gray = frame_history[frame_count - 1]['gray']
+            p1, st, err = cv2.calcOpticalFlowPyrLK(prev_gray, gray, current_ball_pos, None, **lk_params)
+            if st[0][0] == 1:
+                current_ball_pos = p1
+                x_draw, y_draw = p1.ravel()
+            else:
+                current_ball_pos = None
+
+        # 3. Feed the AI worker
+        if task_queue.empty() and frame_count >= 3:
+            roi_center = (float(current_ball_pos[0][0][0]), float(current_ball_pos[0][0][1])) if current_ball_pos is not None else None
+            # Extract 3 frames from history
+            try:
+                g2 = frame_history[frame_count-2]['rgb_resized']
+                g1 = frame_history[frame_count-1]['rgb_resized']
+                g0 = frame_history[frame_count]['rgb_resized']
+                task_queue.put((frame_count, g2, g1, g0, roi_center, orig_size))
+            except KeyError:
+                pass
+                
+        # 4. Draw Detection
+        if x_draw is not None and y_draw is not None:
+            cv2.circle(frame, (int(x_draw), int(y_draw)), 10, (0, 255, 0), -1)
+            cv2.putText(frame, "LK Sync", (int(x_draw)+15, int(y_draw)-15), 
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 2)
+                        
+        # 5. FPS Limiter & Display
         elapsed = time.time() - start_time
         if args.max_fps > 0:
             target_delay = 1.0 / args.max_fps
             if elapsed < target_delay:
                 time.sleep(target_delay - elapsed)
         
-        # FPS overlay
         actual_fps = 1.0 / (time.time() - start_time + 1e-5)
         status_text = f"3D VALID (Session: {session_id}) | FPS: {actual_fps:.1f}" if is_3d_ready else f"2D ONLY (Press 'r' to calibrate) | FPS: {actual_fps:.1f}"
         color = (0, 255, 0) if is_3d_ready else (0, 0, 255)
@@ -183,15 +225,16 @@ def main():
         cv2.putText(frame, status_text, (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.8, color, 2)
         cv2.imshow("Tennis Trajectory Demo", frame)
         
-        # 保持 30FPS 的视觉播放帧率，防止纯光流帧瞬间播放完毕造成的“卡顿错觉”
-        elapsed = time.time() - start_time
-        wait_time = max(1, int((1.0 / 30.0 - elapsed) * 1000))
+        # Lock to 30 FPS visual pacing
+        elapsed_total = time.time() - start_time
+        wait_time = max(1, int((1.0 / 30.0 - elapsed_total) * 1000))
         key = cv2.waitKey(wait_time) & 0xFF
 
         if key == ord('q'):
+            task_queue.put(None)
             break
         elif key == ord('r'):
-            print("\n--- Hot Recalibration Triggered ---")
+            print("\\n--- Hot Recalibration Triggered ---")
             temp_img = "data/temp_calib_frame.jpg"
             cv2.imwrite(temp_img, frame)
             

@@ -70,8 +70,13 @@ class TrackNetDetector:
             print(f"[Info] Loading ONNX model from {model_path} for hardware acceleration.")
             try:
                 import onnxruntime as ort
+                import os
+                sess_options = ort.SessionOptions()
+                cpu_cores = os.cpu_count() or 4
+                sess_options.intra_op_num_threads = max(1, cpu_cores - 2)
+                sess_options.inter_op_num_threads = 1
                 providers = ['CUDAExecutionProvider'] if device == 'cuda' else ['CPUExecutionProvider']
-                self.ort_session = ort.InferenceSession(model_path, providers=providers)
+                self.ort_session = ort.InferenceSession(model_path, sess_options=sess_options, providers=providers)
                 self.use_onnx = True
             except ImportError:
                 print("[Error] onnxruntime is not installed. Fallback to PyTorch is not possible without .pt file.")
@@ -102,25 +107,18 @@ class TrackNetDetector:
                 else:
                     self.model = None
                 
-    def process_frame(self, frame, skip_inference=False, roi_center=None):
+    def process_3_frames(self, img_preprev, img_prev, img, roi_center=None, orig_size=(1920, 1080)):
         """
-        Process a single BGR frame and return ball coordinates (x, y, conf) or (None, None, 0).
+        Stateless processing of exactly 3 pre-resized (640x360) images.
+        Used by the async worker thread.
         Args:
-            frame: numpy array of shape (H, W, 3) in BGR format
-            skip_inference: If True, only buffer the frame but do not run neural network inference.
-            roi_center: Optional (x, y) in 1280x720 scale. If provided, crop 256x256 region to accelerate.
+            img_preprev, img_prev, img: (360, 640, 3) BGR images.
+            roi_center: Optional (x, y) in original resolution.
+            orig_size: (W, H) of the original video frame to map roi correctly.
         """
         if not self.use_onnx and self.model is None:
             return None, None, 0
             
-        # Resize frame for model input (Base TrackNet assumes 640x360 for training)
-        img = cv2.resize(frame, (640, 360))
-        self.frame_queue.append(img)
-        
-        if len(self.frame_queue) < 3 or skip_inference:
-            return None, None, 0
-            
-        img, img_prev, img_preprev = self.frame_queue[2], self.frame_queue[1], self.frame_queue[0]
         imgs = np.concatenate((img, img_prev, img_preprev), axis=2)
         imgs = imgs.astype(np.float32) / 255.0
         imgs = np.rollaxis(imgs, 2, 0)  # (9, H, W) -> (9, 360, 640)
@@ -130,8 +128,7 @@ class TrackNetDetector:
         target_shape = (360, 640)
         crop_size = 256
         if roi_center is not None:
-            # roi_center is in native frame resolution (e.g. 1920x1080)
-            orig_h, orig_w = frame.shape[:2]
+            orig_w, orig_h = orig_size
             cx = int(roi_center[0] * 640 / orig_w)
             cy = int(roi_center[1] * 360 / orig_h)
             
