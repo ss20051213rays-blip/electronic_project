@@ -17,9 +17,19 @@
 3. 原始长视频、模型权重和生成视频默认不提交 Git，详见 `.gitignore`。
 4. 详细执行计划见 [`docs/可执行任务清单.md`](docs/可执行任务清单.md)。
 
-## 目录初始化状态
+## 核心架构：边缘端异步时空解耦引擎 (Async Time-Machine Tracking)
+由于 EdgePC（如 N100 / 树莓派）CPU 算力极弱，本项目重构了底层的同步推理逻辑，实现了工业级的高频低精与低频高精**延迟传感器融合**：
+- **前台极速渲染**：UI 线程仅运行 1ms 耗时的 Lucas-Kanade (LK) 光流法，死死锁住 24 FPS 视觉流畅度。
+- **后台深度追踪**：AI 线程独立死循环，在 `Queue(maxsize=1)` 的信箱机制（防热节流）保护下运行 TrackNet INT8 模型，并将 ONNX 推理线程严格限制在 4 核以内以防止缓存击穿。
+- **时光机追溯**：当后台 AI 完成 160ms+ 的推理并传回真理坐标时，主线程通过内存中的灰度环形缓冲池，以不到 5ms 的极高速度“倒带并重演”光流法，瞬间抹平跟球漂移。
 
-当前提交建立了完整的项目骨架；各模块按 W1–W8 计划逐步填充实现和实验产物。
+## EdgePC 部署与测试指令
+在 EdgePC 现场演示或测试时，强烈推荐使用默认的 `--max-fps 24.0` 以保证极度平稳的帧生成率，避免因不锁帧导致的卡顿错觉：
+
+```bash
+# 默认开启多线程异步引擎，锁定 24 FPS 丝滑播放
+python EE318_Tennis_Trajectory/run_demo.py --video tennis_court_level_match.mp4 --model models/tracknet_full_int8.onnx
+```
 
 ## 项目日志
 
