@@ -162,7 +162,7 @@ def main():
                 temp_pos = np.array([[[float(ai_x), float(ai_y)]]], dtype=np.float32)
                 
                 catch_up_success = True
-                for i in range(ai_idx, frame_count):
+                for i in range(ai_idx, frame_count - 1):
                     if i not in frame_history or (i+1) not in frame_history:
                         continue
                     prev_g = frame_history[i]['gray']
@@ -212,12 +212,6 @@ def main():
                         cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 2)
                         
         # 5. FPS Limiter & Display
-        elapsed = time.time() - start_time
-        if args.max_fps > 0:
-            target_delay = 1.0 / args.max_fps
-            if elapsed < target_delay:
-                time.sleep(target_delay - elapsed)
-        
         actual_fps = 1.0 / (time.time() - start_time + 1e-5)
         status_text = f"3D VALID (Session: {session_id}) | FPS: {actual_fps:.1f}" if is_3d_ready else f"2D ONLY (Press 'r' to calibrate) | FPS: {actual_fps:.1f}"
         color = (0, 255, 0) if is_3d_ready else (0, 0, 255)
@@ -225,9 +219,13 @@ def main():
         cv2.putText(frame, status_text, (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.8, color, 2)
         cv2.imshow("Tennis Trajectory Demo", frame)
         
-        # Lock to 30 FPS visual pacing
         elapsed_total = time.time() - start_time
-        wait_time = max(1, int((1.0 / 30.0 - elapsed_total) * 1000))
+        if args.max_fps > 0:
+            target_delay = 1.0 / args.max_fps
+            wait_time = max(1, int((target_delay - elapsed_total) * 1000))
+        else:
+            wait_time = 1  # Uncapped framerate
+            
         key = cv2.waitKey(wait_time) & 0xFF
 
         if key == ord('q'):

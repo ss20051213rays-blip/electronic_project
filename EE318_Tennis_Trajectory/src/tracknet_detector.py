@@ -73,7 +73,8 @@ class TrackNetDetector:
                 import os
                 sess_options = ort.SessionOptions()
                 cpu_cores = os.cpu_count() or 4
-                sess_options.intra_op_num_threads = max(1, cpu_cores - 2)
+                # EdgePC & High-End CPU Defense: Cap at 4 threads to prevent cache thrashing
+                sess_options.intra_op_num_threads = min(4, max(1, cpu_cores - 2))
                 sess_options.inter_op_num_threads = 1
                 providers = ['CUDAExecutionProvider'] if device == 'cuda' else ['CPUExecutionProvider']
                 self.ort_session = ort.InferenceSession(model_path, sess_options=sess_options, providers=providers)
