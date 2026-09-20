@@ -95,11 +95,12 @@ def main():
     cv2.resizeWindow("Tennis Trajectory Demo", 1280, 720)
 
     # LK Optical Flow params
-    lk_params = dict(winSize=(45, 45),
-                     maxLevel=4,
+    lk_params = dict(winSize=(15, 15),
+                     maxLevel=2,
                      criteria=(cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 10, 0.03))
 
     frame_count = 0
+    last_loop_time = time.time()
     
     # --- ASYNC TRACKING SETUP ---
     task_queue = queue.Queue(maxsize=1)
@@ -216,13 +217,6 @@ def main():
                         cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 2)
                         
         # 5. FPS Limiter & Display
-        actual_fps = 1.0 / (time.time() - start_time + 1e-5)
-        status_text = f"3D VALID (Session: {session_id}) | FPS: {actual_fps:.1f}" if is_3d_ready else f"2D ONLY (Press 'r' to calibrate) | FPS: {actual_fps:.1f}"
-        color = (0, 255, 0) if is_3d_ready else (0, 0, 255)
-        
-        cv2.putText(frame, status_text, (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.8, color, 2)
-        cv2.imshow("Tennis Trajectory Demo", frame)
-        
         elapsed_total = time.time() - start_time
         if args.max_fps > 0:
             target_delay = 1.0 / args.max_fps
@@ -230,6 +224,17 @@ def main():
         else:
             wait_time = 1  # Uncapped framerate
             
+        # Calculate true FPS encompassing the wait time from the previous loop
+        current_time = time.time()
+        actual_fps = 1.0 / (current_time - last_loop_time + 1e-5)
+        last_loop_time = current_time
+        
+        status_text = f"3D VALID (Session: {session_id}) | FPS: {actual_fps:.1f}" if is_3d_ready else f"2D ONLY (Press 'r' to calibrate) | FPS: {actual_fps:.1f}"
+        color = (0, 255, 0) if is_3d_ready else (0, 0, 255)
+        
+        cv2.putText(frame, status_text, (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.8, color, 2)
+        cv2.imshow("Tennis Trajectory Demo", frame)
+        
         key = cv2.waitKey(wait_time) & 0xFF
 
         if key == ord('q'):
