@@ -55,6 +55,7 @@ def main():
     # W4 EdgePC Acceleration: Skip frames and use LK Optical Flow
     parser.add_argument("--skip-frames", type=int, default=2, help="Number of frames to skip TrackNet and use LK flow (EdgePC acceleration)")
     parser.add_argument("--max-fps", type=float, default=24.0, help="Maximum FPS limit (0 for unlimited)")
+    parser.add_argument("--output", type=str, default="", help="Path to save output video (e.g., result.mp4)")
     args = parser.parse_args()
 
     manager = CalibrationManager(config_dir="config")
@@ -91,6 +92,21 @@ def main():
 
     cv2.namedWindow("Tennis Trajectory Demo", cv2.WINDOW_NORMAL)
     cv2.resizeWindow("Tennis Trajectory Demo", 1280, 720)
+
+    # Initialize VideoWriter if output is specified
+    out_video = None
+    if args.output:
+        # Get frame size from the first frame
+        ret, temp_frame = cap.read()
+        if ret:
+            h, w = temp_frame.shape[:2]
+            fourcc = cv2.VideoWriter_fourcc(*'mp4v')
+            out_video = cv2.VideoWriter(args.output, fourcc, 30.0, (w, h))
+            # Put the frame back by restarting or simply re-initializing? 
+            # VideoCaptureThreaded doesn't support seeking. So we just can't easily push it back.
+            # We'll just read dimensions from it. The first frame will be skipped, which is fine for a demo.
+        else:
+            print("Failed to read first frame for VideoWriter.")
 
     # LK Optical Flow params
     lk_params = dict(winSize=(15, 15),
@@ -161,6 +177,12 @@ def main():
             label = f"LK Track" if use_lk else f"Ball conf:{conf}"
             cv2.putText(frame, label, (int(x_pred)+15, int(y_pred)-15), 
                         cv2.FONT_HERSHEY_SIMPLEX, 0.6, color, 2)
+                        
+        inference_time = (time.time() - start_time) * 1000
+        if frame_count % 15 == 0:
+            mode = "LK Flow" if use_lk else "CNN"
+            roi_mode = "ROI 256x256" if roi is not None else "Full 640x360"
+            print(f"[Profiler] Frame {frame_count:03d} | Engine: {mode} ({roi_mode}) | Cost: {inference_time:.1f} ms")
 
         # FPS Limiter (e.g. lock to 24 FPS)
         elapsed = time.time() - start_time
@@ -168,7 +190,6 @@ def main():
             target_delay = 1.0 / args.max_fps
             if elapsed < target_delay:
                 time.sleep(target_delay - elapsed)
-        
         # FPS overlay
         actual_fps = 1.0 / (time.time() - start_time + 1e-5)
         status_text = f"3D VALID (Session: {session_id}) | FPS: {actual_fps:.1f}" if is_3d_ready else f"2D ONLY (Press 'r' to calibrate) | FPS: {actual_fps:.1f}"
@@ -177,9 +198,21 @@ def main():
         cv2.putText(frame, status_text, (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.8, color, 2)
         cv2.imshow("Tennis Trajectory Demo", frame)
         
-        # 保持 30FPS 的视觉播放帧率，防止纯光流帧瞬间播放完毕造成的“卡顿错觉”
-        elapsed = time.time() - start_time
-        wait_time = max(1, int((1.0 / 30.0 - elapsed) * 1000))
+        if out_video:
+            out_video.write(frame)
+
+        # FPS Limiter (e.g. lock to 24 FPS)
+        if not args.output: # Don't limit FPS if saving to file to process as fast as possible
+            elapsed = time.time() - start_time
+            if args.max_fps > 0:
+                wait_time = max(1, int((1.0 / args.max_fps - elapsed) * 1000))
+            else:
+                # W4: During EdgePC optical flow skipped frames, LK completes in 1ms. 
+                # If we don't lock the frame pacing, the video will fast-forward wildly.
+                wait_time = max(1, int((1.0 / 30.0 - elapsed) * 1000))
+        else:
+            wait_time = 1
+            
         key = cv2.waitKey(wait_time) & 0xFF
 
         if key == ord('q'):
@@ -199,6 +232,8 @@ def main():
                 is_3d_ready = False
 
     cap.stop()
+    if out_video:
+        out_video.release()
     cv2.destroyAllWindows()
 
 if __name__ == "__main__":
