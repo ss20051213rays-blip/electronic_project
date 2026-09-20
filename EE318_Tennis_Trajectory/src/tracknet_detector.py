@@ -153,7 +153,7 @@ if __name__ == '__main__':
     
     current_dir = Path(__file__).parent
     project_root = current_dir.parent
-    weights_path = project_root / 'models' / 'pruned_final_model.pt'
+    weights_path = project_root / 'models' / 'model_best.pt'
     
     detector = TrackNetDetector(model_path=str(weights_path), device='cpu')
     
