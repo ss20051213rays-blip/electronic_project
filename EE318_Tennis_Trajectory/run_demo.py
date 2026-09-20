@@ -95,10 +95,9 @@ def main():
     cv2.resizeWindow("Tennis Trajectory Demo", 1280, 720)
 
     # LK Optical Flow params
-    lk_params = dict(winSize=(15, 15),
-                     maxLevel=2,
+    lk_params = dict(winSize=(45, 45),
+                     maxLevel=4,
                      criteria=(cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 10, 0.03))
-
 
     frame_count = 0
     
@@ -194,7 +193,12 @@ def main():
                 current_ball_pos = None
 
         # 3. Feed the AI worker
-        if task_queue.empty() and frame_count >= 3:
+        if frame_count >= 3:
+            # Force clear the queue so the AI always gets the absolute freshest frame!
+            while not task_queue.empty():
+                try: task_queue.get_nowait()
+                except: pass
+                
             roi_center = (float(current_ball_pos[0][0][0]), float(current_ball_pos[0][0][1])) if current_ball_pos is not None else None
             # Extract 3 frames from history
             try:
