@@ -161,6 +161,12 @@ def main():
             label = f"LK Track" if use_lk else f"Ball conf:{conf}"
             cv2.putText(frame, label, (int(x_pred)+15, int(y_pred)-15), 
                         cv2.FONT_HERSHEY_SIMPLEX, 0.6, color, 2)
+                        
+        inference_time = (time.time() - start_time) * 1000
+        if frame_count % 15 == 0:
+            mode = "LK Flow" if use_lk else "CNN"
+            roi_mode = "ROI 256x256" if roi is not None else "Full 640x360"
+            print(f"[Profiler] Frame {frame_count:03d} | Engine: {mode} ({roi_mode}) | Cost: {inference_time:.1f} ms")
 
         # FPS Limiter (e.g. lock to 24 FPS)
         elapsed = time.time() - start_time
