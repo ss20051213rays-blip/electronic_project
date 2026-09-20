@@ -89,6 +89,9 @@ def main():
     print("\nStarting live demo (Multi-threaded + LK Optical Flow Pipeline).")
     print("Press 'q' to quit, 'r' to recalibrate extrinsics (hot update).")
 
+    cv2.namedWindow("Tennis Trajectory Demo", cv2.WINDOW_NORMAL)
+    cv2.resizeWindow("Tennis Trajectory Demo", 1280, 720)
+
     # LK Optical Flow params
     lk_params = dict(winSize=(15, 15),
                      maxLevel=2,
