@@ -95,8 +95,8 @@ def main():
     cv2.resizeWindow("Tennis Trajectory Demo", 1280, 720)
 
     # LK Optical Flow params (Velocity-Compensated)
-    lk_params = dict(winSize=(31, 31),
-                     maxLevel=2,
+    lk_params = dict(winSize=(21, 21),
+                     maxLevel=1,
                      criteria=(cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 10, 0.03))
 
     frame_count = 0
@@ -111,9 +111,10 @@ def main():
             task = task_queue.get()
             if task is None:
                 break # Poison pill to exit
-            idx, gray2, gray1, gray0, roi_center, orig_size = task
+            idx, gray2, gray1, gray0, orig_size = task
             start_ai = time.time()
-            x, y, conf = detector.process_3_frames(gray2, gray1, gray0, roi_center=roi_center, orig_size=orig_size)
+            # Disable ROI completely: always run Full Frame (640x360) to maintain global context and prevent losing the ball during fast direction changes (hits)
+            x, y, conf = detector.process_3_frames(gray2, gray1, gray0, roi_center=None, orig_size=orig_size)
             ai_cost = (time.time() - start_ai) * 1000
             
             # Put result back (force overwrite if full to avoid stalling)
@@ -154,9 +155,8 @@ def main():
         # 1. Async Result Processing (Time-Machine Catch-up)
         if not result_queue.empty():
             ai_idx, ai_x, ai_y, ai_conf, ai_cost = result_queue.get()
-            roi_mode = "ROI 256x256" if current_ball_pos is not None else "Full 640x360"
             if frame_count % 15 <= 5: # Print occasionally
-                print(f"[Profiler] AI Thread | Engine: CNN ({roi_mode}) | Cost: {ai_cost:.1f} ms | Drift corrected at frame {ai_idx}")
+                print(f"[Profiler] AI Thread | Engine: CNN (Full Frame) | Cost: {ai_cost:.1f} ms | Drift corrected at frame {ai_idx}")
             
             if ai_conf > 180 and ai_x is not None and ai_y is not None:
                 # Time-machine catch up
@@ -220,13 +220,11 @@ def main():
                 try: task_queue.get_nowait()
                 except: pass
                 
-            roi_center = (float(current_ball_pos[0][0][0]), float(current_ball_pos[0][0][1])) if current_ball_pos is not None else None
-            # Extract 3 frames from history
             try:
                 g2 = frame_history[frame_count-2]['rgb_resized']
                 g1 = frame_history[frame_count-1]['rgb_resized']
                 g0 = frame_history[frame_count]['rgb_resized']
-                task_queue.put((frame_count, g2, g1, g0, roi_center, orig_size))
+                task_queue.put((frame_count, g2, g1, g0, orig_size))
             except KeyError:
                 pass
                 
