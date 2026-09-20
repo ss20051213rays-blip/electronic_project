@@ -163,14 +163,14 @@ if __name__ == '__main__':
             img_path = img_dir / f"{i:04d}.jpg"
             if img_path.exists():
                 frame = cv2.imread(str(img_path))
-                x, y = detector.process_frame(frame)
-                print(f"Frame {i:04d}.jpg: Output ball position = ({x}, {y})")
+                x, y, conf = detector.process_frame(frame)
+                print(f"Frame {i:04d}.jpg: Output ball position = ({x}, {y}) [conf={conf:.2f}]")
             else:
                 print(f"Frame {img_path} not found")
     else:
         print("Dataset not found, using dummy frames")
         dummy_frame = np.zeros((720, 1280, 3), dtype=np.uint8)
         for i in range(4):
-            x, y = detector.process_frame(dummy_frame)
-            print(f"Frame {i+1}: Output ball position = ({x}, {y})")
+            x, y, conf = detector.process_frame(dummy_frame)
+            print(f"Frame {i+1}: Output ball position = ({x}, {y}) [conf={conf:.2f}]")
 
