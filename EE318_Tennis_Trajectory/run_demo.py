@@ -70,8 +70,13 @@ def main():
 
     # Load 2D Detector (TrackNet)
     device_to_use = 'cuda' if torch.cuda.is_available() else 'cpu'
-    print(f"Loading TrackNet Detector from {args.model} on {device_to_use}...")
-    detector = TrackNetDetector(model_path=args.model, device=device_to_use)
+    # Resolve model path relative to this script if it's the default relative path
+    model_path = args.model
+    if not os.path.isabs(model_path):
+        model_path = str(Path(__file__).parent / model_path)
+        
+    print(f"Loading TrackNet Detector from {model_path} on {device_to_use}...")
+    detector = TrackNetDetector(model_path=model_path, device=device_to_use)
     
     source = args.video if args.video else args.device
     cap = VideoCaptureThreaded(source)
