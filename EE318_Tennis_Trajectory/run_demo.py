@@ -1,6 +1,8 @@
 """实时演示流水线 (多线程 + 光流加速版)"""
 import cv2
 import argparse
+import os
+from pathlib import Path
 import numpy as np
 import time
 import torch
@@ -70,8 +72,13 @@ def main():
 
     # Load 2D Detector (TrackNet)
     device_to_use = 'cuda' if torch.cuda.is_available() else 'cpu'
-    print(f"Loading TrackNet Detector from {args.model} on {device_to_use}...")
-    detector = TrackNetDetector(model_path=args.model, device=device_to_use)
+    # Resolve model path relative to this script if it's the default relative path
+    model_path = args.model
+    if not os.path.isabs(model_path):
+        model_path = str(Path(__file__).parent / model_path)
+        
+    print(f"Loading TrackNet Detector from {model_path} on {device_to_use}...")
+    detector = TrackNetDetector(model_path=model_path, device=device_to_use)
     
     source = args.video if args.video else args.device
     cap = VideoCaptureThreaded(source)
@@ -81,6 +88,9 @@ def main():
 
     print("\nStarting live demo (Multi-threaded + LK Optical Flow Pipeline).")
     print("Press 'q' to quit, 'r' to recalibrate extrinsics (hot update).")
+
+    cv2.namedWindow("Tennis Trajectory Demo", cv2.WINDOW_NORMAL)
+    cv2.resizeWindow("Tennis Trajectory Demo", 1280, 720)
 
     # LK Optical Flow params
     lk_params = dict(winSize=(15, 15),
@@ -120,10 +130,14 @@ def main():
         tn_x, tn_y, tn_conf = detector.process_frame(frame, skip_inference=use_lk)
         
         if not use_lk:
-            x_pred, y_pred, conf = tn_x, tn_y, tn_conf
-            if x_pred is not None:
+            if tn_x is not None and tn_y is not None:
+                orig_h, orig_w = frame.shape[:2]
+                x_pred = int(tn_x * orig_w / 1280)
+                y_pred = int(tn_y * orig_h / 720)
+                conf = tn_conf
                 last_ball_pos = np.array([[[x_pred, y_pred]]], dtype=np.float32)
             else:
+                x_pred, y_pred, conf = None, None, tn_conf
                 last_ball_pos = None
 
         prev_gray = gray

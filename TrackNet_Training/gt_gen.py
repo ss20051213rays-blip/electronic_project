@@ -23,7 +23,7 @@ def create_gt_images(path_input, path_output, size, variance, width, height):
         for clip in clips:
             print('game = {}, clip = {}'.format(game, clip))
 
-            path_out_game = os.path.join(path_output, game)
+            path_out_game = os.path.join(path_output, 'gts', game)
             if not os.path.exists(path_out_game):
                 os.makedirs(path_out_game)
 
@@ -60,7 +60,7 @@ def create_gt_labels(path_input, path_output, train_rate=0.7):
             labels_target = labels[2:]
             labels_target.loc[:, 'path2'] = list(labels['path1'][1:-1])
             labels_target.loc[:, 'path3'] = list(labels['path1'][:-2])
-            df = df.append(labels_target)
+            df = pd.concat([df, labels_target], ignore_index=True)
     df = df.reset_index(drop=True) 
     df = df[['path1', 'path2', 'path3', 'gt_path', 'x-coordinate', 'y-coordinate', 'status', 'visibility']]
     df = df.sample(frac=1)
