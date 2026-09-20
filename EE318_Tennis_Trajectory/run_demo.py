@@ -49,7 +49,7 @@ def main():
     parser = argparse.ArgumentParser(description="Tennis Trajectory Demo")
     parser.add_argument("--video", type=str, default="", help="Path to video file. If empty, uses camera.")
     parser.add_argument("--device", type=int, default=0, help="Camera device index")
-    parser.add_argument("--model", type=str, default="models/model_best.pt", help="Path to ONNX/PT model")
+    parser.add_argument("--model", type=str, default="models/pruned_final_model.pt", help="Path to ONNX/PT model")
     # W4 EdgePC Acceleration: Skip frames and use LK Optical Flow
     parser.add_argument("--skip-frames", type=int, default=2, help="Number of frames to skip TrackNet and use LK flow (EdgePC acceleration)")
     parser.add_argument("--max-fps", type=float, default=24.0, help="Maximum FPS limit (0 for unlimited)")
