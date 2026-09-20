@@ -94,9 +94,9 @@ def main():
     cv2.namedWindow("Tennis Trajectory Demo", cv2.WINDOW_NORMAL)
     cv2.resizeWindow("Tennis Trajectory Demo", 1280, 720)
 
-    # LK Optical Flow params
+    # LK Optical Flow params (Velocity-Compensated)
     lk_params = dict(winSize=(31, 31),
-                     maxLevel=3,
+                     maxLevel=2,
                      criteria=(cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 10, 0.03))
 
     frame_count = 0
@@ -131,6 +131,7 @@ def main():
     # Time-Machine Buffer
     frame_history = {} # idx: {'gray': gray_img, 'rgb_resized': resized}
     current_ball_pos = None # Tracker state [[x, y]]
+    ball_velocity = np.array([[[0.0, 0.0]]], dtype=np.float32) # Velocity compensation state
     
     while True:
         start_time = time.time()
@@ -160,6 +161,7 @@ def main():
             if ai_conf > 200 and ai_x is not None and ai_y is not None:
                 # Time-machine catch up
                 temp_pos = np.array([[[float(ai_x), float(ai_y)]]], dtype=np.float32)
+                temp_vel = np.array([[[0.0, 0.0]]], dtype=np.float32)
                 
                 catch_up_success = True
                 for i in range(ai_idx, frame_count - 1):
@@ -168,8 +170,14 @@ def main():
                     prev_g = frame_history[i]['gray']
                     curr_g = frame_history[i+1]['gray']
                     
-                    p1, st, err = cv2.calcOpticalFlowPyrLK(prev_g, curr_g, temp_pos, None, **lk_params)
+                    next_pos_guess = temp_pos + temp_vel
+                    p1, st, err = cv2.calcOpticalFlowPyrLK(
+                        prev_g, curr_g, temp_pos, next_pos_guess, 
+                        flags=cv2.OPTFLOW_USE_INITIAL_FLOW, **lk_params
+                    )
+                    
                     if st[0][0] == 1:
+                        temp_vel = p1 - temp_pos
                         temp_pos = p1
                     else:
                         catch_up_success = False
@@ -177,21 +185,32 @@ def main():
                         
                 if catch_up_success:
                     current_ball_pos = temp_pos
+                    ball_velocity = temp_vel
                 else:
                     current_ball_pos = None
+                    ball_velocity = np.array([[[0.0, 0.0]]], dtype=np.float32)
             else:
                 current_ball_pos = None
+                ball_velocity = np.array([[[0.0, 0.0]]], dtype=np.float32)
 
         # 2. Synchronous LK Tracking for current frame display
         x_draw, y_draw = None, None
         if current_ball_pos is not None and frame_count - 1 in frame_history:
             prev_gray = frame_history[frame_count - 1]['gray']
-            p1, st, err = cv2.calcOpticalFlowPyrLK(prev_gray, gray, current_ball_pos, None, **lk_params)
+            
+            next_pos_guess = current_ball_pos + ball_velocity
+            p1, st, err = cv2.calcOpticalFlowPyrLK(
+                prev_gray, gray, current_ball_pos, next_pos_guess, 
+                flags=cv2.OPTFLOW_USE_INITIAL_FLOW, **lk_params
+            )
+            
             if st[0][0] == 1:
+                ball_velocity = p1 - current_ball_pos
                 current_ball_pos = p1
                 x_draw, y_draw = p1.ravel()
             else:
                 current_ball_pos = None
+                ball_velocity = np.array([[[0.0, 0.0]]], dtype=np.float32)
 
         # 3. Feed the AI worker
         if frame_count >= 3:
