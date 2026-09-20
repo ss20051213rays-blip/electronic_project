@@ -142,7 +142,14 @@ class TrackNetDetector:
         if self.use_onnx:
             # Warning: ONNX might fail if dynamic shapes were not enabled during export
             # If dynamic shapes weren't properly exported, this will crash. We will try-except.
-            ort_inputs = {self.ort_session.get_inputs()[0].name: inp}
+            input_name = self.ort_session.get_inputs()[0].name
+            input_type = self.ort_session.get_inputs()[0].type
+            
+            # Automatically cast to FP16 if the model is quantized
+            if 'float16' in input_type:
+                inp = inp.astype(np.float16)
+                
+            ort_inputs = {input_name: inp}
             out = self.ort_session.run(None, ort_inputs)[0]
             output = out.argmax(axis=1) # (1, H'*W')
         else:
