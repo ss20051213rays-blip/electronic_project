@@ -115,14 +115,21 @@ def main():
         use_lk = False
 
         # W4: EdgePC Acceleration - Optical Flow tracking between TrackNet frames
-        if args.skip_frames > 0 and (frame_count % (args.skip_frames + 1) != 0) and last_ball_pos is not None and prev_gray is not None:
-            # Use LK Optical Flow
-            p1, st, err = cv2.calcOpticalFlowPyrLK(prev_gray, gray, last_ball_pos, None, **lk_params)
-            if st[0][0] == 1: # Tracked successfully
-                x_pred, y_pred = p1.ravel()
-                use_lk = True
-                last_ball_pos = np.array([[[x_pred, y_pred]]], dtype=np.float32)
+        if args.skip_frames > 0 and (frame_count % (args.skip_frames + 1) != 0):
+            if last_ball_pos is not None and prev_gray is not None:
+                # Use LK Optical Flow
+                p1, st, err = cv2.calcOpticalFlowPyrLK(prev_gray, gray, last_ball_pos, None, **lk_params)
+                if st[0][0] == 1: # Tracked successfully
+                    x_pred, y_pred = p1.ravel()
+                    use_lk = True
+                    last_ball_pos = np.array([[[x_pred, y_pred]]], dtype=np.float32)
+                else:
+                    last_ball_pos = None
+                    use_lk = True # Ball lost, but still skip CNN to maintain high FPS playback
             else:
+                # Ball was already lost in previous frame. 
+                # Skip CNN inference to prevent dropping to 2 FPS, only run CNN every N frames to search.
+                use_lk = True 
                 last_ball_pos = None
                 
         # To save GPU compute on EdgePC, if we used LK successfully, we skip the heavy neural network forward pass.
