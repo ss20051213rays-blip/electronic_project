@@ -23,7 +23,7 @@ def postprocess(feature_map, scale=2, shape=(360, 640)):
     # Find the maximum confidence value in the heatmap
     max_conf = int(np.max(feature_map))
     
-    if max_conf < 180:
+    if max_conf < 100:
         # Confidence too low, reject
         return None, None, max_conf
 

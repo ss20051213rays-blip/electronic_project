@@ -95,8 +95,8 @@ def main():
     cv2.resizeWindow("Tennis Trajectory Demo", 1280, 720)
 
     # LK Optical Flow params (Velocity-Compensated)
-    lk_params = dict(winSize=(21, 21),
-                     maxLevel=1,
+    lk_params = dict(winSize=(31, 31),
+                     maxLevel=2,
                      criteria=(cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 10, 0.03))
 
     frame_count = 0
@@ -158,7 +158,7 @@ def main():
             if frame_count % 15 <= 5: # Print occasionally
                 print(f"[Profiler] AI Thread | Engine: CNN (Full Frame) | Cost: {ai_cost:.1f} ms | Drift corrected at frame {ai_idx}")
             
-            if ai_conf > 180 and ai_x is not None and ai_y is not None:
+            if ai_conf > 100 and ai_x is not None and ai_y is not None:
                 # Time-machine catch up
                 temp_pos = np.array([[[float(ai_x), float(ai_y)]]], dtype=np.float32)
                 temp_vel = np.array([[[0.0, 0.0]]], dtype=np.float32)
