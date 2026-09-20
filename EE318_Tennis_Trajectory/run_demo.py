@@ -177,7 +177,11 @@ def main():
         cv2.putText(frame, status_text, (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.8, color, 2)
         cv2.imshow("Tennis Trajectory Demo", frame)
         
-        key = cv2.waitKey(1) & 0xFF
+        # 保持 30FPS 的视觉播放帧率，防止纯光流帧瞬间播放完毕造成的“卡顿错觉”
+        elapsed = time.time() - start_time
+        wait_time = max(1, int((1.0 / 30.0 - elapsed) * 1000))
+        key = cv2.waitKey(wait_time) & 0xFF
+
         if key == ord('q'):
             break
         elif key == ord('r'):
