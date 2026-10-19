@@ -82,10 +82,24 @@ def main():
     detector = TrackNetDetector(model_path=model_path, device=device_to_use)
     
     source = args.video if args.video else args.device
+    if args.video:
+        candidate_paths = [
+            Path(args.video),
+            Path(__file__).parent / args.video,
+            Path(__file__).parent / "data" / "raw_videos" / args.video,
+            Path(__file__).parent / "data" / "test_clips" / args.video,
+            Path(__file__).parent / "data" / args.video,
+        ]
+        for p in candidate_paths:
+            if p.is_file():
+                source = str(p)
+                break
+
     cap = VideoCaptureThreaded(source)
     if not cap.start():
         print(f"Error: Cannot open source {source}")
         return
+
 
     print("\nStarting live demo (Multi-threaded + LK Optical Flow Pipeline).")
     print("Press 'q' to quit, 'r' to recalibrate extrinsics (hot update).")
