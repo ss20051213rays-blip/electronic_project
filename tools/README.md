@@ -11,3 +11,4 @@
     conda init
     ```
 - EdgePC (Linux) 环境配置可参考各模块环境指南。
+

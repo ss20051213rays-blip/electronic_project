@@ -26,3 +26,4 @@
   - `$HIT,<x_m>,<z_m>,<speed_kmh>,<in_out_flag>\n`：触发落点指向与激光打点。
   - `$AIM,<yaw_deg>,<pitch_deg>\n`：测试校准指定角度。
   - `$PING\n`：心跳探测，返回 `$PONG\n`。
+
