@@ -2,15 +2,29 @@
  * ESP32 双轴舵机激光落点实体指引固件
  * 项目: EE318 高级电子科学实验 - 网球单目 3D 轨迹重构与激光落点实体指引系统
  * 协议规范参考: 可执行任务清单 Section 4.5
+ * 
+ * 【VS Code 提示说明】
+ * 若在普通文本编辑器 (如 VS Code) 中出现 "无法打开源文件 Arduino.h" 警告，
+ * 属于缺少单片机工具链的伪报错。请直接使用官方【Arduino IDE 2.x】打开本文件编译烧录，
+ * 或在 VS Code 中安装 Arduino / PlatformIO 插件。
  */
 
 #include <Arduino.h>
 #include <math.h>
 
-// ----------------- 引脚定义 -----------------
+// ----------------- 引脚定义 (双模自适应) -----------------
+// 自动区分 ESP32-S3 (规避 USB 引脚 GPIO 19/20 以及不存在的 GPIO 23) 与经典 ESP32
+#if defined(CONFIG_IDF_TARGET_ESP32S3) || defined(ARDUINO_ESP32S3_DEV)
+// ESP32-S3 专用引脚映射 (如 N16R8 开发板)
+#define PIN_SERVO_YAW    4    // 水平航向舵机 PWM 引脚
+#define PIN_SERVO_PITCH  5    // 垂直俯仰舵机 PWM 引脚
+#define PIN_LASER        6    // 5V 绿光激光发射控制引脚 (高电平点亮)
+#else
+// 经典 ESP32 (ESP32-WROOM-32) 默认引脚映射
 #define PIN_SERVO_YAW    18   // 水平航向舵机 PWM 引脚
 #define PIN_SERVO_PITCH  19   // 垂直俯仰舵机 PWM 引脚
 #define PIN_LASER        23   // 5V 绿光激光发射控制引脚 (高电平点亮)
+#endif
 
 // ----------------- PWM 参数 (MG90S 50Hz) -----------------
 #define PWM_FREQ         50     // 50Hz 周期 20ms
@@ -20,6 +34,13 @@
 
 #define MIN_PULSE_US     500    // 0度对应 500us
 #define MAX_PULSE_US     2500   // 180度对应 2500us
+
+// 适配 ESP32 Arduino Core 3.x (新 API: ledcAttach) 与 Core 2.x (旧 API: ledcSetup)
+#if defined(ESP_ARDUINO_VERSION_MAJOR) && (ESP_ARDUINO_VERSION_MAJOR >= 3)
+#define USE_LEDC_V3 1
+#else
+#define USE_LEDC_V3 0
+#endif
 
 // ----------------- 云台物理基准位置 (米) -----------------
 // 假设云台架设在三脚架托盘，场地绝对坐标:
@@ -50,8 +71,13 @@ void setGimbalAngles(float yaw, float pitch) {
     cur_yaw = yaw;
     cur_pitch = pitch;
 
+#if USE_LEDC_V3
+    ledcWrite(PIN_SERVO_YAW, angleToDuty(cur_yaw));
+    ledcWrite(PIN_SERVO_PITCH, angleToDuty(cur_pitch));
+#else
     ledcWrite(CH_YAW, angleToDuty(cur_yaw));
     ledcWrite(CH_PITCH, angleToDuty(cur_pitch));
+#endif
 }
 
 // 空间逆运动学 (Inverse Kinematics) 解算
@@ -86,12 +112,17 @@ void setup() {
     pinMode(PIN_LASER, OUTPUT);
     digitalWrite(PIN_LASER, HIGH); // 默认开启激光
 
-    // 配置 LEDC PWM
+    // 配置 LEDC PWM (自适应 Core 2.x 与 3.x)
+#if USE_LEDC_V3
+    ledcAttach(PIN_SERVO_YAW, PWM_FREQ, PWM_RES);
+    ledcAttach(PIN_SERVO_PITCH, PWM_FREQ, PWM_RES);
+#else
     ledcSetup(CH_YAW, PWM_FREQ, PWM_RES);
     ledcAttachPin(PIN_SERVO_YAW, CH_YAW);
 
     ledcSetup(CH_PITCH, PWM_FREQ, PWM_RES);
     ledcAttachPin(PIN_SERVO_PITCH, CH_PITCH);
+#endif
 
     // 回中校准
     setGimbalAngles(90.0, 45.0);
@@ -140,4 +171,5 @@ void loop() {
         }
     }
 }
+
 
