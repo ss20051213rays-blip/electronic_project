@@ -35,5 +35,9 @@ config/*.onnx
 data/results/*.csv
 data/results/*.json
 
+# Runtime temp files and research recordings (large; sync manually)
+data/temp_calib_frame.jpg
+data/recordings/
+
 # Datasets
 data/Dataset/

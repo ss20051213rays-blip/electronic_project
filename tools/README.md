@@ -64,5 +64,5 @@ conda init bash
 pip install torch torchvision --extra-index-url https://download.pytorch.org/whl/cpu
 
 # 安装 OpenCV 扩展版、ONNX 运行时与科学计算库
-pip install opencv-contrib-python onnxruntime numpy scipy pandas pyserial filterpy
+pip install opencv-contrib-python onnxruntime numpy scipy pandas
 ```

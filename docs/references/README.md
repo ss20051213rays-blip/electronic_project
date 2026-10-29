@@ -18,7 +18,7 @@
 | 文档文件名 | 核心理论领域 | 解决的关键工程问题 | 对应主工程代码模块 |
 |---|---|---|---|
 | **`1.TrackNetV4.pdf`** | 深度卷积神经网络与时空特征提取 | 高速微小运动网球的亚像素检测与抗运动模糊 | `EE318_Tennis_Trajectory/src/tracknet_detector.py` |
-| **`2.3D Ball Trajectory Estimation.pdf`** | 单目视觉几何学与相机反投影 | 单相机二维像平面到三维现实世界空间的几何升维与落点求解 | `EE318_Tennis_Trajectory/src/ray_lift_3d.py`<br>`src/trajectory_predict.py` |
+| **`2.3D Ball Trajectory Estimation.pdf`** | 单目视觉几何学与相机反投影 | 单相机二维像平面到三维现实世界空间的几何升维与落点求解 | `src/ray_lift_3d.py`（待建）<br>`src/trajectory_predict.py`（待建） |
 
 ---
 
@@ -60,6 +60,6 @@
           ↓ (u, v) 像平面坐标
 [2.3D Ball Trajectory Estimation.pdf]
    ├── 外参 PnP 求解 ─────────> src/calibrate.py (ArUco 位姿估计)
-   ├── 射线反投影升维 ───────> src/ray_lift_3d.py (解算三维物理坐标 Xw, Yw, Zw)
-   └── 重力抛物线落点外推 ───> src/trajectory_predict.py (外推落点与飞行速度)
+   ├── 射线反投影 ──────────> src/ray_lift_3d.py (待建：像素 → 世界坐标系观测射线)
+   └── 重力约束拟合与落点 ──> src/trajectory_predict.py (待建：多帧射线联合拟合 3D 轨迹与落点)
 ```

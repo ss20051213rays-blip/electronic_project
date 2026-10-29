@@ -1,96 +1,110 @@
-# EE318 单目 3D 网球轨迹重构与激光落点指引部署工程 (Deployment Core)
+# EE318 单目网球 3D 轨迹重构与落点预测：主线工程
 
-> **定位说明**：本模块为《高级电子科学实验（EE318）》主线部署工程，集成工业相机多线程取流、外参解耦热重估、TrackNet 弱算力端异步追踪、单目 3D 几何反投影、动力学落点预测以及 ESP32 双轴舵机激光落点实体指引全套可执行系统。
+> **定位说明**：本目录是课题的主线代码，包含相机采集、标定、TrackNet 检测与实时演示。3D 轨迹拟合、落点预测和两个研究拓展的模块尚未实现，按 [`docs/可执行任务清单.md`](docs/可执行任务清单.md) 第 6–7 节逐步加入。
+>
+> 本文件中标为“已实现”的模块只表示代码存在且可导入，现场实测结果以任务清单和 `docs/` 下的记录为准。
 
 ---
 
 ## 目录
-1. [系统模块职责与文件结构](#1-系统模块职责与文件结构)
-2. [开发约定与软硬件协同原则](#2-开发约定与软硬件协同原则)
-3. [核心架构：边缘端极速异步追踪引擎 (Update 48 架构)](#3-核心架构边缘端极速异步追踪引擎-update-48-架构)
-4. [四大最终效果与主线快速运行指令](#4-四大最终效果与主线快速运行指令)
-5. [权威关联文档与协同守则](#5-权威关联文档与协同守则)
+1. [目录结构与模块状态](#1-目录结构与模块状态)
+2. [运行约定](#2-运行约定)
+3. [已实现功能的运行方式](#3-已实现功能的运行方式)
+4. [实时追踪引擎说明（Update 48 架构）](#4-实时追踪引擎说明update-48-架构)
+5. [相关文档](#5-相关文档)
 
 ---
 
-## 1. 系统模块职责与文件结构
+## 1. 目录结构与模块状态
 
 ```text
 EE318_Tennis_Trajectory/
-├── run_demo.py                # 主演示程序 (支持2D/3D/外参热重估/下位机激光联动)
-├── config/                    # 标定参数 (camera_calib.json) 与场地布局 (field_layout.json)
-├── data/                      # 标定图片、结果输出及原始测试长视频库 (raw_videos/)
-├── models/                    # ONNX / INT8 量化模型及 PyTorch 满血权重
-├── scripts/                   # 离线推理、帧率测试、ONNX 导出与一键边缘运行脚本
-├── src/                       # 核心算法模块库
-│   ├── capture.py             # 独立后台线程工业相机视频采集 (消灭I/O阻塞)
-│   ├── calibrate.py           # 内参标定与基于场地 ArUco 的 PnP 外参估计
-│   ├── calibration_manager.py # 外参热更新管理、位姿健康预检与 2D 失效保护
-│   ├── tracknet_detector.py   # TrackNet 目标检测器 (Update 48 单行极速解码)
-│   ├── ray_lift_3d.py         # 射线反投影升维求解三维世界坐标 (Xw, Yw, Zw)
-│   ├── kalman_filter.py       # 9自由度时空卡尔曼平滑滤波与漏检外推
-│   ├── trajectory_predict.py  # 动力学重力抛物线落点提前外推预测
-│   ├── visualizer_3d.py       # 2D/3D 立体可视化视锥与网格渲染
-│   └── servo_controller.py    # 上位机异步非阻塞串口桥接器 (守护线程发送 $HIT)
-├── docs/                      # 部署工程技术报告与基准记录
-│   ├── 可执行任务清单.md       # 全周期系统设计方案与接口规范
-│   ├── hardware_spec.txt      # 双机实际硬件配置记录
-│   ├── camera_baseline.txt    # 相机实测分辨率与帧率记录
-│   ├── resolution_benchmark.csv # 分辨率性能基准测试表
-│   ├── midterm_fps_table.md   # 中期帧率评测矩阵
-│   └── 3d_error_analysis.md   # 3D 误差分析报告模板
-└── tracknet_pytorch/          # TrackNet 模型底层结构定义
+├── run_demo.py                # [已实现] 实时演示：多线程读帧 + 异步 TrackNet + LK 光流 + 按 r 重估外参
+├── config/
+│   ├── camera_calib.json      # 内外参（当前为空，待标定后写入）
+│   ├── field_layout.json      # ArUco 标志点布局（字段名待与代码统一，见任务清单 W5-0）
+│   └── checkerboard_spec.txt  # 棋盘格规格（待填写）
+├── data/
+│   ├── raw_videos/            # 公开测试视频
+│   ├── test_clips/            # 边缘端短切片
+│   ├── calibration_images/    # 内参标定图片
+│   ├── recordings/            # [待建] 研究录像 + 每帧时间戳（已 gitignore）
+│   └── results/               # 轨迹 CSV、误差统计、渲染录像
+├── models/                    # tracknet_full.pt / .onnx / _int8.onnx
+├── scripts/
+│   └── export_onnx.py         # [已实现] PyTorch → ONNX / INT8 导出
+├── src/
+│   ├── capture.py             # [已实现] 单线程相机采集 + 时间戳
+│   ├── calibrate.py           # [已实现] 棋盘格内参；单帧 ArUco 外参
+│   ├── calibration_manager.py # [已实现] 内外参读写与失效标记
+│   └── tracknet_detector.py   # [已实现] TrackNet 三帧检测与峰值解码
+├── tracknet_pytorch/          # TrackNet 网络结构 model.py（部署用精简版）
+└── docs/                      # 任务清单、基准记录、误差分析模板
 ```
 
----
+**计划新增的模块**（详见任务清单第 5 节目录拓扑）：
 
-## 2. 开发约定与软硬件协同原则
-
-1. **真实闭环为准**：一切关于“实时流畅”与“外参成功”的最终结论，必须以 Linux EdgePC 真实实机运行为准；
-2. **绝对相对路径**：所有代码严格使用 `pathlib` 相对寻址，内建多级路径回退探测，不写死本机绝对路径；
-3. **大文件防膨胀**：几十 GB 原始视频与生成大文件遵循 `.gitignore` 规则，严禁直接推送至远程仓库；
-4. **统一坐标系统**：全工程严格遵循场地世界坐标系 $W$（原点在地面参考角点，$Y_w=0$ 为地面，$Y_w$ 竖直向上）。
-
----
-
-## 3. 核心架构：边缘端极速异步追踪引擎 (Update 48 架构)
-
-针对 EdgePC 弱 CPU 算力痛点，工程彻底剔除了存在累积误差的旧版“时光机追溯循环”，实现了高效稳健的异步追踪：
-- **前台极速稳帧**：主线程仅执行 1ms 耗时的 Lucas-Kanade (LK) 光流法，配合定长缓存死锁 24 FPS 影院级流畅度；
-- **后台深度追踪**：AI 线程在 `Queue(maxsize=1)` 的单槽弃帧信箱保护下运行 TrackNet INT8 ONNX 模型，限制 4 核以内防止 CPU 热节流；
-- **单行峰值解码**：采用超极速 `cv2.minMaxLoc` 单行提取 Heatmap 最高置信度坐标，从根源上消灭了轮廓筛选导致的“认人头假阳性”；
-- **滑行安全保护**：引入 `MAX_LK_COAST = 3` 计数器，光流失效超 3 帧立即放弃跟球等待 AI，彻底消灭绿框盲飞。
+| 层次 | 文件 | 任务编号 |
+|---|---|---|
+| 数据采集 | `scripts/record_session.py`、`scripts/infer_offline.py` | X1、X2 |
+| 3D 重建 | `src/ray_lift_3d.py`、`src/trajectory_predict.py`、`src/kalman_filter.py`（可选） | W5、X4、W6 |
+| 展示 | `src/visualizer_3d.py` | W6 |
+| 评测 | `scripts/test_3d_accuracy.py`、`sim/` | W7、X3 |
+| 拓展 | `src/depth_cues.py`、`src/blur_speed.py`、`src/stereo_truth.py` | A2、B3、A6 |
 
 ---
 
-## 4. 四大最终效果与主线快速运行指令
+## 2. 运行约定
 
-本项目原生支持**模式 A（实时交互全闭环）**与**模式 B（商业级鹰眼离线保底）**：
+1. **工作目录**：在 `EE318_Tennis_Trajectory/` 目录下运行。`CalibrationManager` 使用相对路径 `config/`，从其他目录运行会找不到标定文件。
+2. **坐标系**：场地世界坐标系 $W$，原点在地面参考角点，$Y_w=0$ 为地面，$Y_w$ 竖直向上。
+3. **大文件**：原始视频与研究录像不推送到远程仓库（见 `.gitignore`）。
+4. **结论以实测为准**：实时帧率以 EdgePC 实测为准；落点误差以带真值的录像统计为准。
+
+---
+
+## 3. 已实现功能的运行方式
 
 ```bash
-# 1. 运行离线网球比赛视频测试 (自动在 data/raw_videos 寻找视频，验证效果 1 与效果 2)
+cd EE318_Tennis_Trajectory
+
+# 离线视频 2D 追踪（自动在 data/raw_videos 等目录查找视频）
 python run_demo.py --video tennis_court_level_match.mp4 --model models/tracknet_full_int8.onnx
 
-# 2. 连接 USB 相机运行现场演示 (启动自动预检外参，按 'r' 键随时触发热重估，验证效果 1~4)
+# USB 相机实时 2D 追踪；画面中按 r 用当前帧重估外参
 python run_demo.py --device 0 --model models/tracknet_full_int8.onnx --max-fps 24.0
 
-# 3. 单独执行现场外参热重估
-python run_demo.py --mode calibrate_extrinsic --device 0 --frames 8
+# 棋盘格内参标定（--chessboard 为内角点数，12×9 方格板应传 11,8）
+python -m src.calibrate --mode intrinsic --image_dir data/calibration_images --chessboard 11,8 --square_size 0.025
 
-# 4. 离线批量高精度鹰眼批处理 (模式 B 保底，输出 3D 轨迹 CSV 与渲染录像)
-python scripts/infer_offline.py --video data/raw_videos/tennis_court_level_match.mp4 --model models/tracknet_full_int8.onnx
+# ArUco 外参标定（输入图片路径或相机编号）
+python -m src.calibrate --mode extrinsic --input 0
+
+# 导出 ONNX
+python scripts/export_onnx.py
 ```
+
+> 外参标定在修复 `field_layout.json` 字段名之前会报 KeyError（任务清单 W5-0）。
 
 ---
 
-## 5. 权威关联文档与协同守则
+## 4. 实时追踪引擎说明（Update 48 架构）
 
-| 关联需求 | 目标文档与路径 |
+- **前台**：主线程用 Lucas-Kanade 光流跟踪上一次检测到的球心（约 1 ms），并锁定显示帧率（默认 24 FPS）；
+- **后台**：AI 线程从容量为 1 的队列取最新三帧运行 TrackNet，忙碌时不接新任务，避免处理过期画面；
+- **解码**：直接取热力图最大值像素作为球心；
+- **防漂移**：光流连续失败超过 `MAX_LK_COAST = 3` 帧即放弃跟踪，等待下一次检测。
+
+EdgePC CPU 上每秒只能得到少量 TrackNet 检测点，所以实时模式只用于演示。研究用的数据走“全帧率录像 + 离线逐帧检测”路线（任务清单第 7.1 节）。
+
+---
+
+## 5. 相关文档
+
+| 需求 | 文档 |
 |---|---|
-| **查看人工硬件实操任务** | 根目录 [`个人待办任务清单.md`](../个人待办任务清单.md) |
-| **查阅全局开发计划与契约** | 本目录 [`docs/可执行任务清单.md`](docs/可执行任务清单.md) |
-| **器材采购明细与报销规范** | 根目录 [`器材采购清单.md`](../器材采购清单.md) |
-| **开源第三方生态复用清单** | 根目录 [`开源项目复用清单.md`](../开源项目复用清单.md) |
-| **全周期开发进展与技术日志** | 根目录 [`项目日志.md`](../项目日志.md) |
-
-> 💡 **多机协同黄金守则**：坐下开工第一条命令永远是 `git pull`，关机收工最后一条命令永远是 `git push`！
+| 全局计划、周路线与拓展任务 | [`docs/可执行任务清单.md`](docs/可执行任务清单.md) |
+| 研究问题与实验设计 | [`../研究选题与论文路线评估.md`](../研究选题与论文路线评估.md) |
+| 人工实操待办 | [`../个人待办任务清单.md`](../个人待办任务清单.md) |
+| 开发日志 | [`../项目日志.md`](../项目日志.md) |
+| 落点误差分析模板 | [`docs/3d_error_analysis.md`](docs/3d_error_analysis.md) |
