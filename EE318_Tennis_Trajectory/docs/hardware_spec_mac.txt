@@ -10,10 +10,6 @@ Hardware:
       Memory: 16 GB
       System Firmware Version: 18000.161.10
       OS Loader Version: 18000.161.10
-      Serial Number (system): CDT73FC6TJ
-      Hardware UUID: 40666EE0-D8A9-5B33-92AC-8303E76821E3
-      Provisioning UDID: 00008142-000E04241E09401C
-      Activation Lock Status: Enabled
 
 Software:
 
@@ -23,8 +19,6 @@ Software:
       Kernel Version: Darwin 25.6.0
       Boot Volume: Macintosh HD
       Boot Mode: Normal
-      Computer Name: rays的MacBook Air
-      User Name: rays (rats)
       Secure Virtual Memory: Enabled
       System Integrity Protection: Enabled
       Time since boot: 4天30分钟

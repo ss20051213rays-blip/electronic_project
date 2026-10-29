@@ -1,6 +1,0 @@
-# EdgePC 默认推理配置（W3 填充并在 Linux 小主机验证）
-model: models/tracknetv4.onnx
-input_size: [480, 270]
-providers: [CPUExecutionProvider]
-threads: 2
-confidence_threshold: 0.35

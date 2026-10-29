@@ -10,3 +10,5 @@ exps/
 !EE318_Tennis_Trajectory/models/*.pt
 !EE318_Tennis_Trajectory/models/*.onnx
 !EE318_Tennis_Trajectory/models/*.onnx.data
+Miniconda3-latest-MacOSX-arm64.sh
+tools/*.sh

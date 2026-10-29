@@ -1,3 +1,7 @@
+# 0. 无论从哪个目录运行此脚本，强制将工作目录切换到脚本所在的 TrackNet_Training 文件夹
+$ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+Set-Location -Path $ScriptDir
+
 # 1. 准备 TrackNet 必须的输出目录结构
 $OutputFolder = "datasets/trackNet"
 if (-not (Test-Path -Path $OutputFolder)) {
@@ -21,13 +25,16 @@ Write-Host "Setting GPU Power Limit to 175W (A UAC prompt will appear to request
 Start-Process nvidia-smi -ArgumentList "-pl 175" -Verb RunAs -Wait
 
 
-# 默认开启 30% 的突触剪枝 (--prune_amount 0.3)，并进行 100 轮训练以恢复精度
-Write-Host "Starting Pruning and Fine-tuning Pipeline..."
-python main.py --batch_size 2 --num_epochs 100 --exp_id prune_retrain --prune_amount 0.3
+Write-Host "Installing torch-pruning for structured compression..."
+python -m pip install torch-pruning
+
+# 默认开启 30% 的通道结构化剪枝 (--structured_prune 0.3)，并进行 100 轮训练以恢复精度
+Write-Host "Starting Structured Pruning and Fine-tuning Pipeline..."
+python main.py --batch_size 2 --num_epochs 100 --exp_id prune_retrain --structured_prune 0.3
 
 # 5. 自动导出最终的纯净版剪枝模型
-Write-Host "Training finished! Exporting clean pruned model for EdgePC deployment..."
-python export_pruned.py --weights ./exps/prune_retrain/model_best.pt --output ./pruned_final_model.pt
+Write-Host "Training finished! Exporting physically shrunk model for EdgePC deployment..."
+Copy-Item -Path "./exps/prune_retrain/model_best.pt" -Destination "../EE318_Tennis_Trajectory/models/tracknet_pruned_struct.pt" -Force
 
-Write-Host "All Done! Your compressed model is saved as pruned_final_model.pt"
+Write-Host "All Done! Your compressed model is saved as tracknet_pruned_struct.pt"
 

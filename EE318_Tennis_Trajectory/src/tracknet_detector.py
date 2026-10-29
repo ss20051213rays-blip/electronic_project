@@ -16,38 +16,26 @@ except ImportError:
     BallTrackerNet = None
 
 
-def postprocess(feature_map, scale=2):
+def postprocess(feature_map, scale=2, shape=(360, 640)):
     """
-    Postprocess the feature map to find the ball center using confidence threshold.
+    Postprocess the feature map to find the ball center.
+    Simply finds the peak pixel - the ball is tiny in the heatmap so
+    the highest-confidence pixel IS the ball center.
     """
-    # Find the maximum confidence value in the heatmap
     max_conf = int(np.max(feature_map))
     
-    if max_conf < 150:
-        # Confidence too low, reject
+    if max_conf < 100:
         return None, None, max_conf
 
-    feature_map = feature_map.reshape((360, 640))
-    feature_map = feature_map.astype(np.uint8)
+    feature_map = feature_map.reshape(shape)
     
-    # Thresholding
-    ret, heatmap = cv2.threshold(feature_map, 127, 255, cv2.THRESH_BINARY)
+    # Find the single highest-confidence pixel
+    _, _, _, maxLoc = cv2.minMaxLoc(feature_map.astype(np.float32))
+    cx, cy = maxLoc  # (x, y) in heatmap coords
     
-    # Instead of HoughCircles, just find the center of mass of the largest contour
-    # or the peak pixel to be more robust than HoughCircles which can fail on shapes
-    contours, _ = cv2.findContours(heatmap, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    x = cx * scale
+    y = cy * scale
     
-    x, y = None, None
-    if contours:
-        # Pick the largest contour (most likely the ball)
-        largest_contour = max(contours, key=cv2.contourArea)
-        M = cv2.moments(largest_contour)
-        if M["m00"] != 0:
-            cx = int(M["m10"] / M["m00"])
-            cy = int(M["m01"] / M["m00"])
-            x = cx * scale
-            y = cy * scale
-
     return x, y, max_conf
 
 
@@ -70,75 +58,115 @@ class TrackNetDetector:
             print(f"[Info] Loading ONNX model from {model_path} for hardware acceleration.")
             try:
                 import onnxruntime as ort
+                import os
+                sess_options = ort.SessionOptions()
+                cpu_cores = os.cpu_count() or 4
+                # EdgePC & High-End CPU Defense: Cap at 4 threads to prevent cache thrashing
+                sess_options.intra_op_num_threads = min(4, max(1, cpu_cores - 2))
+                sess_options.inter_op_num_threads = 1
                 providers = ['CUDAExecutionProvider'] if device == 'cuda' else ['CPUExecutionProvider']
-                self.ort_session = ort.InferenceSession(model_path, providers=providers)
+                self.ort_session = ort.InferenceSession(model_path, sess_options=sess_options, providers=providers)
                 self.use_onnx = True
             except ImportError:
                 print("[Error] onnxruntime is not installed. Fallback to PyTorch is not possible without .pt file.")
                 self.model = None
                 return
         else:
-            if BallTrackerNet is None:
-                print("[Warning] TrackNet model not found. Please clone the repository properly.")
-                self.model = None
-                return
-
-            self.model = BallTrackerNet().to(self.device)
-            self.model.eval()
-            
             if model_path and Path(model_path).exists():
                 print(f"[Info] Loading PyTorch weights from {model_path}")
-                state_dict = torch.load(model_path, map_location=self.device)
-                self.model.load_state_dict(state_dict)
+                loaded = torch.load(model_path, map_location=self.device, weights_only=False)
+                if isinstance(loaded, torch.nn.Module):
+                    print("[Info] Detected full model object (e.g. from structural pruning).")
+                    self.model = loaded.to(self.device)
+                else:
+                    if BallTrackerNet is None:
+                        print("[Warning] TrackNet model not found. Please clone the repository properly.")
+                        self.model = None
+                        return
+                    print("[Info] Detected state_dict. Loading into base BallTrackerNet architecture.")
+                    self.model = BallTrackerNet().to(self.device)
+                    self.model.load_state_dict(loaded)
+                
+                self.model.eval()
             else:
                 print("[Warning] No valid model weights provided. Operating in dummy/untrained mode!")
+                if BallTrackerNet is not None:
+                    self.model = BallTrackerNet().to(self.device)
+                    self.model.eval()
+                else:
+                    self.model = None
                 
-    def process_frame(self, frame, skip_inference=False):
+    def process_3_frames(self, img_preprev, img_prev, img, roi_center=None, orig_size=(1920, 1080)):
         """
-        Process a single BGR frame and return ball coordinates (x, y, conf) or (None, None, 0).
+        Stateless processing of exactly 3 pre-resized (640x360) images.
+        Used by the async worker thread.
         Args:
-            frame: numpy array of shape (H, W, 3) in BGR format
-            skip_inference: If True, only buffer the frame but do not run neural network inference.
+            img_preprev, img_prev, img: (360, 640, 3) BGR images.
+            roi_center: Optional (x, y) in original resolution.
+            orig_size: (W, H) of the original video frame to map roi correctly.
         """
         if not self.use_onnx and self.model is None:
             return None, None, 0
             
-        # Resize frame for model input
-        img = cv2.resize(frame, (640, 360))
-        self.frame_queue.append(img)
-        
-        if len(self.frame_queue) < 3 or skip_inference:
-            # Need 3 frames to predict, or we are manually skipping inference to save GPU
-            return None, None, 0
-            
-        # Extract the 3 frames
-        img, img_prev, img_preprev = self.frame_queue[2], self.frame_queue[1], self.frame_queue[0]
-        
-        # Concatenate channels (H, W, 9)
         imgs = np.concatenate((img, img_prev, img_preprev), axis=2)
         imgs = imgs.astype(np.float32) / 255.0
-        imgs = np.rollaxis(imgs, 2, 0)  # (9, H, W)
-        inp = np.expand_dims(imgs, axis=0)  # (1, 9, H, W)
+        imgs = np.rollaxis(imgs, 2, 0)  # (9, H, W) -> (9, 360, 640)
+        
+        # Dynamic ROI Cropping
+        offset_x, offset_y = 0, 0
+        target_shape = (360, 640)
+        crop_size = 256
+        if roi_center is not None:
+            orig_w, orig_h = orig_size
+            cx = int(roi_center[0] * 640 / orig_w)
+            cy = int(roi_center[1] * 360 / orig_h)
+            
+            x1 = max(0, cx - crop_size // 2)
+            y1 = max(0, cy - crop_size // 2)
+            x2 = min(640, x1 + crop_size)
+            y2 = min(360, y1 + crop_size)
+            
+            # Adjust x1, y1 if near borders to ensure crop_size x crop_size if possible
+            if x2 - x1 < crop_size: x1 = max(0, x2 - crop_size)
+            if y2 - y1 < crop_size: y1 = max(0, y2 - crop_size)
+            
+            imgs = imgs[:, y1:y2, x1:x2]
+            offset_x, offset_y = x1, y1
+            target_shape = (y2 - y1, x2 - x1)
+            
+        inp = np.expand_dims(imgs, axis=0)  # (1, 9, H', W')
         
         if self.use_onnx:
-            ort_inputs = {self.ort_session.get_inputs()[0].name: inp}
+            # Warning: ONNX might fail if dynamic shapes were not enabled during export
+            # If dynamic shapes weren't properly exported, this will crash. We will try-except.
+            input_name = self.ort_session.get_inputs()[0].name
+            input_type = self.ort_session.get_inputs()[0].type
+            
+            # Automatically cast to FP16 if the model is quantized
+            if 'float16' in input_type:
+                inp = inp.astype(np.float16)
+                
+            ort_inputs = {input_name: inp}
             out = self.ort_session.run(None, ort_inputs)[0]
-            output = out.argmax(axis=1) # (1, 230400)
+            output = out.argmax(axis=1) # (1, H'*W')
         else:
             with torch.no_grad():
                 inp_tensor = torch.from_numpy(inp).float().to(self.device)
                 out = self.model(inp_tensor)
-                output = out.argmax(dim=1).cpu().numpy()  # (1, 230400)
+                output = out.argmax(dim=1).cpu().numpy()  
             
-        x_pred, y_pred, conf = postprocess(output[0], scale=self.scale)
+        x_pred, y_pred, conf = postprocess(output[0], scale=self.scale, shape=target_shape)
+        
+        if x_pred is not None and y_pred is not None:
+            x_pred += offset_x * self.scale
+            y_pred += offset_y * self.scale
+            
+            orig_w, orig_h = orig_size
+            x_pred = float(x_pred * orig_w / 1280.0)
+            y_pred = float(y_pred * orig_h / 720.0)
         
         # Simple Outlier Rejection / Tracking Filter
         if x_pred is not None and y_pred is not None:
-            if self.last_pos is not None and self.missing_frames < 5:
-                dist = ((x_pred - self.last_pos[0])**2 + (y_pred - self.last_pos[1])**2)**0.5
-                if dist > 250: # Teleportation detected, likely a false positive
-                    self.missing_frames += 1
-                    return None, None, conf
             self.last_pos = (x_pred, y_pred)
             self.missing_frames = 0
         else:
