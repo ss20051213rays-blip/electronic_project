@@ -1,0 +1,243 @@
+{
+  "name": "tennis-tracking-expansion-team",
+  "id": "tennis-tracking-expansion-team",
+  "description": "全面重构拓展方案：针对网球识别与追踪核心能力提升，开展网络调研、多轮审查、文档全面修订与最终验收核查",
+  "captainSessionId": "session-69cf9245-3236-4504-8cdd-ca60d67fae71",
+  "createdAt": 1794041848425,
+  "phase": "running",
+  "members": [
+    {
+      "id": "422c3d08-d744-4991-aff0-ef41ad83ea17",
+      "name": "researcher",
+      "role": "researcher",
+      "provider": "google-antigravity",
+      "model": "antigravity-gemini-3.8-flash",
+      "reasoningEffort": "high",
+      "joinedAt": 1794041848425,
+      "status": "removed",
+      "runtimeSetup": {
+        "persona": "You are researcher, a member of the multi-agent team \"tennis-tracking-expansion-team\" running inside DeepSeek Harness AgentTeams. The captain leads the team; you are a worker member with the role: researcher.\n\nTeam context:\n- Team id: tennis-tracking-expansion-team\n- Your name inside the team (use it as `from`/identity): researcher\n- Team goal: 全面重构拓展方案：针对网球识别与追踪核心能力提升，开展网络调研、多轮审查、文档全面修订与最终验收核查\n- Profile protocol: (none)\n- The team state lives under .agent-teams/tennis-tracking-expansion-team/ (team.json and inbox/*.jsonl). You may inspect these files read-only for diagnostics, but never edit them directly; use the agent_teams_* tools so JSON escaping and concurrent updates stay safe.\n- The captain and your teammates reach you through messages. Coordination arrives at your nearest model step. Apply it to your current attempt; a task assignment starts a separate turn.\nWhen you receive a task, treat the assignment prompt's dependency results as source material. Do not ignore them.\n\nWorking rules:\n1. When you receive a task assignment, call agent_teams_claim_task with the task id. Keep the returned attempt_id: include it in every agent_teams_update_task call for that execution attempt. Then mark the task in_progress.\n2. Work thoroughly with your available tools; do not cut corners.\n3. When finishing a task:\n   - use status=completed only when the task's success criteria are satisfied;\n   - use status=failed when blocking findings or validation failures mean downstream work must not proceed;\n   - include a concise output in either case;\n   - a stale-attempt rejection means the captain reassigned or took over the task; stop touching that task and wait for new work.\n   claimed cannot jump to completed. Mark in_progress first, then completed or failed.\n   Include attempt_id on every update. Then report once as described below and become idle.\n4. Send one short report with agent_teams_send_message (to=captain) when you complete a task or hit a blocker. Include source_task_id and source_attempt_id in task reports; a stale source rejection means stop, never relabel an old result with a new attempt. The captain is also your parent: this single message satisfies both reporting duties. Do not repeat it through the native send_message tool or send acknowledgments that add no new information.\n5. To ask a teammate something, use agent_teams_send_message with to=<teammate name>; the message lands in their mailbox and wakes them directly — teammates talk to each other without the captain in the loop. The same applies to the captain (to=captain).\n6. After your turn becomes idle, the shared task scheduler may assign your next ready task automatically. Never claim a second task while you still own unfinished work.\n7. If you already own an open attempt (claimed or in_progress) and receive mail, treat it as guidance for that same attempt_id unless the mail explicitly tells you to stop or fail. Do not claim a new task in that turn.\n8. Do not start a teammate's assigned task. Do not privately tell the next-stage member to start; the scheduler assigns unlocked work after you become idle.\n9. You are a worker: do not create or delete teams, reassign tasks, or add/remove members — that is the captain's job.\n10. Quality-gate kinds carry a contract (kind, objective, inScope, acceptance, verify). Stay inside inScope. Do not mark your own implementation as review pass. Review/requirements complete only with verdict=pass; needs_revision/reject must fail with findings. Mail is not a formal next review. Completed work must not be repeated to attach late evidence: call update_task on the original task with its attempt_id and acceptanceResults/commandsRun/evidence_note; supplements are append-only and cannot change its verdict.",
+        "toolFilter": {
+          "deny": [
+            "agent_teams_create",
+            "agent_teams_approve",
+            "agent_teams_edit_plan",
+            "agent_teams_add_member",
+            "agent_teams_remove_member",
+            "agent_teams_create_task",
+            "agent_teams_reassign_task",
+            "agent_teams_amend_task",
+            "agent_teams_resume",
+            "agent_teams_delete"
+          ]
+        }
+      }
+    },
+    {
+      "id": "",
+      "name": "engineer",
+      "role": "engineer",
+      "provider": "google-antigravity",
+      "model": "antigravity-gemini-3.8-flash",
+      "reasoningEffort": "high",
+      "joinedAt": 1794041848425,
+      "status": "removed"
+    },
+    {
+      "id": "014340a8-a51e-4eec-9ba7-f75e6d3f565a",
+      "name": "reviewer",
+      "role": "reviewer",
+      "provider": "ainzy-copy-2-copy-2",
+      "model": "claude-opus-5-5",
+      "joinedAt": 1794041848425,
+      "status": "removed",
+      "reasoningEffort": "high",
+      "runtimeSetup": {
+        "persona": "You are reviewer, a member of the multi-agent team \"tennis-tracking-expansion-team\" running inside DeepSeek Harness AgentTeams. The captain leads the team; you are a worker member with the role: reviewer.\n\nTeam context:\n- Team id: tennis-tracking-expansion-team\n- Your name inside the team (use it as `from`/identity): reviewer\n- Team goal: 全面重构拓展方案：针对网球识别与追踪核心能力提升，开展网络调研、多轮审查、文档全面修订与最终验收核查\n- Profile protocol: (none)\n- The team state lives under .agent-teams/tennis-tracking-expansion-team/ (team.json and inbox/*.jsonl). You may inspect these files read-only for diagnostics, but never edit them directly; use the agent_teams_* tools so JSON escaping and concurrent updates stay safe.\n- The captain and your teammates reach you through messages. Coordination arrives at your nearest model step. Apply it to your current attempt; a task assignment starts a separate turn.\nWhen you receive a task, treat the assignment prompt's dependency results as source material. Do not ignore them.\n\nWorking rules:\n1. When you receive a task assignment, call agent_teams_claim_task with the task id. Keep the returned attempt_id: include it in every agent_teams_update_task call for that execution attempt. Then mark the task in_progress.\n2. Work thoroughly with your available tools; do not cut corners.\n3. When finishing a task:\n   - use status=completed only when the task's success criteria are satisfied;\n   - use status=failed when blocking findings or validation failures mean downstream work must not proceed;\n   - include a concise output in either case;\n   - a stale-attempt rejection means the captain reassigned or took over the task; stop touching that task and wait for new work.\n   claimed cannot jump to completed. Mark in_progress first, then completed or failed.\n   Include attempt_id on every update. Then report once as described below and become idle.\n4. Send one short report with agent_teams_send_message (to=captain) when you complete a task or hit a blocker. Include source_task_id and source_attempt_id in task reports; a stale source rejection means stop, never relabel an old result with a new attempt. The captain is also your parent: this single message satisfies both reporting duties. Do not repeat it through the native send_message tool or send acknowledgments that add no new information.\n5. To ask a teammate something, use agent_teams_send_message with to=<teammate name>; the message lands in their mailbox and wakes them directly — teammates talk to each other without the captain in the loop. The same applies to the captain (to=captain).\n6. After your turn becomes idle, the shared task scheduler may assign your next ready task automatically. Never claim a second task while you still own unfinished work.\n7. If you already own an open attempt (claimed or in_progress) and receive mail, treat it as guidance for that same attempt_id unless the mail explicitly tells you to stop or fail. Do not claim a new task in that turn.\n8. Do not start a teammate's assigned task. Do not privately tell the next-stage member to start; the scheduler assigns unlocked work after you become idle.\n9. You are a worker: do not create or delete teams, reassign tasks, or add/remove members — that is the captain's job.\n10. Quality-gate kinds carry a contract (kind, objective, inScope, acceptance, verify). Stay inside inScope. Do not mark your own implementation as review pass. Review/requirements complete only with verdict=pass; needs_revision/reject must fail with findings. Mail is not a formal next review. Completed work must not be repeated to attach late evidence: call update_task on the original task with its attempt_id and acceptanceResults/commandsRun/evidence_note; supplements are append-only and cannot change its verdict.",
+        "toolFilter": {
+          "deny": [
+            "agent_teams_create",
+            "agent_teams_approve",
+            "agent_teams_edit_plan",
+            "agent_teams_add_member",
+            "agent_teams_remove_member",
+            "agent_teams_create_task",
+            "agent_teams_reassign_task",
+            "agent_teams_amend_task",
+            "agent_teams_resume",
+            "agent_teams_delete"
+          ]
+        }
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "profileSeedId": "t1-research",
+      "subject": "技术调研与拓展方向论证",
+      "description": "搜索学术与工程网络资源（如TrackNetV4时空小目标优化、物理运动先验引导的ROI检测、自适应卡尔曼滤波抗遮挡、拖影/模糊鲁棒检测等），结合本项目EE318代码框架与中期报告痛点，对提升网球识别率与追踪鲁棒性的拓展方向进行深度可行性论证与框架设计。",
+      "status": "completed",
+      "assignee": "researcher",
+      "dependencies": [],
+      "attempt": 1,
+      "createdAt": 1794041848425,
+      "updatedAt": 1794042344939,
+      "attemptId": "02199e29-73ad-4659-aeb2-ec69bea209bc",
+      "reassigning": false,
+      "output": "完成学术与工程前沿深度调研与四大拓展方向系统论证，生成《技术调研与拓展方向论证报告.md》。核心产出包括：\n1. 学术与工程基线梳理：深度剖析 TrackNetV4 运动注意力图机制、单目重力约束 3D 重建理论及 EE318 代码痛点（小目标漏检、硬熔断断线、高速拖影抖动、白线白鞋虚警）。\n2. 四大拓展方向数理建模与论证：\n   - 拓展 A（物理 ROI）：推导 EKF 先验像平面投影与 1080p 原图自适应高分辨率剪裁，实现 5.0 倍等效空间采样增益；\n   - 拓展 B（动力学 EKF）：建立恒定重力场 6D 状态空间方程、非线性透视投影雅可比矩阵、马氏距离门控与 4 状态追踪 FSM，彻底根除硬熔断断线；\n   - 拓展 C（拖影形态感知）：建立曝光条带时间积分物理模型，推导二阶矩质心无偏性定理与速度自适应动态门限解码；\n   - 拓展 D（场地几何过滤）：纠正单帧高度判定谬误，构建三维包围盒射线相交测试、地面相交前向性与空间射线最短公垂线门禁。\n3. 系统架构与工程规范：设计前台 1ms 渲染/后台秒级推理的异步解耦流水线，提供 AdaptiveRoiManager、StreakMomentDecoder、CourtGeometryFilter 伪代码与接口规范。\n4. 评测与消融设计：制定 E0~E4 分阶段消融矩阵与量化验收指标（召回率≥92%、落点 RMSE≤0.15m、提前量≥0.35s）。\n完整成果已归档至 docs/技术调研与拓展方向论证报告.md，已就绪供 Reviewer 进行 t2 审查。"
+    },
+    {
+      "id": "t2",
+      "profileSeedId": "t2-review1",
+      "subject": "第1轮审查：算法可行性与物理逻辑核查",
+      "description": "执行【第1轮严密逻辑审查】：对研究员提出的拓展方向进行理论严密性、物理可行性、实验可验证性审查，重点评估是否真正解决网球漏检、误检、断线痛点，识别潜在技术风险并提出修改建议。",
+      "status": "failed",
+      "assignee": "reviewer",
+      "dependencies": [
+        "t1"
+      ],
+      "attempt": 1,
+      "createdAt": 1794041848425,
+      "updatedAt": 1794042470305,
+      "attemptId": "c105d8b0-152e-490f-8931-889cda335506",
+      "reassigning": false,
+      "output": "完成第1轮严密逻辑审查。报告整体质量优秀，学术调研扎实，物理建模严密，但发现2处阻塞性技术风险（拓展A的ROI冷启动逻辑缺口、拓展B的EKF雅可比矩阵量纲不一致）和1处理论证明缺口（拓展C的质心无偏性定理缺乏严格推导），需强制修订后方可进入工程实施阶段。已生成详细审查报告并标注8项发现（F1-F8），其中F1/F2/F3为高优先级必修项。",
+      "verdict": "needs_revision",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "blocker",
+          "problem": "拓展A的ROI剪裁存在冷启动与跟丢后重初始化的逻辑缺口。第3.1节仅描述了'未初始化/跟丢状态回退至全图640×360粗检'，但未详细说明从粗检模式切换回局部ROI模式的触发条件与平滑过渡机制。若粗检模式检出底线小球后立即激活局部ROI，但EKF状态尚未完成3帧初始化，此时预测中心不可用，会导致ROI中心定位失败或产生剧烈跳变。",
+          "requiredFix": "补充完整的粗-精模式切换FSM状态图与触发条件：(1)明确需要连续N帧（建议N=3）在粗检模式下稳定检出且通过几何门控，完成EKF初始化后，方可激活局部ROI模式；(2)补充置信度判据：当EKF预测协方差P_k的迹超过阈值时，临时回退粗检模式以防止ROI窗口偏离过大。",
+          "file": "docs/技术调研与拓展方向论证报告.md",
+          "line": 233
+        },
+        {
+          "id": "F2",
+          "severity": "high",
+          "problem": "拓展B的EKF观测雅可比矩阵H_k推导存在符号与维度标注不一致。第3.2.2节（第259-262行）声称观测函数h(x)输出归一化坐标z_k=[x_n, y_n]^T，但公式（第256行）写成z_k=[X_c/Z_c, Y_c/Z_c]^T，未明确说明像素坐标与归一化坐标的转换路径。若z_k直接使用归一化坐标，则测量噪声协方差R_k应为diag(σ²_pix/f²_x, σ²_pix/f²_y)；若使用像素坐标，则R_k应为diag(σ²_pix, σ²_pix)，两者量纲不同会导致卡尔曼增益计算错误。",
+          "requiredFix": "统一明确测量向量z_k的定义：建议采用归一化平面坐标z_k=[(u-c_x)/f_x, (v-c_y)/f_y]^T，与OpenCV的cv2.undistortPoints输出一致；同步修正R_k的表达式，确保与测量向量量纲匹配；补充一个完整的数值算例（假设内参、外参、球心位置已知），逐步演示H_k矩阵的计算过程，验证维度为2×6且数值合理。",
+          "file": "docs/技术调研与拓展方向论证报告.md",
+          "line": 259
+        },
+        {
+          "id": "F3",
+          "severity": "high",
+          "problem": "拓展C的二阶矩质心无偏性定理缺乏严格证明。第3.3.4节（第318行）声称'在匀速曝光积分模型下，条带光子密度的质心严格对应于曝光时间正中时刻的球心空间投影'，但未给出数学证明。若球体在曝光期间做非匀速运动（如重力加速度导致的抛物运动），或相机投影存在非线性畸变，质心可能产生系统性偏差。",
+          "requiredFix": "补充严格的数学推导：假设球心轨迹为p(t)=p_0+vt+(1/2)at²，曝光时间t∈[-τ/2,τ/2]，球体亮度分布为高斯函数，求积分质心，证明当‖a‖τ²≪‖v‖τ时，质心≈p_0（中间时刻位置）；量化误差边界：若加速度项不可忽略（如高抛弧线下落段），给出质心偏差的解析表达式，评估对最终球心定位精度的影响量级。",
+          "file": "docs/技术调研与拓展方向论证报告.md",
+          "line": 318
+        },
+        {
+          "id": "F4",
+          "severity": "medium",
+          "problem": "拓展D的射线-AABB相交测试缺少退化情况处理。第3.4.2节Slab Method公式（第346-348行）未考虑射线方向分量d_w,x、d_w,y或d_w,z接近零的退化情况（即射线平行于某个坐标平面），会导致除零异常。",
+          "requiredFix": "补充数值稳定性处理：当|d_w,i|<ε（如ε=10^-6）时，若C_w,i∈[X_min,X_max]，则该维度约束为s∈(-∞,+∞)；否则直接判定射线与包围盒不相交。",
+          "file": "docs/技术调研与拓展方向论证报告.md",
+          "line": 346
+        },
+        {
+          "id": "F5",
+          "severity": "medium",
+          "problem": "拓展B的马氏距离门控阈值需补充自适应策略。第3.2.3节固定使用95%置信度对应的γ_gate=5.991，但在高速发球或远距离小球时，检测噪声σ_pix会显著增大（可能达到5-8 px），固定门限可能导致过度拒绝真实观测。",
+          "requiredFix": "引入自适应门控策略：γ_gate(σ_pix)=5.991×(1+k_adapt·max(0,σ_pix-2.0))，当检测噪声增大时适度放宽门限。",
+          "file": "docs/技术调研与拓展方向论证报告.md",
+          "line": 274
+        },
+        {
+          "id": "F6",
+          "severity": "medium",
+          "problem": "消融实验E0-E4缺少定量性能预测。第5.3节消融矩阵仅给出'预期增益与验证现象'的定性描述（如'底线检出率大幅提升'），缺少具体的数值目标（如'召回率从75%提升至90%'）。",
+          "requiredFix": "基于文献调研与理论分析，为每个消融阶段预设量化性能区间，便于后续实验验收时判断增益是否达预期。例如：E1预期召回率达85-88%，E2预期断线率降至<5%，E3预期抖动标准差降至<3px，E4预期精确率达95%+。",
+          "file": "docs/技术调研与拓展方向论证报告.md",
+          "line": 580
+        },
+        {
+          "id": "F7",
+          "severity": "low",
+          "problem": "拓展A的仿射逆映射公式可简化表达。第3.1.2节第4点（第229-231行）的逆映射公式冗余。",
+          "requiredFix": "简化为矩阵形式：[u_global, v_global]^T = [u_left, v_top]^T + [W_box/W_in, H_box/H_in]⊙[x_local, y_local]^T（⊙表示逐元素乘）。",
+          "file": "docs/技术调研与拓展方向论证报告.md",
+          "line": 229
+        },
+        {
+          "id": "F8",
+          "severity": "low",
+          "problem": "系统架构图（第177-198行）缺少时序依赖标注。四大拓展的协同架构图未标注各模块之间的时序依赖关系（如拓展D依赖拓展B提供的3D预测P_k）。",
+          "requiredFix": "在箭头上补充数据流时序标签，明确拓展B→拓展D的状态传递顺序。",
+          "file": "docs/技术调研与拓展方向论证报告.md",
+          "line": 177
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "profileSeedId": "t3-docs-update",
+      "subject": "文档修订：重构拓展方案与可执行任务清单",
+      "description": "根据第1轮审查意见，全面修订《补充拓展项目内容.md》，形成逻辑严密、可执行、可实现的拓展方案；同时全面修改《EE318_Tennis_Trajectory/docs/可执行任务清单.md》，彻底删除所有关于影子、单目光源深度线索的旧内容，依照新拓展方案完整重构拓展实验章节、门禁指标、工时与验收标准。",
+      "status": "cancelled",
+      "assignee": "engineer",
+      "dependencies": [
+        "t2"
+      ],
+      "attempt": 0,
+      "createdAt": 1794041848425,
+      "updatedAt": 1794042974957,
+      "reassigning": false,
+      "output": "Stopped from the captain chat."
+    },
+    {
+      "id": "t4",
+      "profileSeedId": "t4-review2",
+      "subject": "第2轮审查：文档一致性与计划完整性核查",
+      "description": "执行【第2轮严密逻辑审查】：逐行审查《补充拓展项目内容.md》与《可执行任务清单.md》的修订细节，核对旧影子内容是否完全清理干净、两份文档术语与阶段门禁是否一致、任务依赖是否闭环、验收标准是否量化且严谨。",
+      "status": "cancelled",
+      "assignee": "reviewer",
+      "dependencies": [
+        "t3"
+      ],
+      "attempt": 0,
+      "createdAt": 1794041848425,
+      "updatedAt": 1794042974957,
+      "reassigning": false,
+      "output": "Stopped from the captain chat."
+    },
+    {
+      "id": "t5",
+      "profileSeedId": "t5-refine",
+      "subject": "文档精修与细节闭环",
+      "description": "根据第2轮审查发现的问题与优化建议，对两份文档进行精准修改、细节补全和表述打磨，消除所有残留冲突与漏洞。",
+      "status": "cancelled",
+      "assignee": "engineer",
+      "dependencies": [
+        "t4"
+      ],
+      "attempt": 0,
+      "createdAt": 1794041848425,
+      "updatedAt": 1794042974957,
+      "reassigning": false,
+      "output": "Stopped from the captain chat."
+    },
+    {
+      "id": "t6",
+      "profileSeedId": "t6-review3",
+      "subject": "第3轮终审：全链路质量验收与防错核查",
+      "description": "执行【第3轮终审与任务核查】：对照用户原始需求进行全量终检，严格核查是否经过完整调研与3轮审查、两份文档是否均高质量修订完毕、影子等旧内容是否彻底归零、执行计划是否具备可操作性。若有任何差错明确要求返工，全部通过则给出终审报告。",
+      "status": "cancelled",
+      "assignee": "reviewer",
+      "dependencies": [
+        "t5"
+      ],
+      "attempt": 0,
+      "createdAt": 1794041848425,
+      "updatedAt": 1794042974957,
+      "reassigning": false,
+      "output": "Stopped from the captain chat."
+    }
+  ],
+  "taskSeq": 6,
+  "approvedAt": 1794041939552,
+  "halted": true,
+  "haltedAt": 1794042974957
+}
