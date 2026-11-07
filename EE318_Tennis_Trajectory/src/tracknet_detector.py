@@ -1,11 +1,18 @@
 import cv2
-import torch
 import numpy as np
 from pathlib import Path
 from collections import deque
 import sys
+import logging
 
-# Ensure tracknet_pytorch can be imported
+logger = logging.getLogger(__name__)
+
+try:
+    import torch
+except ImportError:
+    torch = None
+
+# Ensure tracknet_pytorch can be imported if needed
 current_dir = Path(__file__).parent
 project_root = current_dir.parent
 sys.path.insert(0, str(project_root / 'tracknet_pytorch'))
@@ -48,12 +55,22 @@ class TrackNetDetector:
             device: 'cuda' or 'cpu'.
         """
         self.device = device
-        self.frame_queue = deque(maxlen=3)
         self.scale = 2  # Assuming 720p original, resize to 360p for inference
         self.use_onnx = False
         self.last_pos = None  # (x, y)
         self.missing_frames = 0
+        self.model = None
+        self.ort_session = None
         
+        # If model_path is None or doesn't exist, check default locations
+        if model_path is None or not Path(model_path).exists():
+            onnx_default = project_root / 'models' / 'tracknet_full.onnx'
+            pt_default = project_root / 'models' / 'tracknet_full.pt'
+            if onnx_default.exists():
+                model_path = str(onnx_default)
+            elif pt_default.exists():
+                model_path = str(pt_default)
+
         if model_path and str(model_path).endswith('.onnx'):
             print(f"[Info] Loading ONNX model from {model_path} for hardware acceleration.")
             try:
@@ -61,18 +78,21 @@ class TrackNetDetector:
                 import os
                 sess_options = ort.SessionOptions()
                 cpu_cores = os.cpu_count() or 4
-                # EdgePC & High-End CPU Defense: Cap at 4 threads to prevent cache thrashing
                 sess_options.intra_op_num_threads = min(4, max(1, cpu_cores - 2))
                 sess_options.inter_op_num_threads = 1
                 providers = ['CUDAExecutionProvider'] if device == 'cuda' else ['CPUExecutionProvider']
-                self.ort_session = ort.InferenceSession(model_path, sess_options=sess_options, providers=providers)
+                self.ort_session = ort.InferenceSession(str(model_path), sess_options=sess_options, providers=providers)
                 self.use_onnx = True
             except ImportError:
-                print("[Error] onnxruntime is not installed. Fallback to PyTorch is not possible without .pt file.")
+                print("[Error] onnxruntime is not installed.")
                 self.model = None
                 return
         else:
             if model_path and Path(model_path).exists():
+                if torch is None:
+                    print("[Error] PyTorch is not installed. Please install torch or use ONNX model.")
+                    self.model = None
+                    return
                 print(f"[Info] Loading PyTorch weights from {model_path}")
                 loaded = torch.load(model_path, map_location=self.device, weights_only=False)
                 if isinstance(loaded, torch.nn.Module):
@@ -80,7 +100,7 @@ class TrackNetDetector:
                     self.model = loaded.to(self.device)
                 else:
                     if BallTrackerNet is None:
-                        print("[Warning] TrackNet model not found. Please clone the repository properly.")
+                        print("[Warning] TrackNet model architecture not found.")
                         self.model = None
                         return
                     print("[Info] Detected state_dict. Loading into base BallTrackerNet architecture.")
@@ -90,7 +110,7 @@ class TrackNetDetector:
                 self.model.eval()
             else:
                 print("[Warning] No valid model weights provided. Operating in dummy/untrained mode!")
-                if BallTrackerNet is not None:
+                if torch is not None and BallTrackerNet is not None:
                     self.model = BallTrackerNet().to(self.device)
                     self.model.eval()
                 else:
@@ -98,16 +118,23 @@ class TrackNetDetector:
                 
     def process_3_frames(self, img_preprev, img_prev, img, roi_center=None, orig_size=(1920, 1080)):
         """
-        Stateless processing of exactly 3 pre-resized (640x360) images.
+        Stateless processing of exactly 3 images.
         Used by the async worker thread.
         Args:
-            img_preprev, img_prev, img: (360, 640, 3) BGR images.
+            img_preprev, img_prev, img: (360, 640, 3) BGR images (or auto-resized).
             roi_center: Optional (x, y) in original resolution.
             orig_size: (W, H) of the original video frame to map roi correctly.
         """
         if not self.use_onnx and self.model is None:
             return None, None, 0
             
+        if img.shape[:2] != (360, 640):
+            img = cv2.resize(img, (640, 360))
+        if img_prev.shape[:2] != (360, 640):
+            img_prev = cv2.resize(img_prev, (640, 360))
+        if img_preprev.shape[:2] != (360, 640):
+            img_preprev = cv2.resize(img_preprev, (640, 360))
+
         imgs = np.concatenate((img, img_prev, img_preprev), axis=2)
         imgs = imgs.astype(np.float32) / 255.0
         imgs = np.rollaxis(imgs, 2, 0)  # (9, H, W) -> (9, 360, 640)
@@ -126,9 +153,10 @@ class TrackNetDetector:
             x2 = min(640, x1 + crop_size)
             y2 = min(360, y1 + crop_size)
             
-            # Adjust x1, y1 if near borders to ensure crop_size x crop_size if possible
-            if x2 - x1 < crop_size: x1 = max(0, x2 - crop_size)
-            if y2 - y1 < crop_size: y1 = max(0, y2 - crop_size)
+            if x2 - x1 < crop_size:
+                x1 = max(0, x2 - crop_size)
+            if y2 - y1 < crop_size:
+                y1 = max(0, y2 - crop_size)
             
             imgs = imgs[:, y1:y2, x1:x2]
             offset_x, offset_y = x1, y1
@@ -137,18 +165,15 @@ class TrackNetDetector:
         inp = np.expand_dims(imgs, axis=0)  # (1, 9, H', W')
         
         if self.use_onnx:
-            # Warning: ONNX might fail if dynamic shapes were not enabled during export
-            # If dynamic shapes weren't properly exported, this will crash. We will try-except.
             input_name = self.ort_session.get_inputs()[0].name
             input_type = self.ort_session.get_inputs()[0].type
             
-            # Automatically cast to FP16 if the model is quantized
             if 'float16' in input_type:
                 inp = inp.astype(np.float16)
                 
             ort_inputs = {input_name: inp}
             out = self.ort_session.run(None, ort_inputs)[0]
-            output = out.argmax(axis=1) # (1, H'*W')
+            output = out.argmax(axis=1)  # (1, H'*W')
         else:
             with torch.no_grad():
                 inp_tensor = torch.from_numpy(inp).float().to(self.device)
@@ -165,7 +190,7 @@ class TrackNetDetector:
             x_pred = float(x_pred * orig_w / 1280.0)
             y_pred = float(y_pred * orig_h / 720.0)
         
-        # Simple Outlier Rejection / Tracking Filter
+        # Outlier Rejection / Tracking Filter State
         if x_pred is not None and y_pred is not None:
             self.last_pos = (x_pred, y_pred)
             self.missing_frames = 0
@@ -174,31 +199,46 @@ class TrackNetDetector:
             
         return x_pred, y_pred, conf
 
+    def process_frame(self, frame):
+        """
+        Convenience single-frame wrapper that buffers the last 3 frames internally.
+        """
+        if not hasattr(self, '_internal_buf'):
+            self._internal_buf = deque(maxlen=3)
+        h, w = frame.shape[:2]
+        resized = cv2.resize(frame, (640, 360))
+        self._internal_buf.append(resized)
+        if len(self._internal_buf) < 3:
+            return None, None, 0
+        return self.process_3_frames(
+            self._internal_buf[0], self._internal_buf[1], self._internal_buf[2],
+            orig_size=(w, h)
+        )
+
+
 if __name__ == '__main__':
-    # Unit test with actual weights and images
-    import os
     print("Testing TrackNetDetector module...")
     
     current_dir = Path(__file__).parent
     project_root = current_dir.parent
-    weights_path = project_root / 'models' / 'tracknet_full.pt'
     
-    detector = TrackNetDetector(model_path=str(weights_path), device='cpu')
+    onnx_path = project_root / 'models' / 'tracknet_full.onnx'
+    pt_path = project_root / 'models' / 'tracknet_full.pt'
+    model_path = str(onnx_path) if onnx_path.exists() else str(pt_path)
     
-    img_dir = project_root / 'data' / 'Dataset' / 'game1' / 'Clip1'
-    if img_dir.exists():
-        for i in range(4):
-            img_path = img_dir / f"{i:04d}.jpg"
-            if img_path.exists():
-                frame = cv2.imread(str(img_path))
-                x, y, conf = detector.process_frame(frame)
-                print(f"Frame {i:04d}.jpg: Output ball position = ({x}, {y}) [conf={conf:.2f}]")
-            else:
-                print(f"Frame {img_path} not found")
-    else:
-        print("Dataset not found, using dummy frames")
-        dummy_frame = np.zeros((720, 1280, 3), dtype=np.uint8)
-        for i in range(4):
-            x, y, conf = detector.process_frame(dummy_frame)
-            print(f"Frame {i+1}: Output ball position = ({x}, {y}) [conf={conf:.2f}]")
-
+    detector = TrackNetDetector(model_path=model_path, device='cpu')
+    
+    # Test process_3_frames with synthetic frames
+    dummy_f0 = np.zeros((360, 640, 3), dtype=np.uint8)
+    dummy_f1 = np.zeros((360, 640, 3), dtype=np.uint8)
+    dummy_f2 = np.zeros((360, 640, 3), dtype=np.uint8)
+    
+    x, y, conf = detector.process_3_frames(dummy_f0, dummy_f1, dummy_f2, orig_size=(1280, 720))
+    print(f"Synthetic 3-frame test result: x={x}, y={y}, conf={conf}")
+    
+    # Test convenience process_frame wrapper
+    for i in range(4):
+        test_frame = np.full((720, 1280, 3), i * 30, dtype=np.uint8)
+        x, y, conf = detector.process_frame(test_frame)
+        print(f"Stream frame {i+1}: position=({x}, {y}), conf={conf}")
+    print("TrackNetDetector test completed successfully.")

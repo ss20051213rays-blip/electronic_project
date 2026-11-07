@@ -1,0 +1,79 @@
+{
+  "trial_id": "benchmark_60s_stage2",
+  "record_time_utc": "2026-11-07T13:00:25.262841Z",
+  "camera_model": "Benchmark_Sensor_60s",
+  "resolution": [
+    640,
+    360
+  ],
+  "nominal_fps": 30.0,
+  "measured_fps": 2890.827,
+  "exposure_setting": null,
+  "session_id": "session_stage2_eval",
+  "layout_id": "court_layout_standard",
+  "lighting_condition": "uniform_daylight",
+  "camera": {
+    "model": "Benchmark_Sensor_60s",
+    "source": "data/benchmark_stage2/source_60s_stream.mp4",
+    "backend": "cv2.VideoCapture",
+    "resolution": [
+      640,
+      360
+    ],
+    "nominal_fps": 30.0,
+    "measured_fps": 2890.827
+  },
+  "environment": {
+    "session_id": "session_stage2_eval",
+    "layout_id": "court_layout_standard",
+    "lighting_condition": "uniform_daylight"
+  },
+  "hardware_parameters": {
+    "exposure": {
+      "supported": false,
+      "locked": false,
+      "auto_disabled": false,
+      "requested_value": null,
+      "actual_value": null,
+      "details": "Exposure control not supported by device/driver"
+    },
+    "focus": {
+      "supported": false,
+      "locked": false,
+      "auto_disabled": false,
+      "requested_value": null,
+      "actual_value": null,
+      "details": "Focus control not supported by device/driver"
+    },
+    "white_balance": {
+      "supported": false,
+      "locked": false,
+      "auto_disabled": false,
+      "requested_value": null,
+      "actual_value": null,
+      "details": "White balance control not supported by device/driver"
+    }
+  },
+  "hardware_parameter_summary": {
+    "all_locked": false,
+    "exposure_locked": false,
+    "focus_locked": false,
+    "white_balance_locked": false
+  },
+  "timestamp_strategy": {
+    "primary_source": "hw_timestamp",
+    "hw_timestamp_available": true
+  },
+  "capture_stats": {
+    "total_frames": 1800,
+    "dropped_frames": 0,
+    "drop_rate": 0.0,
+    "duration_s": 0.6227,
+    "effective_fps": 2890.827
+  },
+  "files": {
+    "video_path": "data/benchmark_stage2/benchmark_60s_stage2.mp4",
+    "timestamp_csv_path": "data/benchmark_stage2/benchmark_60s_stage2_timestamps.csv",
+    "metadata_json_path": "data/benchmark_stage2/benchmark_60s_stage2_metadata.json"
+  }
+}

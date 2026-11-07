@@ -1,0 +1,311 @@
+{
+  "name": "stage1-baseline-team",
+  "id": "stage1-baseline-team",
+  "description": "完成阶段一任务：修复阻塞性工程基线（代码清理、OpenCV/ArUco兼容、场地配置与原子写入、4角点鲁棒PnP外参升级、统一线程化采集类与退出安全），交付前执行3轮严格审查与仔细检查。",
+  "captainSessionId": "session-8f2c8efd-5ae3-42da-a487-06810fe0958e",
+  "createdAt": 1794047643317,
+  "members": [
+    {
+      "id": "2378785c-74c2-4848-810b-16d59fcf3f56",
+      "name": "engineer",
+      "role": "engineer",
+      "provider": "google-antigravity",
+      "model": "antigravity-gemini-3.8-flash",
+      "reasoningEffort": "high",
+      "joinedAt": 1794047643317,
+      "status": "removed",
+      "runtimeSetup": {
+        "persona": "You are engineer, a member of the multi-agent team \"stage1-baseline-team\" running inside DeepSeek Harness AgentTeams. The captain leads the team; you are a worker member with the role: engineer.\n\nTeam context:\n- Team id: stage1-baseline-team\n- Your name inside the team (use it as `from`/identity): engineer\n- Team goal: 完成阶段一任务：修复阻塞性工程基线（代码清理、OpenCV/ArUco兼容、场地配置与原子写入、4角点鲁棒PnP外参升级、统一线程化采集类与退出安全），交付前执行3轮严格审查与仔细检查。\n- Profile protocol: (none)\n- The team state lives under .agent-teams/stage1-baseline-team/ (team.json and inbox/*.jsonl). You may inspect these files read-only for diagnostics, but never edit them directly; use the agent_teams_* tools so JSON escaping and concurrent updates stay safe.\n- The captain and your teammates reach you through messages. Coordination arrives at your nearest model step. Apply it to your current attempt; a task assignment starts a separate turn.\nWhen you receive a task, treat the assignment prompt's dependency results as source material. Do not ignore them.\n\nWorking rules:\n1. When you receive a task assignment, call agent_teams_claim_task with the task id. Keep the returned attempt_id: include it in every agent_teams_update_task call for that execution attempt. Then mark the task in_progress.\n2. Work thoroughly with your available tools; do not cut corners.\n3. When finishing a task:\n   - use status=completed only when the task's success criteria are satisfied;\n   - use status=failed when blocking findings or validation failures mean downstream work must not proceed;\n   - include a concise output in either case;\n   - a stale-attempt rejection means the captain reassigned or took over the task; stop touching that task and wait for new work.\n   claimed cannot jump to completed. Mark in_progress first, then completed or failed.\n   Include attempt_id on every update. Then report once as described below and become idle.\n4. Send one short report with agent_teams_send_message (to=captain) when you complete a task or hit a blocker. Include source_task_id and source_attempt_id in task reports; a stale source rejection means stop, never relabel an old result with a new attempt. The captain is also your parent: this single message satisfies both reporting duties. Do not repeat it through the native send_message tool or send acknowledgments that add no new information.\n5. To ask a teammate something, use agent_teams_send_message with to=<teammate name>; the message lands in their mailbox and wakes them directly — teammates talk to each other without the captain in the loop. The same applies to the captain (to=captain).\n6. After your turn becomes idle, the shared task scheduler may assign your next ready task automatically. Never claim a second task while you still own unfinished work.\n7. If you already own an open attempt (claimed or in_progress) and receive mail, treat it as guidance for that same attempt_id unless the mail explicitly tells you to stop or fail. Do not claim a new task in that turn.\n8. Do not start a teammate's assigned task. Do not privately tell the next-stage member to start; the scheduler assigns unlocked work after you become idle.\n9. You are a worker: do not create or delete teams, reassign tasks, or add/remove members — that is the captain's job.\n10. Quality-gate kinds carry a contract (kind, objective, inScope, acceptance, verify). Stay inside inScope. Do not mark your own implementation as review pass. Review/requirements complete only with verdict=pass; needs_revision/reject must fail with findings. Mail is not a formal next review. Completed work must not be repeated to attach late evidence: call update_task on the original task with its attempt_id and acceptanceResults/commandsRun/evidence_note; supplements are append-only and cannot change its verdict.",
+        "toolFilter": {
+          "deny": [
+            "agent_teams_create",
+            "agent_teams_approve",
+            "agent_teams_edit_plan",
+            "agent_teams_add_member",
+            "agent_teams_remove_member",
+            "agent_teams_create_task",
+            "agent_teams_reassign_task",
+            "agent_teams_amend_task",
+            "agent_teams_resume",
+            "agent_teams_delete"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ec6f403f-72f2-42d1-a268-9c3163295e4f",
+      "name": "reviewer",
+      "role": "reviewer",
+      "provider": "google-antigravity",
+      "model": "antigravity-gemini-3.8-flash",
+      "reasoningEffort": "high",
+      "joinedAt": 1794047643317,
+      "status": "removed",
+      "runtimeSetup": {
+        "persona": "You are reviewer, a member of the multi-agent team \"stage1-baseline-team\" running inside DeepSeek Harness AgentTeams. The captain leads the team; you are a worker member with the role: reviewer.\n\nTeam context:\n- Team id: stage1-baseline-team\n- Your name inside the team (use it as `from`/identity): reviewer\n- Team goal: 完成阶段一任务：修复阻塞性工程基线（代码清理、OpenCV/ArUco兼容、场地配置与原子写入、4角点鲁棒PnP外参升级、统一线程化采集类与退出安全），交付前执行3轮严格审查与仔细检查。\n- Profile protocol: (none)\n- The team state lives under .agent-teams/stage1-baseline-team/ (team.json and inbox/*.jsonl). You may inspect these files read-only for diagnostics, but never edit them directly; use the agent_teams_* tools so JSON escaping and concurrent updates stay safe.\n- The captain and your teammates reach you through messages. Coordination arrives at your nearest model step. Apply it to your current attempt; a task assignment starts a separate turn.\nWhen you receive a task, treat the assignment prompt's dependency results as source material. Do not ignore them.\n\nWorking rules:\n1. When you receive a task assignment, call agent_teams_claim_task with the task id. Keep the returned attempt_id: include it in every agent_teams_update_task call for that execution attempt. Then mark the task in_progress.\n2. Work thoroughly with your available tools; do not cut corners.\n3. When finishing a task:\n   - use status=completed only when the task's success criteria are satisfied;\n   - use status=failed when blocking findings or validation failures mean downstream work must not proceed;\n   - include a concise output in either case;\n   - a stale-attempt rejection means the captain reassigned or took over the task; stop touching that task and wait for new work.\n   claimed cannot jump to completed. Mark in_progress first, then completed or failed.\n   Include attempt_id on every update. Then report once as described below and become idle.\n4. Send one short report with agent_teams_send_message (to=captain) when you complete a task or hit a blocker. Include source_task_id and source_attempt_id in task reports; a stale source rejection means stop, never relabel an old result with a new attempt. The captain is also your parent: this single message satisfies both reporting duties. Do not repeat it through the native send_message tool or send acknowledgments that add no new information.\n5. To ask a teammate something, use agent_teams_send_message with to=<teammate name>; the message lands in their mailbox and wakes them directly — teammates talk to each other without the captain in the loop. The same applies to the captain (to=captain).\n6. After your turn becomes idle, the shared task scheduler may assign your next ready task automatically. Never claim a second task while you still own unfinished work.\n7. If you already own an open attempt (claimed or in_progress) and receive mail, treat it as guidance for that same attempt_id unless the mail explicitly tells you to stop or fail. Do not claim a new task in that turn.\n8. Do not start a teammate's assigned task. Do not privately tell the next-stage member to start; the scheduler assigns unlocked work after you become idle.\n9. You are a worker: do not create or delete teams, reassign tasks, or add/remove members — that is the captain's job.\n10. Quality-gate kinds carry a contract (kind, objective, inScope, acceptance, verify). Stay inside inScope. Do not mark your own implementation as review pass. Review/requirements complete only with verdict=pass; needs_revision/reject must fail with findings. Mail is not a formal next review. Completed work must not be repeated to attach late evidence: call update_task on the original task with its attempt_id and acceptanceResults/commandsRun/evidence_note; supplements are append-only and cannot change its verdict.",
+        "toolFilter": {
+          "deny": [
+            "agent_teams_create",
+            "agent_teams_approve",
+            "agent_teams_edit_plan",
+            "agent_teams_add_member",
+            "agent_teams_remove_member",
+            "agent_teams_create_task",
+            "agent_teams_reassign_task",
+            "agent_teams_amend_task",
+            "agent_teams_resume",
+            "agent_teams_delete"
+          ]
+        }
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "profileSeedId": "t1",
+      "subject": "阶段一代码基线修复与单元测试编写",
+      "description": "全面修复阶段一的工程基线问题：\n1. 修复 field_layout.json 与 CalibrationManager.load_field_layout() 的 KeyError 缺陷，支持 center_world_m 与 size_m 解析，实现 camera_calib.json 的 tempfile + os.replace 原子写入机制；\n2. 兼容 OpenCV 4.7+ 与 5.0 的 ArUco API 及 ids 维度展平（ids = np.asarray(ids).flatten()）；\n3. 升级 calibrate.py 外参解算为基于每个标志物 4 角点的几何约束（OpenCV 顺时针顺序），结合 cv2.solvePnPRansac 与 LM 优化，增加几何健康检查（至少4个非共线标志物、相机光心在地面上方 Yw > 0、重投影误差 <= 2.0 px）；\n4. 重构 src/capture.py 为线程化 CameraCapture 类，支持视频文件与摄像头输入、纳秒单调时钟时间戳与丢帧统计；\n5. 清理 run_demo.py 中的 --skip-frames 死参数，重构 main._frame_buf 状态，替换采集类为 CameraCapture，并在按 q 退出时显式调用 worker.join() 优雅退出；\n6. 清理 src/tracknet_detector.py 中未引用的 self.frame_queue，修复 __main__ 测试代码；\n7. 编写完整的阶段一基线单元测试脚本 tests/test_stage1_baseline.py，验证配置加载、原子写入、合成4角点PnP解算与相机高度检查、采集类多线程取流与安全退出。全部单测通过。",
+      "status": "completed",
+      "assignee": "engineer",
+      "dependencies": [],
+      "attempt": 1,
+      "createdAt": 1794047643317,
+      "updatedAt": 1794049941953,
+      "attemptId": "34d54651-b3f2-4320-98cf-cdc6a9746ed5",
+      "reassigning": false,
+      "output": "阶段一工程基线全面修复完成并通过 17 项单元测试验证：\n1. CalibrationManager: 修复 field_layout.json 加载时的 KeyError，支持 center_world_m、size_m 及顺时针 4 角点自动计算；基于 tempfile + os.replace 实现 camera_calib.json 的原子安全写入。\n2. OpenCV/ArUco API 兼容: 兼容 4.7+ 及 5.0 ArucoDetector，统一使用 ids = np.asarray(ids).flatten() 消除维度不兼容与越界异常。\n3. 外参解算升级: 基于标志物 4 角点几何约束，结合 RANSAC 筛选、IPPE 平面解歧义与 LM 非线性优化，增加至少4个非共线标志点、光心在地面上方 Yw > 0、重投影误差 <= 2.0 px 的几何健康检查。\n4. 采集后端统一: CameraCapture 实现线程化后台取流、高精度 monotonic_ns 时间戳、RLock 防死锁以及队列溢出丢帧统计。\n5. run_demo.py 重构: 清除 --skip-frames 死参数，规范 frame_buf 容器，替换为 CameraCapture，退出时显式调用 worker.join()。\n6. TrackNetDetector 清理: 移除未引用 self.frame_queue，修复 __main__ 测试代码。\n7. 单元测试: tests/test_stage1_baseline.py 覆盖全部关键场景，17 项单测 100% 通过（3.83s）。",
+      "changedPaths": [
+        "EE318_Tennis_Trajectory/src/calibration_manager.py",
+        "EE318_Tennis_Trajectory/src/calibrate.py",
+        "EE318_Tennis_Trajectory/src/capture.py",
+        "EE318_Tennis_Trajectory/src/tracknet_detector.py",
+        "EE318_Tennis_Trajectory/run_demo.py",
+        "tests/test_stage1_baseline.py"
+      ],
+      "acceptanceResults": [
+        {
+          "criterion": "修复 field_layout.json 与 CalibrationManager.load_field_layout() 的 KeyError 缺陷，支持 center_world_m 与 size_m 解析，实现 camera_calib.json 的 tempfile + os.replace 原子写入机制",
+          "status": "passed",
+          "evidence": "load_field_layout() 成功解析 center_world_m 与 size_m，并生成 4 角点世界坐标；_atomic_write_json 通过 tempfile + os.replace 实现防掉电/崩溃原子写入，经单测验证成功。"
+        },
+        {
+          "criterion": "兼容 OpenCV 4.7+ 与 5.0 的 ArUco API 及 ids 维度展平（ids = np.asarray(ids).flatten()）",
+          "status": "passed",
+          "evidence": "封装 get_aruco_detector 与 detect_aruco_markers，兼容 ArucoDetector 与历史 API，并通过 ids.flatten() 消除 (N, 1) 与 (N,) 维度索引崩溃隐患。"
+        },
+        {
+          "criterion": "升级 calibrate.py 外参解算为基于每个标志物 4 角点的几何约束（OpenCV 顺时针顺序），结合 cv2.solvePnPRansac 与 LM 优化，增加几何健康检查（至少4个非共线标志物、相机光心在地面上方 Yw > 0、重投影误差 <= 2.0 px）",
+          "status": "passed",
+          "evidence": "实现 4 角点（TL, TR, BR, BL）PnP 对应，采用 RANSAC + IPPE 平面解歧义 + LM 优化，严格实施标志物数量、非共线度、光心高度 Yw > 0 与重投影误差 <= 2.0 px 几何健康门禁，合成测试下重投影误差 0.77 px，光心精度优于 1 cm。"
+        },
+        {
+          "criterion": "重构 src/capture.py 为线程化 CameraCapture 类，支持视频文件与摄像头输入、纳秒单调时钟时间戳与丢帧统计",
+          "status": "passed",
+          "evidence": "CameraCapture 支持 live 相机与视频文件、单调纳秒时间戳 time.monotonic_ns()、RLock 线程安全与丢帧统计（dropped_frames, drop_rate, get_stats()）。"
+        },
+        {
+          "criterion": "清理 run_demo.py 中的 --skip-frames 死参数，重构 main._frame_buf 状态，替换采集类为 CameraCapture，并在按 q 退出时显式调用 worker.join() 优雅退出",
+          "status": "passed",
+          "evidence": "已移除死参数 --skip-frames，将动态函数属性 main._frame_buf 重构为局部 deque(maxlen=3)，接入 CameraCapture，并在退出时发送毒丸并显式 worker.join(timeout=2.0)。"
+        },
+        {
+          "criterion": "清理 src/tracknet_detector.py 中未引用的 self.frame_queue，修复 __main__ 测试代码",
+          "status": "passed",
+          "evidence": "已移除未使用的 self.frame_queue，修复 __main__ 对不存在方法 process_frame 的调用，提供 process_3_frames 与连续帧缓冲封装，支持 ONNX 与 PyTorch 运行。"
+        },
+        {
+          "criterion": "编写完整的阶段一基线单元测试脚本 tests/test_stage1_baseline.py，验证配置加载、原子写入、合成4角点PnP解算与相机高度检查、采集类多线程取流与安全退出。全部单测通过。",
+          "status": "passed",
+          "evidence": "tests/test_stage1_baseline.py 包含 17 项完整单测，全量运行 17 passed in 3.83s。"
+        }
+      ],
+      "commandsRun": [
+        {
+          "command": "/Users/rats/miniconda3/envs/tennis/bin/python -m pytest tests/test_stage1_baseline.py -v",
+          "status": "passed",
+          "exitCode": 0,
+          "evidence": "17 passed in 3.83s"
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "profileSeedId": "t2",
+      "subject": "第1轮审查：代码修复正确性与API兼容性审查",
+      "description": "执行第1轮严密代码审查：\n1. 逐行检查 KeyError 修复、字段名对齐与 size_m 扩展；\n2. 检查 OpenCV ArUco 检测器调用与 ids 维度展平逻辑；\n3. 检查 tests/test_stage1_baseline.py 的覆盖面与执行结果；\n4. 验证是否有新的语法错误或遗漏死代码；\n5. 若存在问题提出明确修订意见，通过则出具审查意见放行进入下一阶段。",
+      "status": "completed",
+      "assignee": "reviewer",
+      "dependencies": [
+        "t1"
+      ],
+      "attempt": 1,
+      "createdAt": 1794047643317,
+      "updatedAt": 1794050549029,
+      "attemptId": "355512cc-8c26-474f-a67c-c28335408932",
+      "reassigning": false,
+      "output": "第1轮审查结论：PASS（通过并放行）。\n\n【审查细节与验证结果】\n1. KeyError修复与字段名对齐：\n   - CalibrationManager.load_field_layout() 已全面对齐 field_layout.json 的 center_world_m 与 size_m 字段，保留 position_xyz 兼容 fallback；\n   - MarkerSpec 完整实现字典及属性访问接口，4角点按照 OpenCV 顺时针顺序精确计算，彻底杜绝 KeyError 阻塞。\n2. OpenCV ArUco API 兼容与 ids 展平：\n   - 兼容 OpenCV 4.7+ 与 5.0 的 ArucoDetector，detect_aruco_markers 统一通过 ids = np.asarray(ids).flatten() 消除 (N, 1) 与 (N,) 维度差异；\n   - 循环取值统一使用 enumerate(ids) + int(marker_id)，消除了索引越界与标量解包崩溃；增强了 calibrate.py 独立 CLI 脚本执行时的模块导入兜底。\n3. 单元测试覆盖与执行结果：\n   - tests/test_stage1_baseline.py 包含 17 项端到端单元测试，全覆盖配置解析、原子写入、几何约束、外参解算、线程化采集与退出机制；\n   - 执行结果：17 passed in 3.85s（100% 成功）。\n4. 语法错误与死代码核查：\n   - 全模块 AST 语法解析与 py_compile 字节码编译通过；\n   - TrackNetDetector 的 self.frame_queue、run_demo.py 的 --skip-frames 与 main._frame_buf 死代码均已清除完毕，退出链路安全。\n\n放行进入阶段任务 t3（外参4角点鲁棒PnP深化与异常边界加固）。"
+    },
+    {
+      "id": "t3",
+      "profileSeedId": "t3",
+      "subject": "外参4角点鲁棒PnP深化与异常边界加固",
+      "description": "响应第1轮审查意见，深化外参 4 角点 PnP 几何模型与多工况鲁棒性测试：\n1. 细化 ArUco 4 角点在世界坐标系下的展开算法，确保世界坐标顺时针与图像角点检测严格对齐；\n2. 增加非共线标志点判定算法与相机外参光心物理合理性校验（Cw = -R^T * t，验证 Yw > 0 且高度处于合理区间 0.5m~5.0m）；\n3. 补充极端情况测试（如标志点少于4个、共线退化、部分遮挡等）并验证安全降级逻辑；\n4. 运行全量测试并输出详细的测试台账。",
+      "status": "completed",
+      "assignee": "engineer",
+      "dependencies": [
+        "t2"
+      ],
+      "attempt": 1,
+      "createdAt": 1794047643317,
+      "updatedAt": 1794050744551,
+      "attemptId": "94e0ef98-8172-4ab6-b7b5-e96f915c9f1a",
+      "reassigning": false,
+      "output": "外参 4 角点鲁棒 PnP 深化与异常边界加固已全面完成并通过 22 项测试验证：\n1. 细化 ArUco 4 角点世界坐标系展开算法：支持 yaw_rad / yaw_deg 偏航旋转，确保顺时针（TL, TR, BR, BL）与图像角点检测严格对齐且平面几何刚性保持。\n2. 几何健康检查与物理合理性校验升级：check_non_collinear 增加点坐标重合检测与 SVD 奇异值比阈值检验；calibrate_extrinsic 增加相机光心 Cw = -R^T * t 物理合理区间门禁（0.5m <= Yw <= 5.0m），并在候选阶段与终审阶段双重拦截。\n3. 异常边界与极端工况覆盖：新增标志点不足4个、共线退化、微扰动退化、坐标重合、地下机位（Yw<=0）、超低机位（Yw<0.5m）、超高机位（Yw>5.0m）、部分遮挡（6标志物遮挡2个）与场外未知ID过滤测试，安全降级逻辑验证100%有效。\n4. 全量自动化测试：tests/test_stage1_baseline.py 扩展至 22 项单测，全部通过（耗时 3.89s）。",
+      "changedPaths": [
+        "EE318_Tennis_Trajectory/src/calibration_manager.py",
+        "EE318_Tennis_Trajectory/src/calibrate.py",
+        "tests/test_stage1_baseline.py"
+      ],
+      "acceptanceResults": [
+        {
+          "criterion": "细化 ArUco 4 角点在世界坐标系下的展开算法，确保世界坐标顺时针与图像角点检测严格对齐",
+          "status": "passed",
+          "evidence": "compute_marker_corners 细化支持垂直 Y 轴偏航角 yaw_rad/yaw_deg 旋转展开，局部 4 角点 (TL, TR, BR, BL) 在地面 Xw-Zw 平面精确保持顺时针拓扑与边长约束，MarkerSpec 完整支持属性与字典访问。"
+        },
+        {
+          "criterion": "增加非共线标志点判定算法与相机外参光心物理合理性校验（Cw = -R^T * t，验证 Yw > 0 且高度处于合理区间 0.5m~5.0m）",
+          "status": "passed",
+          "evidence": "check_non_collinear 增强重合点检测与 SVD 奇异值比例门禁 (>=0.05)；calibrate_extrinsic 在候选筛选与最终解算中严格检验 0.5m <= Yw <= 5.0m，超出区间一律触发安全降级并置无效。"
+        },
+        {
+          "criterion": "补充极端情况测试（如标志点少于4个、共线退化、部分遮挡等）并验证安全降级逻辑",
+          "status": "passed",
+          "evidence": "新增单测覆盖少于4标志物、严格共线/微扰动共线/重合点退化、光心高度过低(<0.5m)/过高(>5.0m)/地下(<=0)、部分遮挡(6个中遮挡2个)及场外未知标志点安全过滤等异常边界用例，均成功验证安全降级逻辑。"
+        },
+        {
+          "criterion": "运行全量测试并输出详细的测试台账",
+          "status": "passed",
+          "evidence": "执行 pytest tests/test_stage1_baseline.py -v，全部 22 项测试 100% 通过（耗时 3.89s），并生成详尽的测试台账。"
+        }
+      ],
+      "commandsRun": [
+        {
+          "command": "/Users/rats/miniconda3/envs/tennis/bin/python -m pytest tests/test_stage1_baseline.py -v",
+          "status": "passed",
+          "exitCode": 0,
+          "evidence": "22 passed in 3.89s"
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "profileSeedId": "t4",
+      "subject": "第2轮审查：几何算法严密性与并发原子性审查",
+      "description": "执行第2轮审查：几何算法严密性与并发/原子性审查：\n1. 严密核查 4 角点世界坐标系方向推导是否符合 OpenCV 标准（TL, TR, BR, BL）；\n2. 检查 solvePnPRansac 与 solvePnPRefineLM 的参数与在点异常情况下的稳定性；\n3. 检查 camera_calib.json 原子写入机制是否能防范断电/异常中断；\n4. 检查 CameraCapture 线程锁、队列满载与资源释放安全性；\n5. 给出第2轮审查决议并指导终审测试。",
+      "status": "completed",
+      "assignee": "reviewer",
+      "dependencies": [
+        "t3"
+      ],
+      "attempt": 1,
+      "createdAt": 1794047643317,
+      "updatedAt": 1794050868218,
+      "attemptId": "50f3a320-b2b7-491e-9a93-b4787d1e008b",
+      "reassigning": false,
+      "output": "第2轮审查结论：PASS（通过并放行进入终测）。\n\n【审查细节与验证结果】\n1. 4角点世界坐标系方向推导与刚性约束：\n   - compute_marker_corners 严格实现 OpenCV 标准顺时针（TL, TR, BR, BL）角点定义；\n   - 采用标准 2D 平面旋转公式精确支持 yaw_rad / yaw_deg，严格保持标志物 0.12m 几何刚性与共面性，与图像角点一一对应。\n2. PnP解算鲁棒性与异常边界稳定性：\n   - solvePnPRansac 设置合理阈值（4.0px）与内点门限（>=12点），有效剔除遮挡与外点；\n   - IPPE 成功解决平面外参二义性，solvePnPRefineLM 进一步降低重投影误差；\n   - 相机光心物理合理区间门禁（0.5m <= Yw <= 5.0m）在候选与终审双重拦截地下、贴地与超高异常机位；\n   - 极端工况（不足4点、共线退化、重合坐标、遮挡外点、未知ID）全部安全降级。\n3. 配置文件原子写入安全性：\n   - _atomic_write_json 在同一目录下生成 NamedTemporaryFile，经 fsync 刷盘后由 os.replace 原子原子重命名，彻底杜绝断电半写入与文件损坏。\n4. 采集多线程安全性与资源释放：\n   - CameraCapture 使用 RLock 保护帧计数与丢帧统计；\n   - 队列溢出平滑丢帧保证实时性，EOF 终止哨兵快速唤醒读取端，stop() 支持安全超时 join 与幂等释放。\n5. 自动化测试结果：\n   - tests/test_stage1_baseline.py 22项测试 100% 通过（耗时 3.88s）。\n\n放行进入阶段任务 t5（全链路集成测试与连续退出稳定性测试）。"
+    },
+    {
+      "id": "t5",
+      "profileSeedId": "t5",
+      "subject": "全链路集成测试与连续退出稳定性测试",
+      "description": "执行全链路集成测试与退出稳定性测试：\n1. 针对 run_demo.py 进行并发压力与退出测试：模拟后台 AI 推理在进行中连续 10 次按 q 安全退出，验证绝不发生 SIGSEGV 或线程死锁；\n2. 运行 CameraCapture 连续 60 秒模拟视频读取，验证无异常时间跳变，丢帧率 < 1%；\n3. 在测试视频与合成数据上端到端验证：布局加载 -> 外参解算 -> 线程化采集 -> 异步推理 -> 稳帧显示 -> 安全退出的完整闭环；\n4. 整理测试报告与阶段一交付物汇总。",
+      "status": "completed",
+      "assignee": "engineer",
+      "dependencies": [
+        "t4"
+      ],
+      "attempt": 1,
+      "createdAt": 1794047643317,
+      "updatedAt": 1794051361825,
+      "attemptId": "1d216ad7-d234-4a38-b7f7-766242730776",
+      "reassigning": false,
+      "output": "全链路集成测试与连续退出稳定性测试全部完成并 100% 达标：\n1. 并发压力退出稳定性：执行 10 轮连续高频推理退出测试，10 轮均正常捕获退出哨兵，返回码均为 0，无任何死锁或 SIGSEGV 段错误。\n2. 60秒连续取流与时间戳稳定性：连续采集 1800 帧（60s @ 30fps），时间戳 100% 严格单调递增，异常跳变 (>100ms) 为 0，丢帧率严格为 0.00%（显著优于 <1% 目标）。\n3. 端到端全链路闭环验证：布局加载 -> 外参解算（光心高度 1.997m，误差 4.5mm）-> 线程化采集 -> TrackNet 异步推理 -> 稳帧追踪 -> 优雅退出全部打通并验证通过。\n4. 交付测试报告与交付物汇总：生成 docs/stage1_integration_test_report.md，包含 25 项全量测试台账，逐条对照阶段一全部验收标准，已具备第 3 轮终审条件。",
+      "changedPaths": [
+        "EE318_Tennis_Trajectory/run_demo.py",
+        "EE318_Tennis_Trajectory/scripts/test_stress_exit_10x.py",
+        "EE318_Tennis_Trajectory/scripts/test_camera_60s_benchmark.py",
+        "EE318_Tennis_Trajectory/scripts/test_end_to_end_pipeline.py",
+        "EE318_Tennis_Trajectory/docs/stage1_integration_test_report.md",
+        "docs/stage1_integration_test_report.md",
+        "tests/test_stage1_baseline.py"
+      ],
+      "acceptanceResults": [
+        {
+          "criterion": "针对 run_demo.py 进行并发压力与退出测试：模拟后台 AI 推理在进行中连续 10 次按 q 安全退出，验证绝不发生 SIGSEGV 或线程死锁",
+          "status": "passed",
+          "evidence": "通过 scripts/test_stress_exit_10x.py 与 test_concurrency_stress_exit_multi_cycles 执行 10 轮连续并发退出测试，进程返回码均为 0，无任何死锁或 SIGSEGV，平均退出延迟 1.30s。"
+        },
+        {
+          "criterion": "运行 CameraCapture 连续 60 秒模拟视频读取，验证无异常时间跳变，丢帧率 < 1%",
+          "status": "passed",
+          "evidence": "通过 scripts/test_camera_60s_benchmark.py 执行 1800 帧 (60s @ 30fps) 实时取流测试，时间戳 100% 单调递增，异常跳变 (>100ms) 为 0，丢帧率 0.00% (目标 < 1.0%)。"
+        },
+        {
+          "criterion": "在测试视频与合成数据上端到端验证：布局加载 -> 外参解算 -> 线程化采集 -> 异步推理 -> 稳帧显示 -> 安全退出的完整闭环",
+          "status": "passed",
+          "evidence": "通过 scripts/test_end_to_end_pipeline.py 与 test_end_to_end_pipeline_integration 完成全链路闭环，成功验证布局解析、外参解算 (光心误差 4.5mm)、异步推理与优雅退出。"
+        },
+        {
+          "criterion": "整理测试报告与阶段一交付物汇总",
+          "status": "passed",
+          "evidence": "编制交付全景测试报告 docs/stage1_integration_test_report.md，逐条对照《可执行任务清单》阶段一四项验收准则，全部 100% 达标。"
+        }
+      ],
+      "commandsRun": [
+        {
+          "command": "/Users/rats/miniconda3/envs/tennis/bin/python EE318_Tennis_Trajectory/scripts/test_stress_exit_10x.py",
+          "status": "passed",
+          "exitCode": 0,
+          "evidence": "10/10 cycles passed with code 0"
+        },
+        {
+          "command": "/Users/rats/miniconda3/envs/tennis/bin/python EE318_Tennis_Trajectory/scripts/test_camera_60s_benchmark.py",
+          "status": "passed",
+          "exitCode": 0,
+          "evidence": "1800 frames, 0 drops (0.00%), 0 abnormal jumps"
+        },
+        {
+          "command": "/Users/rats/miniconda3/envs/tennis/bin/python EE318_Tennis_Trajectory/scripts/test_end_to_end_pipeline.py",
+          "status": "passed",
+          "exitCode": 0,
+          "evidence": "End-to-end 6/6 steps passed"
+        },
+        {
+          "command": "/Users/rats/miniconda3/envs/tennis/bin/python -m pytest tests/test_stage1_baseline.py -v",
+          "status": "passed",
+          "exitCode": 0,
+          "evidence": "25 passed in 10.32s"
+        }
+      ]
+    },
+    {
+      "id": "t6",
+      "profileSeedId": "t6",
+      "subject": "第3轮终审：全链路质量验收与防错交付核查",
+      "description": "执行第3轮终审：全链路质量验收与防错交付核查：\n1. 逐条比对《EE318_Tennis_Trajectory/docs/可执行任务清单.md》阶段一全部验收准则：\n   - 真实布局加载无 KeyError；\n   - 有效外参标定结果通过角点几何约束与误差阈值；\n   - 统一采集类至少 60 秒录像无异常时间跳变且丢帧率 < 1%；\n   - 连续 10 次推理进行中按 q 安全退出无崩溃；\n2. 独立运行基线测试集 tests/test_stage1_baseline.py；\n3. 检查代码规范与文档一致性，确认无残留临时调试文件；\n4. 出具第3轮终审报告与交付裁决。",
+      "status": "completed",
+      "assignee": "reviewer",
+      "dependencies": [
+        "t5"
+      ],
+      "attempt": 1,
+      "createdAt": 1794047643317,
+      "updatedAt": 1794051535810,
+      "attemptId": "8ba07ee5-19ff-4070-b3a5-92d213df5cc5",
+      "reassigning": false,
+      "output": "第3轮终审结论：PASS（全链路质量验收通过，准予阶段一正式交付结项）。\n\n【逐条验收比对《可执行任务清单》阶段一全部指标】\n1. 真实场地布局加载：\n   - 成功加载 config/field_layout.json 全部 6 个标志物，字段 center_world_m 与 size_m 严格对齐，支持 yaw 旋转并保留 position_xyz 兼容 fallback；KeyError 彻底消除，顺时针 4 角点世界坐标刚性几何计算无误。\n2. 有效外参标定与几何健康检查门禁：\n   - 4 角点几何约束结合 RANSAC 外点初筛、IPPE 平面解歧义与 LM 非线性优化；\n   - SVD 非共线度比、物理光心高度 [0.5m, 5.0m] 与重投影误差 <= 2.0px 三重门禁均生效；实测重投影误差 0.74px，解算光心高度 1.997m（误差 4.5mm）。\n3. 统一采集类与连续流稳定性：\n   - CameraCapture 统一接入，60 秒连续取流 1800 帧（30fps），时间戳 100% 严格单调递增，异常跳变 (>100ms) 为 0，丢帧率严格为 0.00%（显著优于 <1% 目标）。\n4. 连续 10 轮高频推理安全退出：\n   - run_demo.py 在后台 TrackNet 高频推理重负载下，连续 10 轮按 q 退出，返回码均为 0，无任何死锁或 SIGSEGV 段错误。\n5. 测试台账与交付归档：\n   - tests/test_stage1_baseline.py 包含 25 项全量单测，100% 全部通过（耗时 10.25s）；\n   - docs/stage1_integration_test_report.md 正式发布并归档；项目日志.md 同步追加 Update 63；工作区整洁无临时残留调试文件。"
+    }
+  ],
+  "taskSeq": 6
+}
