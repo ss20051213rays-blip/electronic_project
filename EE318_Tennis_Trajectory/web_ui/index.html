@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>EE318 单目网球 3D 轨迹重构与落点预测控制台</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <!-- 离线本地 Three.js 与 OrbitControls -->
+  <script src="libs/three.min.js"></script>
+  <script src="libs/OrbitControls.js"></script>
+</head>
+<body>
+  <!-- 顶部状态与导航条 -->
+  <header class="top-nav">
+    <div class="brand">
+      <div class="logo-icon" aria-label="Tennis Trajectory System">
+        <svg class="nav-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M17.5 7.5c-3 3-3 8 0 11"></path>
+          <path d="M6.5 5.5c3 3 3 8 0 11"></path>
+        </svg>
+      </div>
+      <div class="title-wrap">
+        <h1>EE318 网球 3D 轨迹重构与落点预测</h1>
+        <span class="subtitle">Monocular 3D Trajectory &amp; Hawk-Eye Console</span>
+      </div>
+    </div>
+
+    <!-- 模式选择器与核心遥测 -->
+    <div class="nav-center">
+      <div class="mode-tabs">
+        <button id="btn-mode-a" class="tab-btn active" title="实时视频输入与端到端闭环推理 (快捷键 M 切换)">
+          <svg class="btn-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"></path>
+            <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"></path>
+            <circle cx="12" cy="12" r="2" fill="currentColor"></circle>
+            <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"></path>
+            <path d="M19.1 4.9C23 8.8 23 15.2 19.1 19.1"></path>
+          </svg>
+          <span>模式 A：实时交互</span>
+        </button>
+        <button id="btn-mode-b" class="tab-btn" title="慢动作时间轴与轨迹空间复盘 (快捷键 M 切换)">
+          <svg class="btn-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="22" y1="12" x2="18" y2="12"></line>
+            <line x1="6" y1="12" x2="2" y2="12"></line>
+            <line x1="12" y1="6" x2="12" y2="2"></line>
+            <line x1="12" y1="22" x2="12" y2="18"></line>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          <span>模式 B：鹰眼复盘</span>
+        </button>
+      </div>
+
+      <div class="nav-metrics">
+        <div class="metric-pill" title="前端渲染与刷新帧率">
+          <span class="metric-label">FPS:</span>
+          <span id="metric-fps" class="metric-val">30.0</span>
+        </div>
+        <div class="metric-pill" title="阶段二 TrackNet 单帧推理耗时">
+          <span class="metric-label">AI 耗时:</span>
+          <span id="metric-cost" class="metric-val">1.45s</span>
+        </div>
+        <div class="metric-pill" title="端到端网络通信延迟">
+          <span class="metric-label">延时:</span>
+          <span id="metric-latency" class="metric-val">18ms</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 连接状态与系统操作 -->
+    <div class="brand-right">
+      <button id="btn-shortcuts-help" class="action-btn btn-ghost" title="快捷键操作指南 (按 ? 呼出)">
+        <svg class="btn-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="4" width="20" height="16" rx="2" ry="2"></rect>
+          <line x1="6" y1="8" x2="6.01" y2="8"></line>
+          <line x1="10" y1="8" x2="10.01" y2="8"></line>
+          <line x1="14" y1="8" x2="14.01" y2="8"></line>
+          <line x1="18" y1="8" x2="18.01" y2="8"></line>
+          <line x1="6" y1="12" x2="6.01" y2="12"></line>
+          <line x1="18" y1="12" x2="18.01" y2="12"></line>
+          <line x1="10" y1="16" x2="14" y2="16"></line>
+        </svg>
+        <span class="btn-text-desktop">快捷键</span>
+      </button>
+
+      <button id="btn-sim-toggle" class="action-btn btn-sim" title="开关本地离线物理仿真器 (快捷键 S)">
+        <svg class="btn-svg-icon" viewBox="0 0 24 24" fill="currentColor">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+        </svg>
+        <span class="btn-text-desktop">物理仿真</span>
+      </button>
+
+      <div class="conn-status" title="边缘端数据链连接状态">
+        <div id="conn-dot" class="status-dot sim"></div>
+        <span id="conn-text">仿真模式 (离线)</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主视图工作区 -->
+  <main class="main-container">
+    <!-- 左侧：2D 实时画面与 TrackNet 准星 HUD -->
+    <section class="viewport-panel" id="panel-video-2d">
+      <div class="panel-header">
+        <div class="panel-title">
+          <svg class="panel-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+            <circle cx="12" cy="13" r="4"></circle>
+          </svg>
+          <span>2D 实时视野与 TrackNet 追踪准星</span>
+          <span id="badge-pnp" class="badge-tag valid" title="ArUco 外参重投影精度">3D VALID (0.82px)</span>
+        </div>
+        <div class="panel-actions">
+          <span class="badge-tag stream-badge">1080P @ 60FPS</span>
+        </div>
+      </div>
+      <div class="viewport-body">
+        <canvas id="video-canvas"></canvas>
+        <div class="video-hud-overlay">
+          <div class="hud-group">
+            <div class="hud-item"><span class="label">球心 (u,v):</span> <span id="hud-uv" class="val">(960, 540)</span></div>
+            <div class="hud-item"><span class="label">置信度:</span> <span id="hud-conf" class="val">0.96</span></div>
+            <div class="hud-item"><span class="label">LK 追踪:</span> <span id="hud-lk" class="val">ACTIVE (coast: 0)</span></div>
+          </div>
+          <div class="hud-group hud-group-right">
+            <div class="hud-item"><span class="label">时钟:</span> <span id="hud-time" class="val">00:00:00.000</span></div>
+            <div class="hud-item"><span class="label">曝光锁:</span> <span id="hud-exp" class="val val-accent-green">LOCKED</span></div>
+            <div class="hud-item"><span class="label">动态跨度:</span> <span id="hud-stride" class="val">33ms (2-frame)</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右侧：Three.js 3D 虚拟网球场与自适应线框画中画 -->
+    <section class="viewport-panel" id="panel-court-3d">
+      <div class="panel-header">
+        <div class="panel-title">
+          <svg class="panel-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+            <line x1="12" y1="22.08" x2="12" y2="12"></line>
+          </svg>
+          <span>3D 虚拟场地与自适应空间盒 (Three.js)</span>
+          <span id="badge-box-size" class="badge-tag badge-box" title="自适应球心局部空间盒">Box: 2.0m (标准)</span>
+        </div>
+        <div class="panel-actions">
+          <span class="ref-plane-tag">地面 Y_w = 0</span>
+        </div>
+      </div>
+      <div class="viewport-body">
+        <div id="court-canvas-container"></div>
+        <!-- 3D 视口机位切换快捷栏 -->
+        <div class="court-controls-bar">
+          <button class="mini-btn active" data-view="orbit" title="自由拖拽旋转视角 (按 1)">自由旋转</button>
+          <button class="mini-btn" data-view="top" title="俯视鸟瞰全场视角 (按 2)">俯视鸟瞰</button>
+          <button class="mini-btn" data-view="baseline" title="底线发球平视机位 (按 3)">底线平视</button>
+          <button class="mini-btn" data-view="umpire" title="主裁判高椅高空机位 (按 4)">裁判高椅</button>
+          <button class="mini-btn" id="btn-reset-3d-cam" title="重置回默认透视机位 (按 0)">重置视角</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 模式 B 专属：鹰眼复盘时间轴拖动栏 -->
+    <div id="replay-bar" class="replay-scrubber-bar">
+      <button id="btn-replay-play" class="action-btn" title="播放 / 暂停 (快捷键 Space)">
+        <svg class="btn-svg-icon" viewBox="0 0 24 24" fill="currentColor">
+          <polygon points="5 3 19 12 5 21 5 3"></polygon>
+        </svg>
+        <span>播放</span>
+      </button>
+      <input type="range" id="replay-slider" class="timeline-slider" min="0" max="100" value="0">
+      <span id="replay-time-txt" class="replay-time-display">0.00s / 0.00s</span>
+      <div class="replay-speed-group">
+        <button class="mini-btn replay-speed" data-speed="0.1">0.1x</button>
+        <button class="mini-btn replay-speed" data-speed="0.25">0.25x</button>
+        <button class="mini-btn replay-speed active" data-speed="0.5">0.5x</button>
+        <button class="mini-btn replay-speed" data-speed="1.0">1.0x</button>
+      </div>
+      <button id="btn-import-csv" class="action-btn btn-ghost" title="导入标准化 7 列检测 CSV (快捷键 C)">
+        <svg class="btn-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+        <span>导入 7 列 CSV</span>
+      </button>
+    </div>
+
+    <!-- 底部：裁判判定看板、实时运动学读数与现场快捷控制台 -->
+    <section class="dashboard-grid">
+      <!-- 1. 鹰眼落点判定与实测真值比对 -->
+      <div class="dash-card">
+        <div class="card-title">
+          <div class="card-title-left">
+            <svg class="card-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <circle cx="12" cy="12" r="6"></circle>
+              <circle cx="12" cy="12" r="2" fill="currentColor"></circle>
+            </svg>
+            <span>落点预测与裁判看板</span>
+          </div>
+          <span class="card-subtitle">重力约束拟合</span>
+        </div>
+        <div class="landing-banner">
+          <div id="verdict-banner" class="verdict-badge in">IN</div>
+          <div class="landing-coords">
+            <div class="coord-row"><span>预测 X_land:</span> <span id="land-x" class="hl">+1.42 m</span></div>
+            <div class="coord-row"><span>预测 Z_land:</span> <span id="land-z" class="hl">+6.85 m</span></div>
+            <div class="coord-row"><span class="label-muted">95% 误差椭圆:</span> <span id="land-conf-radius" class="hl-muted">± 6.8 cm</span></div>
+          </div>
+        </div>
+
+        <!-- 历史判定记录条 -->
+        <div class="verdict-history-row" id="verdict-history" title="最近触地落点记录">
+          <span class="history-label">历史判定:</span>
+          <span class="verdict-chip in" data-x="1.42" data-z="6.85">#1 IN (1.42, 6.85)</span>
+        </div>
+
+        <!-- 现场粉印真值快捷输入与人体工学比对 -->
+        <div class="truth-box">
+          <div class="truth-header">
+            <div class="truth-header-title">
+              <svg class="btn-svg-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+              <span>现场粉印实测比对</span>
+            </div>
+            <span id="truth-delta-readout" class="truth-readout-pass">误差: 3.2 cm</span>
+          </div>
+
+          <!-- 常用真值预设一键填入 (人体工学优化) -->
+          <div class="preset-chips-row">
+            <span class="preset-title">快捷预设:</span>
+            <button type="button" class="btn-preset-chip" data-x="0.00" data-z="6.40" title="发球中线 T 点 (0.00m, 6.40m)">T 点</button>
+            <button type="button" class="btn-preset-chip" data-x="4.11" data-z="11.88" title="单打底线角点 (+4.11m, 11.88m)">底线角点</button>
+            <button type="button" class="btn-preset-chip" data-x="0.00" data-z="11.88" title="底线中心标 (0.00m, 11.88m)">底线中点</button>
+            <button type="button" class="btn-preset-chip" data-x="4.11" data-z="6.40" title="单打发球线角点 (+4.11m, 6.40m)">发球线角</button>
+          </div>
+
+          <!-- 容差可视化进度条 (0~20cm: 绿≤10cm, 黄≤15cm, 红>15cm) -->
+          <div class="tolerance-gauge-wrap">
+            <div class="gauge-bar-track">
+              <div id="truth-gauge-bar" class="gauge-bar-fill pass" style="width: 16%;"></div>
+              <!-- 门限参考刻度线 -->
+              <div class="gauge-mark mark-10" title="优秀门限 10cm"></div>
+              <div class="gauge-mark mark-15" title="验收门禁 15cm"></div>
+            </div>
+            <div class="gauge-labels">
+              <span>0cm (极佳)</span>
+              <span id="truth-gauge-val" class="gauge-verdict">极佳 (≤ 10cm)</span>
+              <span>20cm+</span>
+            </div>
+          </div>
+
+          <div class="truth-inputs">
+            <input type="number" step="0.01" id="truth-x" class="input-num" placeholder="粉印 X (m)" value="1.45" aria-label="粉印实测 X 坐标">
+            <input type="number" step="0.01" id="truth-z" class="input-num" placeholder="粉印 Z (m)" value="6.82" aria-label="粉印实测 Z 坐标">
+            <button id="btn-calc-error" class="btn-calc">
+              <svg class="btn-svg-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span>核算</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. 空间运动学遥测数据 -->
+      <div class="dash-card">
+        <div class="card-title">
+          <div class="card-title-left">
+            <svg class="card-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+            <span>网球空间运动学参数 (Kinematics)</span>
+          </div>
+          <span id="kin-time-to-bounce" class="kin-countdown">落地剩余: 0.28 s</span>
+        </div>
+        <div class="kinematics-grid">
+          <div class="stat-cell">
+            <span class="label">绝对坐标 X_w (横向)</span>
+            <div class="value"><span id="val-xw">+1.15</span><span class="unit">m</span></div>
+          </div>
+          <div class="stat-cell">
+            <span class="label">高度 Y_w (竖直向上)</span>
+            <div class="value"><span id="val-yw" class="val-cyan">+1.38</span><span class="unit">m</span></div>
+          </div>
+          <div class="stat-cell">
+            <span class="label">纵深 Z_w (纵向飞行)</span>
+            <div class="value"><span id="val-zw">+5.20</span><span class="unit">m</span></div>
+          </div>
+          <div class="stat-cell">
+            <span class="label">空间合速度 V_total</span>
+            <div class="value"><span id="val-vtotal" class="val-green">14.2</span><span class="unit">m/s (51.1 km/h)</span></div>
+          </div>
+          <div class="stat-cell">
+            <span class="label">初始速度估算 v_0</span>
+            <div class="value"><span id="val-v0">(1.2, 3.8, 12.5)</span><span class="unit">m/s</span></div>
+          </div>
+          <div class="stat-cell">
+            <span class="label">重力加速度 g 约束</span>
+            <div class="value"><span id="val-g">9.807</span><span class="unit">m/s²</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. 现场快捷控制台 -->
+      <div class="dash-card">
+        <div class="card-title">
+          <div class="card-title-left">
+            <svg class="card-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+              <line x1="8" y1="21" x2="16" y2="21"></line>
+              <line x1="12" y1="17" x2="12" y2="21"></line>
+            </svg>
+            <span>现场快捷控制台</span>
+          </div>
+          <span class="card-subtitle">局域网异步控制</span>
+        </div>
+        <div class="control-actions-grid">
+          <button id="btn-re-pnp" class="action-btn btn-pnp" title="模拟键盘按键 r 进行现场 ArUco 4 角点 PnP 外参快速标定 (快捷键 R)">
+            <svg class="btn-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <polyline points="1 20 1 14 7 14"></polyline>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            </svg>
+            <span>一键重估外参</span>
+          </button>
+          <button id="btn-toggle-record" class="action-btn btn-record" title="触发 record_session.py 纳秒级数据链录制">
+            <svg class="btn-svg-icon rec-icon" viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="12" cy="12" r="6"></circle>
+            </svg>
+            <span id="rec-btn-text">一键开始录制</span>
+          </button>
+          <button id="btn-toss-ball" class="action-btn btn-toss" title="模拟触发一次新的抛球轨迹拟合 (快捷键 Space)">
+            <svg class="btn-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"></path>
+              <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"></path>
+            </svg>
+            <span>触发抛球测试</span>
+          </button>
+          <button id="btn-clear-trail" class="action-btn" title="清除屏幕上的历史尾迹与 3D 轨迹线 (快捷键 Q)">
+            <svg class="btn-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 6h18"></path>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            </svg>
+            <span>重置轨迹显示</span>
+          </button>
+        </div>
+        <div class="control-footer">
+          <span>外参状态: <b id="pnp-status-txt" class="pnp-status-ok">SVD OK, Reproj &le; 2.0px</b></span>
+          <span>录像时长: <b id="rec-timer-txt">00:00</b></span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 离线 CSV 导入弹窗 -->
+  <div id="csv-modal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-header-left">
+          <svg class="modal-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+          </svg>
+          <h3 class="modal-title">导入标准化 7 列检测 CSV (scripts/infer_offline.py 产物)</h3>
+        </div>
+        <button id="btn-modal-close" class="modal-close" aria-label="关闭">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">支持直接拖入包含 <code>frame,t,u,v,conf,status,detector_version</code> 的阶段二标准离线检测文件，或阶段六录制时间戳 CSV，进行多倍速时间轴复盘与 3D 视角自由旋转。</p>
+        <div id="csv-dropzone" class="file-dropzone">
+          <svg class="dropzone-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <p class="dropzone-text-primary">点击选择文件或直接将 CSV 拖拽到此处</p>
+          <p class="dropzone-text-secondary">支持 .csv 格式 (单目 TrackNetV2 / TrackNetV3 离线产物)</p>
+          <input type="file" id="csv-file-input" accept=".csv" style="display: none;">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 快捷键操作指南弹窗 (Keyboard Shortcuts Modal) -->
+  <div id="shortcuts-modal" class="modal-overlay">
+    <div class="modal-box shortcuts-modal-box">
+      <div class="modal-header">
+        <div class="modal-header-left">
+          <svg class="modal-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="2" ry="2"></rect>
+            <line x1="6" y1="8" x2="6.01" y2="8"></line>
+            <line x1="10" y1="8" x2="10.01" y2="8"></line>
+            <line x1="14" y1="8" x2="14.01" y2="8"></line>
+            <line x1="18" y1="8" x2="18.01" y2="8"></line>
+            <line x1="6" y1="12" x2="6.01" y2="12"></line>
+            <line x1="18" y1="12" x2="18.01" y2="12"></line>
+            <line x1="10" y1="16" x2="14" y2="16"></line>
+          </svg>
+          <h3 class="modal-title">现场操作快捷键指南 (Keyboard Shortcuts)</h3>
+        </div>
+        <button id="btn-shortcuts-close" class="modal-close" aria-label="关闭">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="shortcuts-grid">
+          <div class="shortcut-item">
+            <span class="shortcut-key"><kbd>Space</kbd></span>
+            <span class="shortcut-desc">实时模式触发抛球测试 / 鹰眼模式播放或暂停</span>
+          </div>
+          <div class="shortcut-item">
+            <span class="shortcut-key"><kbd>R</kbd></span>
+            <span class="shortcut-desc">现场 ArUco 四角点 PnP 外参一键热重估</span>
+          </div>
+          <div class="shortcut-item">
+            <span class="shortcut-key"><kbd>M</kbd></span>
+            <span class="shortcut-desc">快速切换「模式 A：实时交互」与「模式 B：鹰眼复盘」</span>
+          </div>
+          <div class="shortcut-item">
+            <span class="shortcut-key"><kbd>1</kbd> ~ <kbd>4</kbd></span>
+            <span class="shortcut-desc">快速切换 3D 视角 (1:自由旋转, 2:俯视鸟瞰, 3:底线平视, 4:裁判高椅)</span>
+          </div>
+          <div class="shortcut-item">
+            <span class="shortcut-key"><kbd>0</kbd></span>
+            <span class="shortcut-desc">重置 3D 相机机位至默认视场</span>
+          </div>
+          <div class="shortcut-item">
+            <span class="shortcut-key"><kbd>Q</kbd></span>
+            <span class="shortcut-desc">重置并清除 2D 准星历史拖影与 3D 轨迹线</span>
+          </div>
+          <div class="shortcut-item">
+            <span class="shortcut-key"><kbd>S</kbd></span>
+            <span class="shortcut-desc">开/关本地离线抛物线物理仿真器</span>
+          </div>
+          <div class="shortcut-item">
+            <span class="shortcut-key"><kbd>C</kbd></span>
+            <span class="shortcut-desc">呼出标准化 7 列离线检测 CSV 导入对话框</span>
+          </div>
+          <div class="shortcut-item">
+            <span class="shortcut-key"><kbd>?</kbd></span>
+            <span class="shortcut-desc">呼出 / 隐藏本快捷键操作指南</span>
+          </div>
+          <div class="shortcut-item">
+            <span class="shortcut-key"><kbd>Esc</kbd></span>
+            <span class="shortcut-desc">关闭当前所有浮层与模态弹窗</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 消息容器 -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- 应用业务脚本 -->
+  <script src="js/court3d.js"></script>
+  <script src="js/hud2d.js"></script>
+  <script src="js/mock_simulator.js"></script>
+  <script src="js/replay_engine.js"></script>
+  <script src="js/stream_client.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
