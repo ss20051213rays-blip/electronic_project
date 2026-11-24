@@ -3,7 +3,7 @@
 > **报告版本**：v1.0.0  
 > **审计日期**：2025年11月  
 > **审计范围**：`EE318_Tennis_Trajectory/web_ui/`（包含 `index.html`, `css/`, `js/`, `server/`, `start_web.py`）及根目录快捷软链接  
-> **依据规范**：[`EE318_Tennis_Trajectory/docs/可执行任务清单.md`](../EE318_Tennis_Trajectory/docs/可执行任务清单.md) 第 6.3 节《边缘设备前端交互界面（Web / 轻量 GUI）设计与集成》、阶段一与阶段二算法数据链规范  
+> **依据规范**：[`EE318_Tennis_Trajectory/docs/可执行任务清单.md`](../可执行任务清单.md) 第 6.3 节《边缘设备前端交互界面（Web / 轻量 GUI）设计与集成》、阶段一与阶段二算法数据链规范  
 > **审计专家**：`frontend_auditor`（前端架构与全方位代码审计专家）
 
 ---

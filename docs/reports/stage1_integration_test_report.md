@@ -2,7 +2,7 @@
 
 > **报告版本**：v1.0 (2026-11)  
 > **执行角色**：Engineer (阶段一基线交付小组)  
-> **依据规范**：[`EE318_Tennis_Trajectory/docs/可执行任务清单.md`](可执行任务清单.md) 阶段一验收标准  
+> **依据规范**：[`EE318_Tennis_Trajectory/docs/可执行任务清单.md`](../可执行任务清单.md) 阶段一验收标准  
 > **测试环境**：macOS (Darwin 24.6.0), Python 3.9.25, OpenCV 5.0.0.93, PyTest 8.4.2, ONNX Runtime 1.19.2
 
 ---
@@ -67,7 +67,7 @@ $$
 ## 3. 性能测试与全链路压力验证
 
 ### 3.1 run_demo.py 并发压力与 10 轮连续安全退出测试
-- **测试工具**：[`scripts/test_stress_exit_10x.py`](../scripts/test_stress_exit_10x.py)
+- **测试工具**：[`scripts/test_stress_exit_10x.py`](../../scripts/test_stress_exit_10x.py)
 - **测试方法**：在后台 TrackNet 推理线程高频持续处理 1080p 视频帧的重负载状态下，连续启动 10 轮 `run_demo.py`，运行 12 帧后模拟按 `q` 触发异步中断；
 - **验收准则**：10 轮测试进程退出码必须为 0，捕获到完整退出哨兵，绝无死锁挂起或 SIGSEGV（段错误）。
 
@@ -94,7 +94,7 @@ $$
 ---
 
 ### 3.2 CameraCapture 60 秒连续取流稳定性基准测试
-- **测试工具**：[`scripts/test_camera_60s_benchmark.py`](../scripts/test_camera_60s_benchmark.py)
+- **测试工具**：[`scripts/test_camera_60s_benchmark.py`](../../scripts/test_camera_60s_benchmark.py)
 - **测试参数**：1800 帧连续输入，标称 30.0 fps，队列深度 5；
 - **统计指标**：纳秒时间戳单调性、抖动标准差、异常时间跳变（$>100\text{ ms}$）、丢帧数与丢帧率。
 
@@ -120,7 +120,7 @@ $$
 ---
 
 ### 3.3 全链路闭环集成测试
-- **测试脚本**：[`scripts/test_end_to_end_pipeline.py`](../scripts/test_end_to_end_pipeline.py)
+- **测试脚本**：[`scripts/test_end_to_end_pipeline.py`](../../scripts/test_end_to_end_pipeline.py)
 - **闭环链路**：`布局加载 -> 外参标定 -> 线程化采集 -> 异步推理 -> 稳帧追踪 -> 安全退出`
 
 ```text

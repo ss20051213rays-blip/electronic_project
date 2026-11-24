@@ -1,141 +1,88 @@
-# EE318：单目网球 3D 轨迹重构与落点预测
-*(Monocular Tennis Trajectory Reconstruction and Landing Prediction with Gravity Constraints and On-Demand Extrinsic Re-estimation)*
+# EE318：基于 TrackNet 与重力约束的单目网球 3D 轨迹重构与落点预测
+*(Monocular Tennis Trajectory Reconstruction and Landing Prediction with Domain-Adapted TrackNet and Gravity Constraints)*
 
-本项目为南方科技大学**高级电子科学实验（EE318）/ 电子创新实验**课题。用一台标定过的相机拍摄抛出的网球，以 TrackNet 检测球心，用多帧观测射线和重力模型拟合 3D 轨迹并预测落点，再用实测数据给出落点误差和最早可用预测时刻。
+本项目为南方科技大学**高级电子科学实验（EE318）/ 电子创新实验**课题。使用标定过的 `1280×720` 黑白全局快门高速单目相机（`LRCP V720P`，驱动标称 120 FPS），结合**黑白高速传统追踪（`MonoBallTracker`）与灰度域适配 TrackNet 检测**、ArUco 4 角点鲁棒外参热更新、多帧空间射线重力约束 3D 轨迹拟合与落点不确定度估计，构建实时监控与鹰眼慢动作复盘全闭环系统。
 
-在主线之上设两个研究拓展：
-- **拓展 A**：比较重力、球的大小、影子三种单目深度线索的精度，第二台相机提供双目真值；
-- **拓展 B**：用运动模糊拖影长度测速，检验能否改善早期落点预测。
-
-> **当前状态（2026-10-29）**：2D 检测、实时演示、内参标定和单帧外参标定的代码已存在；3D 拟合、落点预测、可视化和拓展模块尚未实现。相机标定、标志点测量等人工任务均未完成。详见 [`可执行任务清单.md`](EE318_Tennis_Trajectory/docs/可执行任务清单.md) 第 12 节。
-
----
-
-## 目录
-- [1. 系统架构](#1-系统架构)
-- [2. 研究问题](#2-研究问题)
-- [3. 目录结构](#3-目录结构)
-- [4. 文档入口](#4-文档入口)
-- [5. 快速上手](#5-快速上手)
-- [6. 硬件](#6-硬件)
-- [7. 协作约定](#7-协作约定)
+> **当前进度（2026-11-23 · Update 69 审核修正版）**：
+> - ✅ 阶段 1 软件基线（25 项单测）、阶段 2 录制/离线数据链（18 项单测）、阶段 4 仿真与重力拟合（32 项单测）、阶段 6 边缘端 Web 控制台（34 项单测 + 11 项 Node.js 单测）及黑白追踪与标定新增单测（5 项）全部通过（**`108 passed`**）。
+> - ✅ 真实相机 `LRCP V720P`（`1280×720` 黑白全局快门）已接入，并完成张正友内参标定（32/32 张棋盘格，**总体 RMS = `0.3611 px`**，逐图误差已完整写入 `EE318_Tennis_Trajectory/config/camera_calib.json`）。
+> - ✅ 已完成黑白高速追踪器 `MonoBallTracker v2`（`src/mono_tracker.py`），在 886 帧实拍视频上离线算法耗时 `2.06 ms/帧`（不含取流与显示 I/O），真实视觉检出（`LOCKED`）235 帧、卡尔曼滑行预测（`COAST`）128 帧。
+> - 🎯 **下一步执行起点**：
+>   - **Step 1**：执行 60 秒物理时钟连续取流基准（`record_session.py --source 0 --fps 120 --duration 60`），确认拓展坞下真实物理帧率、时间戳单调性与硬件参数锁定状态；
+>   - **Step 2**：采集带纳秒时间戳的实拍视频与独立人工标注验证集，完成 TrackNet 灰度/场景域适配微调与双引擎接入（可与 Step 3 场地 ArUco 外参标定并行推进）。详见唯一总执行路线 [`docs/可执行任务清单.md`](docs/可执行任务清单.md)。
 
 ---
 
-## 1. 系统架构
+## 目录结构（重构规范版）
 
 ```text
-相机 A（主相机）                         相机 B（拓展 A，仅作真值）
-   │  全帧率录像 + 每帧时间戳                │
-   │  ArUco 外参标定 → 世界坐标系 W  ←───────┘（同一组标志点标定到同一坐标系）
-   ↓
-TrackNet 2D 检测（逐帧离线 / 实时异步演示）
-   ↓
-观测射线（像素去畸变 → 世界坐标系射线）
-   ↓
-重力约束轨迹拟合（多帧射线 + 时间戳 → 初始位置与速度）
-   ↓                              ↘ 拓展 A：球的大小、影子线索与融合
-落点 = 轨迹与 Y_w=0 交点            ↘ 拓展 B：拖影测速作为额外速度观测
-   ↓
-2D/3D 可视化 + 落点误差统计 + 早期预测曲线
-
-ESP32 LED 计时板：测相机实际曝光时间；给两台相机提供共同时间基准
+电子创新实验/
+├── README.md                                  # 项目总览与快速入口
+├── 项目日志.md                                 # 全局工程演进日志（至 Update 69）
+├── 个人待办任务清单.md                          # 人工硬件操作与现场联调清单
+├── docs/                                      # 【统一文档中心】
+│   ├── 可执行任务清单.md                        # 项目唯一总执行计划（Step 1 → Step 8 / 阶段 1 → 11）
+│   ├── hardware/                              # 相机基线、主机硬件规格与性能表
+│   ├── reports/                               # 阶段验收报告、前端审计与误差分析
+│   ├── research/                              # 立项评估、拓展论证、环境配置与参考论文
+│   ├── results_summary/                       # 误差箱线图与统计汇总输出目录
+│   └── final_submission/                      # 结题交付归档目录
+├── EE318_Tennis_Trajectory/                   # 【主工程代码包】
+│   ├── run_demo.py                            # 实时追踪演示入口
+│   ├── config/                                # 内参 camera_calib.json、棋盘格规格、场地布局
+│   ├── src/                                   # 核心算法（采集/标定/黑白追踪/TrackNet/几何/3D拟合）
+│   ├── scripts/                               # CLI 工具（采集标定图/黑白实测/录流/离线推理/3D拟合）
+│   ├── models/                                # TrackNet 权重（原版 + 待训灰度/场景微调版）
+│   ├── tracknet_pytorch/                      # TrackNet 网络结构唯一规范定义
+│   ├── web_ui/                                # 边缘端轻量 Web 控制台（FastAPI + Three.js，全离线）
+│   ├── data/                                  # 【统一数据中心】（标定图/实录片段/原始视频/基准产物）
+│   ├── docs -> ../docs                        # 兼容软链接
+│   └── frontend -> web_ui                     # 兼容软链接
+├── TrackNet_Training/                         # TrackNet 迁移微调训练工程（复用规范 model.py）
+├── tests/                                     # 统一自动化测试套件（108 pytest + 11 Node.js）
+├── data -> EE318_Tennis_Trajectory/data       # 根目录快捷软链接
+├── scripts -> EE318_Tennis_Trajectory/scripts # 根目录快捷软链接
+├── web_ui -> EE318_Tennis_Trajectory/web_ui   # 根目录快捷软链接
+└── frontend -> EE318_Tennis_Trajectory/web_ui # 根目录快捷软链接
 ```
 
-| 交付效果 | 内容 | 状态 |
-|:---:|---|:---:|
-| 效果 1 | TrackNet 识别并追踪网球 | 已实现（离线视频验证） |
-| 效果 2 | 实时画面标注球的位置 | 已实现 |
-| 效果 3 | 3D 视口显示轨迹与世界坐标，空间盒随轨迹自动拓宽 | 待实现 |
-| 效果 4 | 预测落点并在屏幕标注，落地后与真实落点比对 | 待实现 |
-
 ---
 
-## 2. 研究问题
+## 核心文档导航
 
-主线与拓展的完整论证、实验设计和风险见 [`研究选题与论文路线评估.md`](研究选题与论文路线评估.md)。
-
-1. **主线**：已知相机标定和重力时，单目视频能把 3D 轨迹和落点恢复到多准？误差随观测时长、噪声和相机几何如何变化？最早在触地前多久能给出误差 ≤15 cm 的落点？
-2. **拓展 A**：重力、球的大小、影子三种深度线索，哪种最准？融合是否更好？
-3. **拓展 B**：已知曝光时间时，拖影长度测速的精度如何？加入速度观测能否让落点预测更早可用？
-
----
-
-## 3. 目录结构
-
-```text
-.
-├── README.md                      # 本文档
-├── 研究选题与论文路线评估.md        # 研究问题、实验设计、拓展方向
-├── 个人待办任务清单.md             # 需要人工完成的硬件、测量、实验任务
-├── 项目日志.md                    # 开发日志（Update 1 ~ 57）
-├── docs/references/               # 参考文献（TrackNetV4、Where Is The Ball）
-├── tools/                         # 环境安装说明（安装包已 gitignore）
-├── TrackNet_Training/             # TrackNet 训练、剪枝与视频推理工程
-└── EE318_Tennis_Trajectory/       # 主线工程
-    ├── run_demo.py                # 实时演示
-    ├── config/                    # 标定参数与标志点布局
-    ├── data/                      # 测试视频、标定图片、录像、结果
-    ├── models/                    # TrackNet 权重（pt / onnx / int8 onnx）
-    ├── scripts/                   # 导出与评测脚本
-    ├── src/                       # 采集、标定、检测模块
-    ├── tracknet_pytorch/          # TrackNet 网络结构 model.py
-    └── docs/                      # 可执行任务清单、基准记录、误差模板
-```
-
-计划新增的文件见 [`EE318_Tennis_Trajectory/README.md`](EE318_Tennis_Trajectory/README.md) 第 1 节；ESP32 LED 计时板固件将放在 `firmware/esp32_led_timer/`。
-
----
-
-## 4. 文档入口
-
-| 文档 | 内容 |
+| 文档 | 用途 |
 |---|---|
-| [`可执行任务清单.md`](EE318_Tennis_Trajectory/docs/可执行任务清单.md) | 按依赖顺序排列的可执行路线、拓展 A/B、数据真值规范、门禁、风险与现场 SOP |
-| [`研究选题与论文路线评估.md`](研究选题与论文路线评估.md) | 8 个候选研究问题、推荐组合、拓展 A/B 的原理与估算 |
-| [`个人待办任务清单.md`](个人待办任务清单.md) | 采购、标定拍摄、标志点测量、抛球实验等人工任务 |
-| [`项目日志.md`](项目日志.md) | 每次技术迭代与决策记录 |
-| [`3d_error_analysis.md`](EE318_Tennis_Trajectory/docs/3d_error_analysis.md) | 落点误差指标定义与实验记录表 |
-| [`docs/references/README.md`](docs/references/README.md) | 参考文献说明 |
+| [`docs/可执行任务清单.md`](docs/可执行任务清单.md) | 项目唯一总执行路线（Step 1~8 与阶段 1~11 对照总表） |
+| [`个人待办任务清单.md`](个人待办任务清单.md) | 需人工执行的硬件基准、实拍、场地布点与粉印真值操作清单 |
+| [`项目日志.md`](项目日志.md) | 全周期技术决策、排雷与验收台账（Update 1 ~ Update 69） |
+| [`docs/hardware/camera_baseline.txt`](docs/hardware/camera_baseline.txt) | `LRCP V720P` 原生分辨率/帧率能力与 60s 物理取流基线记录表 |
+| [`docs/reports/stage4_trajectory_fitting_report.md`](docs/reports/stage4_trajectory_fitting_report.md) | 阶段 4 三维抛体仿真、重力拟合与重力诊断验收报告 |
+| [`docs/research/environment_setup.md`](docs/research/environment_setup.md) | DevPC (macOS) / EdgePC (Linux) 环境配置指引 |
 
 ---
 
-## 5. 快速上手
+## 快速上手（命令参数均已核对）
 
 ```bash
-# 1. 环境
-conda create -n tennis python=3.10 -y
 conda activate tennis
-pip install torch torchvision --extra-index-url https://download.pytorch.org/whl/cpu
-pip install opencv-contrib-python onnxruntime numpy scipy pandas
 
-# 2. 在主线工程目录下运行（标定模块使用相对路径 config/）
-cd EE318_Tennis_Trajectory
+# 1. 运行全套自动化测试（108 Python 单测 + 11 Node.js 前端单测）
+pytest -q && node tests/test_frontend_algorithms.js
 
-# 离线视频 2D 追踪
-python run_demo.py --video tennis_court_level_match.mp4 --model models/tracknet_full_int8.onnx
+# 2. 执行 60 秒真实相机物理时钟连续取流基准（注意参数为 --source 与 --fps 120）
+python EE318_Tennis_Trajectory/scripts/record_session.py \
+  --source 0 --width 1280 --height 720 --fps 120 --duration 60 \
+  --output-dir EE318_Tennis_Trajectory/data/results/physical_60s
 
-# USB 相机实时 2D 追踪（按 r 重估外参，按 q 退出）
-python run_demo.py --device 0 --model models/tracknet_full_int8.onnx --max-fps 24.0
+# 3. 启动黑白高速实时追踪器（按 r 同步录制视频与逐帧纳秒时间戳 CSV）
+python EE318_Tennis_Trajectory/scripts/track_mono_realtime.py --camera 0 --width 1280 --height 720 --fps 120
+
+# 4. 标准化离线 7 列 CSV 检测（注意视频为位置参数，--save-vis 需指定输出路径）
+python EE318_Tennis_Trajectory/scripts/infer_offline.py \
+  EE318_Tennis_Trajectory/data/test_clips/mono_toss_20261123_230021.mp4 \
+  --stride dynamic \
+  --save-vis EE318_Tennis_Trajectory/data/results/mono_toss_vis.mp4
+
+# 5. 启动边缘端 3D 鹰眼与实时监控 Web 控制台（全离线可用）
+python EE318_Tennis_Trajectory/web_ui/start_web.py
 ```
-
----
-
-## 6. 硬件
-
-| 硬件 | 用途 | 状态 |
-|---|---|---|
-| 相机 A（现有 USB 单目相机） | 主线录像与检测 | 已有，型号与参数待确认 |
-| 相机 B（再获得一台单目相机） | 拓展 A 的双目真值；不进入主线系统 | 待获得 |
-| ArUco 标志点 ≥4 个 + 卷尺/激光测距仪 | 建立世界坐标系 | 待制作 |
-| 棋盘格标定板 | 两台相机各自标定内参 | 待准备 |
-| ESP32 + 74HC595 + LED | LED 计时板（曝光测量、双相机对时） | 待采购 |
-| 小发光面直流 LED 点光源 | 拓展 A 影子线索；直流供电避免拖影条纹 | 待采购 |
-
-两台普通单目相机可以组成双目：各自标定内参，再用同一组 ArUco 标志点标定到同一世界坐标系，并通过可验证的时间信息对齐。具体要求见任务清单第 4 节拓展 A。
-
----
-
-## 7. 协作约定
-
-本项目在开发机（DevPC）与现场小主机（EdgePC）之间切换：开工先 `git pull`，收工后 `git push`。

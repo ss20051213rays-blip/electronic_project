@@ -1,0 +1,28 @@
+# 相机取流基线实测记录
+
+## 测试环境
+- **测试设备**: DevPC — MacBook Air (Mac17,3, Apple M5 10-Core, 16GB RAM, macOS 26.6.2, Conda `tennis` / Python 3.9.25 / OpenCV 5.0.0)
+- **相机型号**: `LRCP V720P`（UVC 免驱黑白全局快门工业相机，`VendorID_3034 ProductID_33077`，当前会话 OpenCV `index = 0`；注：重新插拔后索引可能与内置相机 `index = 1` 互换，启动前需核对）
+- **成像属性**: 纯灰度单色（Monochrome Global Shutter，R=G=B）
+- **连接方式**: USB 经拓展坞连接本机（AVFoundation 后端）
+
+## 底层驱动枚举支持格式（macOS AVFoundation `AVCaptureDevice.formats` 读取，2026-11-23）
+| 驱动枚举分辨率 | 宽高比 | 驱动标称帧率范围 | 备注 |
+|---|---|---|---|
+| `1280x800` | 16:10 | 120 FPS | 传感器原生全幅面 |
+| `1280x720` | 16:9 | 120 FPS | **当前内参标定与主线锁定分辨率**（RMS = 0.3611 px） |
+| `1024x768` | 4:3 | 120 FPS | 4:3 幅面 |
+| `800x600` | 4:3 | 120 FPS | 中等分辨率 |
+| `640x400` | 16:10 | 210 FPS | 超高速备选模式（需单独标定内参） |
+| `352x288` / `320x240` / `160x120` | 4:3 | 210 FPS | 分辨率过低，不用于追踪 |
+
+## 实测参数记录
+| 设置分辨率 | 设置 FPS | `CAP_PROP` 协商返回分辨率 | `CAP_PROP_FPS` 协商返回值 | 物理时钟实测吞吐 FPS（60s） | 连续 60 秒物理丢帧率与稳定性 | 备注 |
+|---|---|---|---|---|---|---|
+| `1280x720` | 120 | `1280x720` | `120.0`（仅代表驱动格式协商值） | **待 Step 1 实测填报** | **待 Step 1 实测填报** | macOS 下 `CAP_PROP_FPS` 仅反映请求档位，拓展坞实际带宽与真实帧率须以 `record_session.py --source 0 --fps 120 --duration 60` 的 `measured_fps` 为准 |
+| `1280x800` | 120 | `1280x800` | `120.0` | 待按需测试 | 备选 | 原生全幅面，垂直多 80 行 |
+| `640x400` | 210 | `640x400` | `210.0` | 待按需测试 | 备选 | 超高速模式 |
+
+## 结论
+- **已锁定工作分辨率**：**`1280×720`**（已完成对应张氏内参标定，整体及 32 张逐图误差已写入 `EE318_Tennis_Trajectory/config/camera_calib.json`）。
+- **首要待办（Step 1）**：运行 `python EE318_Tennis_Trajectory/scripts/record_session.py --source 0 --width 1280 --height 720 --fps 120 --duration 60 --output-dir EE318_Tennis_Trajectory/data/results/physical_60s`，测定拓展坞连接下的**真实物理时钟帧率（`measured_fps`）**、物理丢帧率、纳秒时间戳单调性及曝光/对焦控制锁定能力。

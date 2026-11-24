@@ -30,7 +30,7 @@
 - **高斯热力图表征**：网络直接预测球心概率分布的 2D 高斯热力图（Gaussian Heatmap）。在真实球心 $(x_0, y_0)$ 处激活值最高，周边按高斯方差衰减。
 
 ### 2.2 本项目的工程落地与演化
-- 对应代码：[`src/tracknet_detector.py`](../../EE318_Tennis_Trajectory/src/tracknet_detector.py)；
+- 对应代码：[`src/tracknet_detector.py`](../../../EE318_Tennis_Trajectory/src/tracknet_detector.py)；
 - **优化升级 (Update 48)**：论文原版采用复杂的轮廓阈值分割提取球心，极易把大面积的白球鞋或人头误检为球；本项目将其演进为单行极速 `cv2.minMaxLoc` 极大值搜索，不仅将后处理耗时降至微秒级，而且彻底消灭了假阳性。
 
 ---

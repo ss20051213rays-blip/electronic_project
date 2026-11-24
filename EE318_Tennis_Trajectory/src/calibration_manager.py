@@ -149,7 +149,7 @@ class CalibrationManager:
         
         return camera_matrix, dist_coeffs, resolution
 
-    def save_intrinsics(self, camera_matrix, dist_coeffs, resolution, rms_error):
+    def save_intrinsics(self, camera_matrix, dist_coeffs, resolution, rms_error, per_image_errors=None):
         data = {}
         if self.calib_file.exists():
             try:
@@ -160,12 +160,15 @@ class CalibrationManager:
             except (json.JSONDecodeError, OSError):
                 data = {}
                 
-        data["intrinsics"] = {
+        intr_dict = {
             "camera_matrix": np.asarray(camera_matrix, dtype=np.float64).tolist(),
             "dist_coeffs": np.asarray(dist_coeffs, dtype=np.float64).tolist(),
             "resolution": list(resolution),
             "rms_error": float(rms_error)
         }
+        if per_image_errors is not None:
+            intr_dict["per_image_errors"] = {str(k): float(v) for k, v in per_image_errors.items()}
+        data["intrinsics"] = intr_dict
         
         self._atomic_write_json(self.calib_file, data)
 

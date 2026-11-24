@@ -2,7 +2,7 @@
 
 > **报告版本**：v1.0 (2026-11)  
 > **执行角色**：Engineer (阶段二数据链交付小组)  
-> **依据规范**：[`EE318_Tennis_Trajectory/docs/可执行任务清单.md`](EE318_Tennis_Trajectory/docs/可执行任务清单.md) 阶段二验收标准  
+> **依据规范**：[`EE318_Tennis_Trajectory/docs/可执行任务清单.md`](../可执行任务清单.md) 阶段二验收标准  
 > **测试环境**：macOS (Darwin 24.6.0, Apple Silicon), Python 3.9.25, OpenCV 5.0.0.93, PyTest 8.4.2, ONNX Runtime 1.19.2
 
 ---
@@ -113,7 +113,7 @@ TrackNet 的核心卷积结构输入 3 帧通道，球体在 3 帧间的像素�
    - **HUD 抬头信息齐全**：画面左上方实时标注文明标识：
      `Frame: 0015 | t: 0.5000s | Status: DETECTED | Detector: TrackNetV2_ONNX | Conf: 242 | Stride: dynamic`。
 
-![第15帧检测结果可视化抽检图](data/vis_frame_15.jpg)
+![第15帧检测结果可视化抽检图](../../data/benchmarks/vis_samples/vis_frame_15.jpg)
 
 ---
 
@@ -139,7 +139,7 @@ TrackNet 的核心卷积结构输入 3 帧通道，球体在 3 帧间的像素�
 
 ## 5. 逐条对照《可执行任务清单》阶段二验收准则
 
-对照 [`EE318_Tennis_Trajectory/docs/可执行任务清单.md`](EE318_Tennis_Trajectory/docs/可执行任务清单.md) 第 3.2 节“阶段 2 验收准则”，逐项检查与证据对照如下：
+对照 [`EE318_Tennis_Trajectory/docs/可执行任务清单.md`](../可执行任务清单.md) 第 3.2 节“阶段 2 验收准则”，逐项检查与证据对照如下：
 
 | 《可执行任务清单》阶段二验收准则 | 实施细则与测试证据 | 判定结论 |
 |---|---|:---:|

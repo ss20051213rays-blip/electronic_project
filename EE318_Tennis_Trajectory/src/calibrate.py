@@ -98,8 +98,9 @@ def calibrate_intrinsic(image_dir, chessboard_size, square_size, config_dir="con
 
     objpoints = []
     imgpoints = []
+    valid_names = []
 
-    images = glob.glob(f'{image_dir}/*.jpg') + glob.glob(f'{image_dir}/*.png')
+    images = sorted(glob.glob(f'{image_dir}/*.jpg') + glob.glob(f'{image_dir}/*.png'))
     if not images:
         print(f"Error: No images found in {image_dir}")
         return False
@@ -115,11 +116,22 @@ def calibrate_intrinsic(image_dir, chessboard_size, square_size, config_dir="con
         if img_shape is None:
             img_shape = gray.shape[::-1]
 
-        ret, corners = cv2.findChessboardCorners(gray, chessboard_size, None)
+        ret, corners = cv2.findChessboardCorners(
+            gray, chessboard_size, cv2.CALIB_CB_ADAPTIVE_THRESH | cv2.CALIB_CB_NORMALIZE_IMAGE
+        )
         if ret:
             objpoints.append(objp)
             corners2 = cv2.cornerSubPix(gray, corners, (11, 11), (-1, -1), criteria)
             imgpoints.append(corners2)
+            valid_names.append(os.path.basename(fname))
+        elif hasattr(cv2, "findChessboardCornersSB"):
+            ret_sb, corners_sb = cv2.findChessboardCornersSB(gray, chessboard_size, None)
+            if ret_sb and corners_sb is not None:
+                objpoints.append(objp)
+                imgpoints.append(corners_sb)
+                valid_names.append(os.path.basename(fname))
+            else:
+                print(f"Warning: Chessboard not found in {fname}")
         else:
             print(f"Warning: Chessboard not found in {fname}")
 
@@ -128,11 +140,17 @@ def calibrate_intrinsic(image_dir, chessboard_size, square_size, config_dir="con
         return False
 
     ret, mtx, dist, rvecs, tvecs = cv2.calibrateCamera(objpoints, imgpoints, img_shape, None, None)
-    
+
+    per_image_errors = {}
+    for name, op, ip, rv, tv in zip(valid_names, objpoints, imgpoints, rvecs, tvecs):
+        proj, _ = cv2.projectPoints(op, rv, tv, mtx, dist)
+        err = float(np.sqrt(np.mean(np.sum((ip.reshape(-1, 2) - proj.reshape(-1, 2)) ** 2, axis=1))))
+        per_image_errors[name] = round(err, 6)
+
     manager = CalibrationManager(config_dir=config_dir)
-    manager.save_intrinsics(mtx, dist, img_shape, ret)
-    print(f"Intrinsic calibration successful! RMS error: {ret:.4f}")
-    print("Intrinsics saved to config/camera_calib.json")
+    manager.save_intrinsics(mtx, dist, img_shape, ret, per_image_errors=per_image_errors)
+    print(f"Intrinsic calibration successful! RMS error: {ret:.4f} (across {len(valid_names)}/{len(images)} images)")
+    print("Intrinsics and per-image errors saved to config/camera_calib.json")
     return True
 
 

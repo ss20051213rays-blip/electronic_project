@@ -12,3 +12,11 @@ exps/
 !EE318_Tennis_Trajectory/models/*.onnx.data
 Miniconda3-latest-MacOSX-arm64.sh
 tools/*.sh
+
+# 忽略大体量本地实拍标定原图与测试录像（保留目录结构与标定解算 JSON）
+EE318_Tennis_Trajectory/data/calibration_images/*.png
+EE318_Tennis_Trajectory/data/calibration_images/*.jpg
+EE318_Tennis_Trajectory/data/test_clips/*.mp4
+EE318_Tennis_Trajectory/data/test_clips/*.avi
+EE318_Tennis_Trajectory/data/results/*.mp4
+EE318_Tennis_Trajectory/data/results/*.avi
