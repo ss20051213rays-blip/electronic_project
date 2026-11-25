@@ -14,5 +14,5 @@
 ## Camera A (主相机 · 已接入并完成内参标定)
 - **型号**: `LRCP V720P`（UVC Camera `VendorID_3034 ProductID_33077`，当前 OpenCV `index = 0`）
 - **成像类型**: 黑白灰度全局快门（Monochrome Global Shutter）
-- **目标工作模式**: **`1280×720`（驱动枚举标称 120 FPS；拓展坞下真实物理吞吐 FPS 待 Step 1 60s 基准实测确认）**
+- **目标工作模式**: ✅ **`1280×720 @ 120 FPS`**（2026-11-24 经拓展坞 60s 物理时钟基准 `trial_20261124_191201` 实测：`7197` 帧 / `60.0644 s`，`measured_fps = 119.821 FPS`，丢帧率 `0.00%`，时间戳 100% 严格单调递增，`dt_ms` 均值 `8.334 ms`、最大 `22.087 ms`；macOS AVFoundation 下曝光/对焦/白平衡 `supported: false` 已如实记录）
 - **内参标定状态**: ✅ 已完成（2026-11-23，32 张 `8×5` / `50 mm` 棋盘格图，总体 RMS = `0.3611 px`，逐图误差 `0.2434 ~ 0.4974 px` 已持久化至 `EE318_Tennis_Trajectory/config/camera_calib.json`）

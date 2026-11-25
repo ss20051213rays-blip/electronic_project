@@ -1,91 +1,57 @@
-# TrackNet 训练、微调与物理剪枝工程 (TrackNet Training & Pruning Workspace)
+# TrackNet 灰度域适配微调工程 (Stage 2 Training Workspace)
 
-> **定位说明**：本模块专用于 EE318 课题中 TrackNet 深度神经网络模型的二次重训练、特定场景微调（Fine-tuning）与 30% 物理通道剪枝（Structural Channel Pruning）实验。
-> 网络输入为 3 帧连续图像时空堆叠（9 通道张量），输出为网球像素空间中心高斯热力图（Heatmap）。
-
----
-
-## 目录
-1. [模型架构与训练机制](#1-模型架构与训练机制)
-2. [一键启动训练与自动化剪枝流水线](#2-一键启动训练与自动化剪枝流水线)
-3. [断点无缝续传指南（随时暂停与恢复）](#3-断点无缝续传指南随时暂停与恢复)
-4. [模型推理评测与视频轨迹生成](#4-模型推理评测与视频轨迹生成)
-5. [目录文件拓扑与产物说明](#5-目录文件拓扑与产物说明)
+> **定位说明**：本模块用于 EE318 阶段二 **TrackNet 灰度（`R=G=B`）/ 场景域适配微调**与离线验证。
+> 依据阶段二规范：**严禁结构化剪枝**，以 `EE318_Tennis_Trajectory/models/tracknet_full.pt` 为起点，将公开 TrackNet 网球数据集（转 `R=G=B` 灰度）与自采高机位 `LOCKED` 黑白抛球片段按 clip 级无泄露划分混训。
 
 ---
 
-## 1. 模型架构与训练机制
+## 1. 审核修复与关键机制
 
-- **输入规格**：3 帧时空拼接切片，尺寸 $640\times 360$，通道数 $C = 9$；
-- **网络主干**：带有特征复用与跨层跳连的编码器-解码器卷积架构；
-- **输出规格**：单通道高斯热力图（Heatmap），值域 $[0, 255]$ 或 $[0.0, 1.0]$；
-- **剪枝策略**：采用全局非结构化/通道级物理剪枝，保护头尾特征敏感层（`conv1` 与 `conv18`），在保持特征提取能力的同时物理削减 30% 的通道参数量，导出精简模型。
-
----
-
-## 2. 一键启动训练与自动化剪枝流水线
-
-在 Windows PowerShell 终端中执行一键整合脚本。该脚本会自动利用 Windows Junction 软链接机制挂载主项目的数十 GB 数据集，自动生成热力图真值，并调用显卡启动训练：
-
-```powershell
-# 执行一键启动脚本 (脚本内部已集成 Python 环境检测、目录自动挂载、功耗控制与剪枝训练)
-# (默认开启 30% 全局剪枝并保护关键层，训练结束后自动导出精简版模型 pruned_final_model.pt)
-.\start_training.ps1
-```
+相比早期上游移植版，本目录已完成以下工程修复：
+- **`general.py`**：修复 `postprocess()` 中 `feature_map *= 255` 导致 `uint8` 溢出毁掉所有验证指标的致命 Bug；改用 `cv2.minMaxLoc`（与 `src/tracknet_detector.py` 对齐），修复 `x=0` 判空、`max_iters` off-by-one 与逐 batch 刷屏，新增 TP 像素平均误差与 RMSE 统计。
+- **`gt_gen.py`**：移除硬编码 `game1..game10` 循环与嵌套慢速逐像素赋值，改为多数据源自动发现（支持 `public_tracknet` + `mono_self`）、向量化高斯热图生成、**Clip 级无泄露划分**、空值/`NaN` 安全解析，并强制过滤 `visibility < 0`（如被剔除的 `COAST` 帧）。
+- **`datasets.py`**：新增 `R=G=B` 3 通道灰度转换、时序一致的水平翻转/亮度对比度/单通道传感器噪声增强，以及混训域均衡采样权重（`compute_mix_sample_weights`）。
+- **`main.py`**：支持 `--device auto`（CUDA → Apple MPS → CPU）、`--pretrained` 与完整断点 `--resume` 分离、Epoch-0 灰度基线验证、`Adadelta(lr=0.5) / AdamW + BF16 AMP + ReduceLROnPlateau + EarlyStopping`、`Ctrl+C` 真实安全落盘与阶段二禁剪枝门禁。
+- **`prepare_public_dataset.py`**：支持断点续传下载、ZIP 完整性校验与 `Label.csv` / 图片全量审计。
 
 ---
 
-## 3. 断点无缝续传指南（随时暂停与恢复）
+## 2. 阶段二标准混训流程
 
-> 💡 **显卡资源保护设计**：为方便随时释放 GPU 算力处理其他紧急任务，`main.py` 已深度注入 `tqdm` 实时进度条与 `--resume` 断点无缝续传机制。
-
-### 3.1 如何安全暂停训练？
-训练过程中随时在终端中按下快捷键：
-```text
-Ctrl + C
-```
-程序会自动将当前最新的模型权重、优化器状态及剪枝掩码安全持久化至：
-`./exps/prune_retrain/model_last.pt`
-
-### 3.2 如何无缝恢复训练？
-当你准备继续训练时，在原命令末尾加上 `--resume` 参数指向该断点权重文件，程序将自动识别剪枝状态并恢复记忆，无缝继续训练：
+### Step 1：下载并审计公开 TrackNet 网球数据集（一次性）
 ```bash
-python main.py --batch_size 2 --num_epochs 100 --exp_id prune_retrain --resume ./exps/prune_retrain/model_last.pt
+cd TrackNet_Training
+python prepare_public_dataset.py --download --extract --audit --generate-gt
+```
+产物默认存放在 `TrackNet_Training/datasets/`（已被 `.gitignore` 忽略，不会污染 Git 仓库）。
+
+### Step 2：将自采高机位黑白抛球录像转为 `mono_self` 伪标签切片
+> 严格只导出 `MonoBallTracker` 的 `LOCKED` 帧（`COAST` 帧标为 `visibility=-1` 彻底隔离）：
+```bash
+python EE318_Tennis_Trajectory/scripts/auto_label_mono.py \
+  --input <自采训练集视频或目录> \
+  --output-dir TrackNet_Training/datasets/mono_self
 ```
 
-### 3.3 导出最终无掩码精简模型
-当 100 轮训练完全跑满后，手动运行导出脚本，剥离剪枝掩码，生成轻量化部署权重：
-```powershell
-python export_pruned.py --weights ./exps/prune_retrain/model_best.pt --output ./pruned_final_model.pt
-```
+### Step 3：执行混训并导出 `tracknet_mono.{pt,onnx,_int8.onnx}`
+- **Windows (RTX 5070 主选)**：
+  - 默认项目根目录：`D:\1sustech\github_projects\electronic`
+  - 默认 Python 环境：`D:\Microsoft VS Code\.venv\Scripts\python.exe`
+  ```powershell
+  cd D:\1sustech\github_projects\electronic
+  .\TrackNet_Training\start_finetune_mono.ps1
+  ```
+- **macOS (Apple MPS 备选) / Linux**：
+  ```bash
+  bash TrackNet_Training/start_finetune_mono.sh
+  ```
 
----
-
-## 4. 模型推理评测与视频轨迹生成
-
-当获得剪枝模型 `pruned_final_model.pt` 或标准权重后，可直接调用离线视频推理脚本，自动在测试视频中渲染红色网球轨迹：
-
-```powershell
-python infer_on_video.py --model_path ./pruned_final_model.pt --video_path <你的输入视频.mp4> --video_out_path <输出预测视频.avi>
-```
-
-> 💡 **断帧插值补偿提示**：若视频中网球因高速挥拍产生微小断帧（个别帧置信度偏低导致断线），可在命令末尾追加 `--extrapolation` 参数，脚本将自动执行线性插值，平滑补全轨迹。
-
----
-
-## 5. 目录文件拓扑与产物说明
-
-```text
-TrackNet_Training/
-├── start_training.ps1         # 一键数据集生成与剪枝训练启动脚本 (PowerShell)
-├── main.py                    # 训练主循环 (支持断点续传、L1剪枝与进度条)
-├── model.py                   # TrackNet 底层神经网络定义
-├── datasets.py                # PyTorch 数据集加载与多帧拼接处理
-├── gt_gen.py                  # Ground Truth 高斯热力图批量生成器
-├── general.py                 # 训练辅助函数与损失计算
-├── infer_on_video.py          # 离线视频推理与红点轨迹渲染脚本
-├── test.py                    # 模型验证与指标计算
-├── requirements.txt           # 训练专属依赖清单
-├── pics/                      # 架构图与演示动图素材
-└── README.md                  # 本文档
+### Step 4：独立手工标注隔离验证集上的三方评测
+使用 `EE318_Tennis_Trajectory/scripts/annotate_frames.py` 完成 100~200 帧 100% 人工标注后，运行：
+```bash
+python EE318_Tennis_Trajectory/scripts/evaluate_stage2_detectors.py \
+  --video <隔离测试视频.mp4> \
+  --gt-csv <人工标注9列.csv> \
+  --models EE318_Tennis_Trajectory/models/tracknet_full.onnx EE318_Tennis_Trajectory/models/tracknet_mono.onnx \
+  --include-mono
 ```

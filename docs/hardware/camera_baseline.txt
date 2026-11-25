@@ -3,7 +3,7 @@
 ## 测试环境
 - **测试设备**: DevPC — MacBook Air (Mac17,3, Apple M5 10-Core, 16GB RAM, macOS 26.6.2, Conda `tennis` / Python 3.9.25 / OpenCV 5.0.0)
 - **相机型号**: `LRCP V720P`（UVC 免驱黑白全局快门工业相机，`VendorID_3034 ProductID_33077`，当前会话 OpenCV `index = 0`；注：重新插拔后索引可能与内置相机 `index = 1` 互换，启动前需核对）
-- **成像属性**: 纯灰度单色（Monochrome Global Shutter，R=G=B）
+- **成像属性**: 纯灰度单色（Monochrome Global Shutter，R=G=B，实测通道均差 `< 0.36`）
 - **连接方式**: USB 经拓展坞连接本机（AVFoundation 后端）
 
 ## 底层驱动枚举支持格式（macOS AVFoundation `AVCaptureDevice.formats` 读取，2026-11-23）
@@ -16,13 +16,19 @@
 | `640x400` | 16:10 | 210 FPS | 超高速备选模式（需单独标定内参） |
 | `352x288` / `320x240` / `160x120` | 4:3 | 210 FPS | 分辨率过低，不用于追踪 |
 
-## 实测参数记录
+## 实测参数记录（2026-11-24 60 秒物理时钟基准 · `trial_20261124_191201`）
 | 设置分辨率 | 设置 FPS | `CAP_PROP` 协商返回分辨率 | `CAP_PROP_FPS` 协商返回值 | 物理时钟实测吞吐 FPS（60s） | 连续 60 秒物理丢帧率与稳定性 | 备注 |
 |---|---|---|---|---|---|---|
-| `1280x720` | 120 | `1280x720` | `120.0`（仅代表驱动格式协商值） | **待 Step 1 实测填报** | **待 Step 1 实测填报** | macOS 下 `CAP_PROP_FPS` 仅反映请求档位，拓展坞实际带宽与真实帧率须以 `record_session.py --source 0 --fps 120 --duration 60` 的 `measured_fps` 为准 |
-| `1280x800` | 120 | `1280x800` | `120.0` | 待按需测试 | 备选 | 原生全幅面，垂直多 80 行 |
-| `640x400` | 210 | `640x400` | `210.0` | 待按需测试 | 备选 | 超高速模式 |
+| `1280x720` | 120 | `1280x720` | `120.00048` | **`119.821 FPS`**（帧间有效 `119.989 FPS`，总计 `7197` 帧 / `60.0644 s`） | **丢帧 `0` 帧（`0.00%` < 1%）**；时间戳 100% 严格单调递增；`dt_ms` 均值 `8.334 ms`、中位 `8.055 ms`、P95 `15.100 ms`、P99 `16.512 ms`、最大 `22.087 ms`；`>100 ms` 跳变 `0` 次 | 拓展坞直跑满速 120 FPS 稳定无丢帧；视频总帧数与时间戳 CSV 行数 1:1 严格一致（`7197 == 7197`） |
+| `1280x800` | 120 | `1280x800` | `120.0` | 按需备选 | 未测 | 原生全幅面，垂直多 80 行 |
+| `640x400` | 210 | `640x400` | `210.0` | 按需备选 | 未测 | 超高速模式 |
 
-## 结论
-- **已锁定工作分辨率**：**`1280×720`**（已完成对应张氏内参标定，整体及 32 张逐图误差已写入 `EE318_Tennis_Trajectory/config/camera_calib.json`）。
-- **首要待办（Step 1）**：运行 `python EE318_Tennis_Trajectory/scripts/record_session.py --source 0 --width 1280 --height 720 --fps 120 --duration 60 --output-dir EE318_Tennis_Trajectory/data/results/physical_60s`，测定拓展坞连接下的**真实物理时钟帧率（`measured_fps`）**、物理丢帧率、纳秒时间戳单调性及曝光/对焦控制锁定能力。
+## 硬件参数锁定探测记录（`hardware_parameter_summary`）
+- **时间戳策略**：`primary_source = sys_monotonic_ns`，`hw_timestamp_available = false`（AVFoundation 驱动不提供硬件帧时钟，由系统纳秒单调时钟可靠兜底）。
+- **曝光（Exposure）**：`supported: false, locked: false`（macOS OpenCV AVFoundation 接口不支持软件写曝光参数，如实记录，不假定锁定）。
+- **对焦（Focus）**：`supported: false, locked: false`（工业镜头为纯物理手动旋钮对焦，已完成内参标定并物理锁紧，严禁再拧动）。
+- **白平衡（White Balance）**：`supported: false, locked: false`（黑白单色传感器，无色温白平衡控制）。
+
+## 结论（阶段 1 / M0 验收通过 ✅）
+- **已锁定工作模式**：**`1280×720 @ 120 FPS`**（内参 RMS = `0.3611 px`，60s 物理实测 `119.821 FPS`，零丢帧，时间戳 100% 严格单调递增）。
+- **数据存档**：`EE318_Tennis_Trajectory/data/results/physical_60s/trial_20261124_191201.{mp4,_timestamps.csv,_metadata.json}`（视频 `212.22 MB`，仅本地留存不入 Git）。

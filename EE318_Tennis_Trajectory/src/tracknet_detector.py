@@ -47,14 +47,16 @@ def postprocess(feature_map, scale=2, shape=(360, 640)):
 
 
 class TrackNetDetector:
-    def __init__(self, model_path=None, device='cuda'):
+    def __init__(self, model_path=None, device='cuda', force_grayscale=False):
         """
         Initialize the TrackNet model.
         Args:
             model_path: Path to the pre-trained weights (.pt) or ONNX model (.onnx).
-            device: 'cuda' or 'cpu'.
+            device: 'cuda', 'mps', or 'cpu'.
+            force_grayscale: If True, convert RGB/BGR frames to R=G=B 3-channel gray before inference.
         """
         self.device = device
+        self.force_grayscale = bool(force_grayscale)
         self.scale = 2  # Assuming 720p original, resize to 360p for inference
         self.use_onnx = False
         self.last_pos = None  # (x, y)
@@ -80,7 +82,7 @@ class TrackNetDetector:
                 cpu_cores = os.cpu_count() or 4
                 sess_options.intra_op_num_threads = min(4, max(1, cpu_cores - 2))
                 sess_options.inter_op_num_threads = 1
-                providers = ['CUDAExecutionProvider'] if device == 'cuda' else ['CPUExecutionProvider']
+                providers = ['CUDAExecutionProvider', 'CPUExecutionProvider'] if device == 'cuda' else ['CPUExecutionProvider']
                 self.ort_session = ort.InferenceSession(str(model_path), sess_options=sess_options, providers=providers)
                 self.use_onnx = True
             except ImportError:
@@ -116,18 +118,32 @@ class TrackNetDetector:
                 else:
                     self.model = None
                 
+    def _prepare_frame(self, frame: np.ndarray) -> np.ndarray:
+        if frame.ndim == 2:
+            return cv2.cvtColor(frame, cv2.COLOR_GRAY2BGR)
+        if frame.ndim == 3 and frame.shape[2] == 1:
+            return np.repeat(frame, 3, axis=2)
+        if self.force_grayscale:
+            gray = cv2.cvtColor(frame[:, :, :3], cv2.COLOR_BGR2GRAY)
+            return cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR)
+        return frame
+
     def process_3_frames(self, img_preprev, img_prev, img, roi_center=None, orig_size=(1920, 1080)):
         """
         Stateless processing of exactly 3 images.
         Used by the async worker thread.
         Args:
-            img_preprev, img_prev, img: (360, 640, 3) BGR images (or auto-resized).
+            img_preprev, img_prev, img: (360, 640, 3) BGR images (or 2D grayscale, auto-resized).
             roi_center: Optional (x, y) in original resolution.
             orig_size: (W, H) of the original video frame to map roi correctly.
         """
         if not self.use_onnx and self.model is None:
             return None, None, 0
-            
+
+        img = self._prepare_frame(img)
+        img_prev = self._prepare_frame(img_prev)
+        img_preprev = self._prepare_frame(img_preprev)
+
         if img.shape[:2] != (360, 640):
             img = cv2.resize(img, (640, 360))
         if img_prev.shape[:2] != (360, 640):
@@ -206,7 +222,8 @@ class TrackNetDetector:
         if not hasattr(self, '_internal_buf'):
             self._internal_buf = deque(maxlen=3)
         h, w = frame.shape[:2]
-        resized = cv2.resize(frame, (640, 360))
+        prepared = self._prepare_frame(frame)
+        resized = cv2.resize(prepared, (640, 360))
         self._internal_buf.append(resized)
         if len(self._internal_buf) < 3:
             return None, None, 0

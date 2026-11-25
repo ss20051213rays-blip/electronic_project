@@ -1,108 +1,250 @@
-import torch
-import time
+import math
 import numpy as np
-import torch.nn as nn
 import cv2
-from scipy.spatial import distance
-from tqdm import tqdm
 
-def train(model, train_loader, optimizer, device, epoch, max_iters=200):
+try:
+    import torch
+    import torch.nn as nn
+except ImportError:
+    torch = None
+    nn = None
+
+try:
+    from tqdm import tqdm as _tqdm
+except ImportError:
+    _tqdm = None
+
+
+class _SimpleProgress:
+    """Fallback progress wrapper when tqdm is unavailable."""
+
+    def __init__(self, iterable):
+        self._iterable = iterable
+
+    def __iter__(self):
+        return iter(self._iterable)
+
+    def set_postfix(self, *args, **kwargs):
+        pass
+
+
+def _progress(iterable, **kwargs):
+    if _tqdm is not None:
+        return _tqdm(iterable, **kwargs)
+    return _SimpleProgress(iterable)
+
+
+def postprocess(
+    feature_map,
+    scale=2,
+    conf_threshold=100,
+    method="peak",
+    shape=(360, 640),
+):
+    """
+    Decode TrackNet predicted argmax heatmap into original image coordinates.
+
+    Args:
+        feature_map: 1D (H*W,) or 2D (H, W) array with class scores in [0, 255].
+        scale: Spatial scale factor from heatmap resolution (640x360) to input resolution (1280x720).
+        conf_threshold: Minimum peak confidence (0..255) required to emit a detection.
+        method: 'peak' (argmax pixel via cv2.minMaxLoc, matching TrackNetDetector) or 'hough'.
+        shape: Heatmap (H, W) shape.
+
+    Returns:
+        (x, y) float tuple in scaled coordinates, or (None, None) if below threshold.
+    """
+    fmap = np.asarray(feature_map, dtype=np.float32).reshape(shape)
+
+    if method == "peak":
+        max_conf = float(np.max(fmap))
+        if max_conf < float(conf_threshold):
+            return None, None
+        _, _, _, max_loc = cv2.minMaxLoc(fmap)
+        cx, cy = max_loc
+        return float(cx * scale), float(cy * scale)
+
+    if method == "hough":
+        fmap_u8 = np.clip(fmap, 0, 255).astype(np.uint8)
+        _, heatmap = cv2.threshold(fmap_u8, int(conf_threshold), 255, cv2.THRESH_BINARY)
+        circles = cv2.HoughCircles(
+            heatmap,
+            cv2.HOUGH_GRADIENT,
+            dp=1,
+            minDist=1,
+            param1=50,
+            param2=2,
+            minRadius=2,
+            maxRadius=7,
+        )
+        if circles is not None and circles.shape[1] >= 1:
+            x = float(circles[0][0][0] * scale)
+            y = float(circles[0][0][1] * scale)
+            return x, y
+        return None, None
+
+    raise ValueError(f"Unsupported postprocess method: {method}")
+
+
+def _cuda_amp_config(device, use_amp: bool):
+    if not (use_amp and torch is not None and hasattr(device, "type") and device.type == "cuda"):
+        return False, None
+    amp_dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+    return True, amp_dtype
+
+
+def train(model, train_loader, optimizer, device, epoch, max_iters=200, use_amp=False):
+    """Run one training epoch (or up to max_iters steps if max_iters > 0)."""
+    if torch is None or nn is None:
+        raise RuntimeError("PyTorch is required for train().")
+
     losses = []
     criterion = nn.CrossEntropyLoss()
-    
-    pbar = tqdm(enumerate(train_loader), total=max_iters, desc=f"Train Epoch {epoch}", leave=True)
+    model.train()
+
+    amp_enabled, amp_dtype = _cuda_amp_config(device, use_amp)
+    scaler = torch.amp.GradScaler("cuda", enabled=(amp_enabled and amp_dtype == torch.float16))
+
+    loader_len = len(train_loader) if hasattr(train_loader, "__len__") else None
+    total = min(loader_len, max_iters) if (loader_len is not None and max_iters > 0) else loader_len
+    pbar = _progress(enumerate(train_loader), total=total, desc=f"Train Epoch {epoch}", leave=True)
+
     for iter_id, batch in pbar:
         optimizer.zero_grad()
-        model.train()
-        out = model(batch[0].float().to(device))
-        gt = torch.tensor(batch[1], dtype=torch.long, device=device)
-        loss = criterion(out, gt)
+        with torch.amp.autocast("cuda", dtype=amp_dtype, enabled=amp_enabled):
+            out = model(batch[0].float().to(device))
+            gt = batch[1].long().to(device)
+            loss = criterion(out, gt)
 
-        loss.backward()
-        optimizer.step()
-        optimizer.zero_grad()
-        
-        losses.append(loss.item())
-        pbar.set_postfix({'loss': round(loss.item(), 4)})
-        
-        if iter_id > max_iters - 1:
+        if scaler.is_enabled():
+            scaler.scale(loss).backward()
+            scaler.step(optimizer)
+            scaler.update()
+        else:
+            loss.backward()
+            optimizer.step()
+
+        loss_val = float(loss.item())
+        losses.append(loss_val)
+        pbar.set_postfix({"loss": round(loss_val, 4)})
+
+        if max_iters > 0 and (iter_id + 1) >= max_iters:
             break
-            
-    return np.mean(losses)
 
-def validate(model, val_loader, device, epoch, min_dist=5):
+    return float(np.mean(losses)) if losses else 0.0
+
+
+def validate(
+    model,
+    val_loader,
+    device,
+    epoch,
+    min_dist=5.0,
+    conf_threshold=100,
+    postprocess_method="peak",
+    return_details=False,
+    use_amp=False,
+):
+    """Evaluate model on validation dataloader and compute detection + pixel error metrics."""
+    if torch is None or nn is None:
+        raise RuntimeError("PyTorch is required for validate().")
+
     losses = []
     tp = [0, 0, 0, 0]
     fp = [0, 0, 0, 0]
     tn = [0, 0, 0, 0]
     fn = [0, 0, 0, 0]
+    tp_errors = []
+    all_det_errors = []
+
     criterion = nn.CrossEntropyLoss()
     model.eval()
-    
-    pbar = tqdm(enumerate(val_loader), total=len(val_loader), desc=f"Val Epoch {epoch}", leave=False)
-    for iter_id, batch in pbar:
-        with torch.no_grad():
-            out = model(batch[0].float().to(device))
-            gt = torch.tensor(batch[1], dtype=torch.long, device=device)
-            loss = criterion(out, gt)
-            losses.append(loss.item())
-            pbar.set_postfix({'loss': round(loss.item(), 4)})
-            # metrics
+    amp_enabled, amp_dtype = _cuda_amp_config(device, use_amp)
+
+    total = len(val_loader) if hasattr(val_loader, "__len__") else None
+    pbar = _progress(enumerate(val_loader), total=total, desc=f"Val Epoch {epoch}", leave=False)
+
+    with torch.no_grad():
+        for _, batch in pbar:
+            with torch.amp.autocast("cuda", dtype=amp_dtype, enabled=amp_enabled):
+                out = model(batch[0].float().to(device))
+                gt = batch[1].long().to(device)
+                loss = criterion(out, gt)
+            loss_val = float(loss.item())
+            losses.append(loss_val)
+            pbar.set_postfix({"loss": round(loss_val, 4)})
+
             output = out.argmax(dim=1).detach().cpu().numpy()
             for i in range(len(output)):
-                x_pred, y_pred = postprocess(output[i])
-                x_gt = batch[2][i]
-                y_gt = batch[3][i]
-                vis = batch[4][i]
-                if x_pred:
-                    if vis != 0:
-                        dst = distance.euclidean((x_pred, y_pred), (x_gt, y_gt))
+                x_pred, y_pred = postprocess(
+                    output[i],
+                    scale=2,
+                    conf_threshold=conf_threshold,
+                    method=postprocess_method,
+                )
+                x_gt = float(batch[2][i])
+                y_gt = float(batch[3][i])
+                vis_raw = int(batch[4][i])
+                vis = vis_raw if vis_raw in (0, 1, 2, 3) else (1 if vis_raw > 0 else 0)
+                has_valid_gt = (
+                    vis != 0
+                    and math.isfinite(x_gt)
+                    and math.isfinite(y_gt)
+                    and x_gt >= 0.0
+                    and y_gt >= 0.0
+                )
+
+                if x_pred is not None and y_pred is not None:
+                    if has_valid_gt:
+                        dst = math.hypot(x_pred - x_gt, y_pred - y_gt)
+                        all_det_errors.append(dst)
                         if dst < min_dist:
                             tp[vis] += 1
+                            tp_errors.append(dst)
                         else:
                             fp[vis] += 1
-                    else:        
+                    else:
                         fp[vis] += 1
-                if not x_pred:
-                    if vis != 0:
+                else:
+                    if has_valid_gt:
                         fn[vis] += 1
                     else:
                         tn[vis] += 1
-            print('val | epoch = {}, iter = [{}|{}], loss = {}, tp = {}, tn = {}, fp = {}, fn = {} '.format(epoch,
-                                                                                                            iter_id,
-                                                                                                            len(val_loader),
-                                                                                                            round(np.mean(losses), 6),
-                                                                                                            sum(tp),
-                                                                                                            sum(tn),
-                                                                                                            sum(fp),
-                                                                                                            sum(fn)))
+
     eps = 1e-15
-    precision = sum(tp) / (sum(tp) + sum(fp) + eps)
-    vc1 = tp[1] + fp[1] + tn[1] + fn[1]
-    vc2 = tp[2] + fp[2] + tn[2] + fn[2]
-    vc3 = tp[3] + fp[3] + tn[3] + fn[3]
-    recall = sum(tp) / (vc1 + vc2 + vc3 + eps)
-    f1 = 2 * precision * recall / (precision + recall + eps)
-    print('precision = {}'.format(precision))
-    print('recall = {}'.format(recall))
-    print('f1 = {}'.format(f1))
+    tp_sum = sum(tp)
+    fp_sum = sum(fp)
+    tn_sum = sum(tn)
+    fn_sum = sum(fn)
+    precision = tp_sum / (tp_sum + fp_sum + eps)
+    pos_gt = tp[1] + fp[1] + fn[1] + tp[2] + fp[2] + fn[2] + tp[3] + fp[3] + fn[3]
+    recall = tp_sum / (pos_gt + eps)
+    f1 = 2.0 * precision * recall / (precision + recall + eps)
 
-    return np.mean(losses), precision, recall, f1
+    mean_loss = float(np.mean(losses)) if losses else 0.0
+    mean_err_px = float(np.mean(tp_errors)) if tp_errors else float("nan")
+    rmse_px = float(np.sqrt(np.mean(np.square(tp_errors)))) if tp_errors else float("nan")
+    det_mean_err_px = float(np.mean(all_det_errors)) if all_det_errors else float("nan")
 
+    print(
+        f"Val epoch={epoch} | loss={mean_loss:.5f} | "
+        f"P={precision:.4f} R={recall:.4f} F1={f1:.4f} | "
+        f"TP={tp_sum} FP={fp_sum} TN={tn_sum} FN={fn_sum} | "
+        f"TP_err={mean_err_px:.2f}px RMSE={rmse_px:.2f}px"
+    )
 
-def postprocess(feature_map, scale=2):
-    feature_map *= 255
-    feature_map = feature_map.reshape((360, 640))
-    feature_map = feature_map.astype(np.uint8)
-    ret, heatmap = cv2.threshold(feature_map, 127, 255, cv2.THRESH_BINARY)
-    circles = cv2.HoughCircles(heatmap, cv2.HOUGH_GRADIENT, dp=1, minDist=1, param1=50, param2=2, minRadius=2,
-                               maxRadius=7)
-    x,y = None, None
-    if circles is not None:
-        if len(circles) == 1:
-            x = circles[0][0][0]*scale
-            y = circles[0][0][1]*scale
-    return x, y
-
-
-
+    if return_details:
+        return {
+            "loss": mean_loss,
+            "precision": float(precision),
+            "recall": float(recall),
+            "f1": float(f1),
+            "mean_err_px": mean_err_px,
+            "rmse_px": rmse_px,
+            "det_mean_err_px": det_mean_err_px,
+            "tp": tp_sum,
+            "fp": fp_sum,
+            "tn": tn_sum,
+            "fn": fn_sum,
+        }
+    return mean_loss, float(precision), float(recall), float(f1)

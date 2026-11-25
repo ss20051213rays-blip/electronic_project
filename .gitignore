@@ -20,3 +20,5 @@ EE318_Tennis_Trajectory/data/test_clips/*.mp4
 EE318_Tennis_Trajectory/data/test_clips/*.avi
 EE318_Tennis_Trajectory/data/results/*.mp4
 EE318_Tennis_Trajectory/data/results/*.avi
+EE318_Tennis_Trajectory/data/results/**/*.mp4
+EE318_Tennis_Trajectory/data/results/**/*.avi

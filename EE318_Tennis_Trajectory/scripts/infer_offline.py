@@ -31,6 +31,7 @@ if str(project_root) not in sys.path:
 import cv2
 import numpy as np
 from src.tracknet_detector import TrackNetDetector
+from src.mono_tracker import MonoBallTracker
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("infer_offline")
@@ -126,7 +127,9 @@ def run_offline_inference(
     detector_version: Optional[str] = None,
     warmup_status: str = "insufficient_frames",
     save_vis: Optional[str] = None,
-    max_frames: Optional[int] = None
+    max_frames: Optional[int] = None,
+    force_grayscale: bool = False,
+    detector_engine: str = "tracknet"
 ) -> Dict[str, Any]:
     """
     Execute offline frame-by-frame inference on video.
@@ -166,17 +169,28 @@ def run_offline_inference(
 
     logger.info(f"Opened video: {video_path} ({width}x{height} @ {fps:.2f} fps, {total_video_frames} frames)")
 
-    # Initialize TrackNet detector
-    detector = TrackNetDetector(model_path=model_path, device=device)
+    # Initialize detector engine (TrackNet or MonoBallTracker fallback)
+    if detector_engine == "mono":
+        detector = None
+        mono_tracker = MonoBallTracker()
+        if not detector_version:
+            detector_version = "MonoBallTracker_v2"
+        logger.info(f"Detector initialized: version='{detector_version}', engine='mono'")
+    else:
+        mono_tracker = None
+        detector = TrackNetDetector(model_path=model_path, device=device, force_grayscale=force_grayscale)
 
-    # Resolve detector version string
-    if not detector_version:
-        if detector.use_onnx:
-            detector_version = "TrackNetV2_ONNX"
-        else:
-            detector_version = "TrackNetV2_PT"
+        # Resolve detector version string
+        if not detector_version:
+            if detector.use_onnx:
+                detector_version = "TrackNetV2_ONNX"
+            else:
+                detector_version = "TrackNetV2_PT"
 
-    logger.info(f"Detector initialized: version='{detector_version}', use_onnx={detector.use_onnx}, device='{device}'")
+        logger.info(
+            f"Detector initialized: version='{detector_version}', use_onnx={detector.use_onnx}, "
+            f"device='{device}', force_grayscale={force_grayscale}"
+        )
 
     # Optional video visualizer setup
     vis_writer = None
@@ -190,6 +204,7 @@ def run_offline_inference(
     # Buffer for past frames: capacity 64 frames (covers up to 240+ fps within 66.6ms window)
     history_buffer = deque(maxlen=64)
     trail_points = deque(maxlen=16)
+    prev_t_sec: Optional[float] = None
 
     records = []
     frame_idx = 0
@@ -241,58 +256,83 @@ def run_offline_inference(
             # Store current frame in history buffer
             history_buffer.append((frame_idx, t_sec, frame))
 
-            # 3. Determine 3 frames for inference based on stride_mode
-            frame_preprev = None
-            frame_prev = None
-            is_insufficient = False
-
-            if stride_mode == "dynamic":
-                # Look up dynamically based on timestamps
-                hist_tuples = [(item[0], item[1]) for item in history_buffer]
-                indices = find_dynamic_stride_indices(hist_tuples, target_dt_33=1.0 / 30.0)
-                if indices is None:
-                    is_insufficient = True
-                else:
-                    pos_preprev, pos_prev = indices
-                    frame_preprev = history_buffer[pos_preprev][2]
-                    frame_prev = history_buffer[pos_prev][2]
-            else:
-                # Fixed stride mode (e.g. 1, 2, 4)
-                req_offset_1 = fixed_stride
-                req_offset_2 = 2 * fixed_stride
-                if len(history_buffer) <= req_offset_2:
-                    is_insufficient = True
-                else:
-                    frame_prev = history_buffer[-1 - req_offset_1][2]
-                    frame_preprev = history_buffer[-1 - req_offset_2][2]
-
-            # 4. Perform TrackNet inference or record insufficient frames
-            if is_insufficient:
-                status = warmup_status  # canonical 'insufficient_frames'
-                u_str, v_str = "", ""
-                conf_val = 0
-                ball_pt = None
-            else:
-                # We have 3 frames: frame_preprev, frame_prev, current frame
-                curr_frame = frame
-                x_pred, y_pred, conf = detector.process_3_frames(
-                    frame_preprev, frame_prev, curr_frame,
-                    orig_size=(width, height)
-                )
-
-                conf_val = int(conf)
-                if x_pred is not None and y_pred is not None and conf_val >= conf_threshold:
+            if mono_tracker is not None:
+                dt = (t_sec - prev_t_sec) if prev_t_sec is not None else (1.0 / fps)
+                dt = float(np.clip(dt, 1.0 / 300.0, 0.2))
+                prev_t_sec = t_sec
+                mx, my, _, mstate, _ = mono_tracker.process_frame(frame, dt=dt)
+                if mstate == "WARMUP":
+                    status = warmup_status
+                    u_str, v_str = "", ""
+                    conf_val = 0
+                    ball_pt = None
+                elif mstate == "LOCKED" and mx is not None and my is not None:
                     status = "detected"
-                    u_val = float(x_pred)
-                    v_val = float(y_pred)
+                    u_val = float(mx)
+                    v_val = float(my)
                     u_str = f"{u_val:.2f}"
                     v_str = f"{v_val:.2f}"
+                    conf_val = 255
                     ball_pt = (int(round(u_val)), int(round(v_val)))
                 else:
+                    # COAST (Kalman extrapolation) and SEARCHING are not raw visual detections
                     status = "missed"
-                    u_str = ""
-                    v_str = ""
+                    u_str, v_str = "", ""
+                    conf_val = 0
                     ball_pt = None
+            else:
+                # 3. Determine 3 frames for TrackNet inference based on stride_mode
+                frame_preprev = None
+                frame_prev = None
+                is_insufficient = False
+
+                if stride_mode == "dynamic":
+                    # Look up dynamically based on timestamps
+                    hist_tuples = [(item[0], item[1]) for item in history_buffer]
+                    indices = find_dynamic_stride_indices(hist_tuples, target_dt_33=1.0 / 30.0)
+                    if indices is None:
+                        is_insufficient = True
+                    else:
+                        pos_preprev, pos_prev = indices
+                        frame_preprev = history_buffer[pos_preprev][2]
+                        frame_prev = history_buffer[pos_prev][2]
+                else:
+                    # Fixed stride mode (e.g. 1, 2, 4)
+                    req_offset_1 = fixed_stride
+                    req_offset_2 = 2 * fixed_stride
+                    if len(history_buffer) <= req_offset_2:
+                        is_insufficient = True
+                    else:
+                        frame_prev = history_buffer[-1 - req_offset_1][2]
+                        frame_preprev = history_buffer[-1 - req_offset_2][2]
+
+                # 4. Perform TrackNet inference or record insufficient frames
+                if is_insufficient:
+                    status = warmup_status  # canonical 'insufficient_frames'
+                    u_str, v_str = "", ""
+                    conf_val = 0
+                    ball_pt = None
+                else:
+                    # We have 3 frames: frame_preprev, frame_prev, current frame
+                    curr_frame = frame
+                    x_pred, y_pred, conf = detector.process_3_frames(
+                        frame_preprev, frame_prev, curr_frame,
+                        orig_size=(width, height)
+                    )
+
+                    conf_val = int(conf)
+                    if x_pred is not None and y_pred is not None and conf_val >= conf_threshold:
+                        status = "detected"
+                        u_val = float(x_pred)
+                        v_val = float(y_pred)
+                        u_str = f"{u_val:.2f}"
+                        v_str = f"{v_val:.2f}"
+                        ball_pt = (int(round(u_val)), int(round(v_val)))
+                    else:
+                        status = "missed"
+                        u_str = ""
+                        v_str = ""
+                        ball_pt = None
 
             # 5. Save structured record
             records.append({
@@ -397,6 +437,11 @@ def parse_args():
     )
     parser.add_argument("--save-vis", default=None, help="Optional output path to save overlaid visualization video.")
     parser.add_argument("--max-frames", type=int, default=None, help="Limit maximum frames to process.")
+    parser.add_argument("--force-grayscale", action="store_true", help="Force RGB/BGR frames to R=G=B gray before TrackNet.")
+    parser.add_argument(
+        "--detector-engine", default="tracknet", choices=["tracknet", "mono"],
+        help="Detection engine: 'tracknet' (default) or 'mono' (MonoBallTracker v2 fallback)."
+    )
     return parser.parse_args()
 
 
@@ -414,7 +459,9 @@ def main():
             detector_version=args.detector_version,
             warmup_status=args.warmup_status,
             save_vis=args.save_vis,
-            max_frames=args.max_frames
+            max_frames=args.max_frames,
+            force_grayscale=args.force_grayscale,
+            detector_engine=args.detector_engine
         )
     except Exception as e:
         logger.error(f"Inference failed with exception: {e}", exc_info=True)
