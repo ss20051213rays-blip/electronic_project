@@ -1,0 +1,237 @@
+{
+  "platform": "Darwin arm64",
+  "cpu_count": 10,
+  "ort_providers": [
+    "CoreMLExecutionProvider",
+    "AzureExecutionProvider",
+    "CPUExecutionProvider"
+  ],
+  "models": {
+    "intra_op_num_threads": 4,
+    "inter_op_num_threads": 1,
+    "provider": "CPUExecutionProvider",
+    "models": [
+      {
+        "name": "tracknet_public_gray_fp32",
+        "path": "TrackNet_Training/exps/public_gray_base/tracknet_public_gray.onnx",
+        "size_mb": 40.9,
+        "full_640x360": {
+          "mean_ms": 1021.2,
+          "median_ms": 1027.73,
+          "p95_ms": 1077.5,
+          "min_ms": 981.96,
+          "max_ms": 1077.5,
+          "input_shape": [
+            1,
+            9,
+            360,
+            640
+          ],
+          "warmup": 2,
+          "runs": 8
+        },
+        "roi_256x256": {
+          "mean_ms": 317.28,
+          "median_ms": 304.94,
+          "p95_ms": 353.84,
+          "min_ms": 302.62,
+          "max_ms": 353.84,
+          "input_shape": [
+            1,
+            9,
+            256,
+            256
+          ],
+          "warmup": 2,
+          "runs": 8
+        },
+        "roi_speedup_vs_full": 3.22
+      },
+      {
+        "name": "tracknet_public_gray_int8",
+        "path": "TrackNet_Training/exps/public_gray_base/tracknet_public_gray_int8.onnx",
+        "size_mb": 10.33,
+        "full_640x360": {
+          "mean_ms": 1460.9,
+          "median_ms": 1457.96,
+          "p95_ms": 1517.19,
+          "min_ms": 1419.21,
+          "max_ms": 1517.19,
+          "input_shape": [
+            1,
+            9,
+            360,
+            640
+          ],
+          "warmup": 2,
+          "runs": 8
+        },
+        "roi_256x256": {
+          "mean_ms": 450.94,
+          "median_ms": 450.92,
+          "p95_ms": 453.92,
+          "min_ms": 448.54,
+          "max_ms": 453.92,
+          "input_shape": [
+            1,
+            9,
+            256,
+            256
+          ],
+          "warmup": 2,
+          "runs": 8
+        },
+        "roi_speedup_vs_full": 3.24
+      }
+    ],
+    "int8_size_reduction_pct": 74.7
+  },
+  "threads": {
+    "model": "tracknet_public_gray.onnx",
+    "input_shape": [
+      1,
+      9,
+      256,
+      256
+    ],
+    "cpu_count": 10,
+    "os_affinity_pinning": false,
+    "rows": [
+      {
+        "intra_op_num_threads": 1,
+        "inter_op_num_threads": 1,
+        "mean_ms": 932.61,
+        "median_ms": 932.14,
+        "p95_ms": 941.66,
+        "min_ms": 924.54,
+        "max_ms": 941.66,
+        "input_shape": [
+          1,
+          9,
+          256,
+          256
+        ],
+        "warmup": 2,
+        "runs": 8
+      },
+      {
+        "intra_op_num_threads": 2,
+        "inter_op_num_threads": 1,
+        "mean_ms": 520.76,
+        "median_ms": 520.13,
+        "p95_ms": 524.32,
+        "min_ms": 519.08,
+        "max_ms": 524.32,
+        "input_shape": [
+          1,
+          9,
+          256,
+          256
+        ],
+        "warmup": 2,
+        "runs": 8
+      },
+      {
+        "intra_op_num_threads": 4,
+        "inter_op_num_threads": 1,
+        "mean_ms": 311.04,
+        "median_ms": 310.81,
+        "p95_ms": 314.05,
+        "min_ms": 307.56,
+        "max_ms": 314.05,
+        "input_shape": [
+          1,
+          9,
+          256,
+          256
+        ],
+        "warmup": 2,
+        "runs": 8
+      },
+      {
+        "intra_op_num_threads": 8,
+        "inter_op_num_threads": 1,
+        "mean_ms": 235.28,
+        "median_ms": 234.84,
+        "p95_ms": 239.94,
+        "min_ms": 229.53,
+        "max_ms": 239.94,
+        "input_shape": [
+          1,
+          9,
+          256,
+          256
+        ],
+        "warmup": 2,
+        "runs": 8
+      }
+    ]
+  },
+  "web_overhead": {
+    "web_mode": "stdlib_http",
+    "includes_mjpeg_video_stream": false,
+    "poll_rate_hz": 30,
+    "note": "Measures 120 FPS MonoBallTracker host CPU% without vs with offline web_ui (1x logical CPU core = 100%; excludes MJPEG camera frame encoding).",
+    "baseline_off": {
+      "frames": 600,
+      "target_fps": 120,
+      "wall_s": 5.001,
+      "achieved_fps": 119.98,
+      "tracker_cpu_s": 10.37,
+      "tracker_cpu_pct": 207.36,
+      "http_polls": 0
+    },
+    "with_web_on": {
+      "frames": 600,
+      "target_fps": 120,
+      "wall_s": 5.001,
+      "achieved_fps": 119.97,
+      "tracker_cpu_s": 10.31,
+      "tracker_cpu_pct": 206.16,
+      "http_polls": 150,
+      "server_cpu_s": 0.1004,
+      "server_cpu_pct": 2.01,
+      "combined_cpu_pct": 208.17
+    },
+    "delta_cpu_pct": 0.81
+  },
+  "val_int8": {
+    "dataset_csv": "TrackNet_Training/datasets/trackNet_public_gray/labels_val.csv",
+    "total_val_samples": 2288,
+    "evaluated_samples": 20,
+    "is_full_validation": false,
+    "subset_note": "evenly strided 20-sample smoke subset (NOT full-val F1)",
+    "fp32": {
+      "samples": 20,
+      "pos_gt": 18,
+      "tp": 18,
+      "fp": 0,
+      "tn": 2,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "mean_tp_err_px": 1.63,
+      "elapsed_s": 24.49
+    },
+    "int8": {
+      "samples": 20,
+      "pos_gt": 18,
+      "tp": 18,
+      "fp": 0,
+      "tn": 2,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "mean_tp_err_px": 1.74,
+      "elapsed_s": 32.77
+    },
+    "fp32_vs_int8_agreement": {
+      "exact_status_or_coord_matches": 18,
+      "both_detected_count": 18,
+      "mean_coord_diff_px": 0.222,
+      "max_coord_diff_px": 2.0
+    }
+  }
+}

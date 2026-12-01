@@ -19,7 +19,6 @@
 电子创新实验/
 ├── README.md                                  # 项目总览与快速入口
 ├── 项目日志.md                                 # 全局工程演进日志（至 Update 69）
-├── 个人待办任务清单.md                          # 人工硬件操作与现场联调清单
 ├── docs/                                      # 【统一文档中心】
 │   ├── 可执行任务清单.md                        # 项目唯一总执行计划（已完成基线 + 阶段 1 → 阶段 8）
 │   ├── hardware/                              # 相机基线、主机硬件规格与性能表
@@ -53,7 +52,6 @@
 | 文档 | 用途 |
 |---|---|
 | [`docs/可执行任务清单.md`](docs/可执行任务清单.md) | 项目唯一总执行计划（已完成基线归档 + 阶段 1 → 阶段 8） |
-| [`个人待办任务清单.md`](个人待办任务清单.md) | 需人工执行的硬件基准、实拍、场地布点与粉印真值操作清单 |
 | [`项目日志.md`](项目日志.md) | 全周期技术决策、排雷与验收台账（Update 1 ~ Update 69） |
 | [`docs/hardware/camera_baseline.txt`](docs/hardware/camera_baseline.txt) | `LRCP V720P` 原生分辨率/帧率能力与 60s 物理取流基线记录表 |
 | [`docs/reports/stage4_trajectory_fitting_report.md`](docs/reports/stage4_trajectory_fitting_report.md) | 阶段 4 三维抛体仿真、重力拟合与重力诊断验收报告 |
