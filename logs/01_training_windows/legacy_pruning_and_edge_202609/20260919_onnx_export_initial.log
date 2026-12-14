@@ -1,0 +1,32 @@
+D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\scripts\export_onnx.py:30: UserWarning: # 'dynamic_axes' is not recommended when dynamo=True, and may lead to 'torch._dynamo.exc.UserError: Constraints violated.' Supply the 'dynamic_shapes' argument instead if export is unsuccessful.
+  torch.onnx.export(
+W0919 17:38:40.629000 11804 Lib\site-packages\torch\onnx\_internal\exporter\_compat.py:133] Setting ONNX exporter to use operator set version 18 because the requested opset_version 12 is a lower version than we have implementations for. Automatic version conversion will be performed, which may not be successful at converting to the requested version. If version conversion is unsuccessful, the opset version of the exported model will be kept at 18. Please consider setting opset_version >=18 to leverage latest ONNX features
+W0919 17:38:44.289000 11804 Lib\site-packages\torch\utils\flop_counter.py:29] triton not found; flop counting will not work for triton kernels
+Loading weights from D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\models\model_best.pt...
+Exporting to ONNX: D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\models\tracknet.onnx...
+[torch.onnx] Obtain model graph for `BallTrackerNet([...]` with `torch.export.export(..., strict=False)`...
+[torch.onnx] Traceback (most recent call last):
+  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\scripts\export_onnx.py", line 52, in <module>
+    export_to_onnx(weights_path, onnx_path)
+  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\scripts\export_onnx.py", line 30, in export_to_onnx
+    torch.onnx.export(
+  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\onnx\__init__.py", line 291, in export
+    return _compat.export_compat(
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\onnx\_internal\exporter\_compat.py", line 161, in export_compat
+    onnx_program = _core.export(
+                   ^^^^^^^^^^^^^
+  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\onnx\_internal\exporter\_flags.py", line 27, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\onnx\_internal\exporter\_core.py", line 1376, in export
+    result = strategy(model, args, kwargs, dynamic_shapes=dynamic_shapes)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\onnx\_internal\exporter\_capture_strategies.py", line 129, in __call__
+    self._success(model)
+  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\onnx\_internal\exporter\_capture_strategies.py", line 253, in _success
+    self._verbose_print(
+  File "D:\Microsoft VS Code\.venv\Lib\site-packages\torch\onnx\_internal\exporter\_capture_strategies.py", line 31, in <lambda>
+    return lambda *args, **kwargs: print("[torch.onnx]", *args, **kwargs)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'gbk' codec can't encode character '\u2705' in position 95: illegal multibyte sequence

@@ -1,0 +1,29 @@
+{
+  "dataset_dir": "/Users/rats/Desktop/大三上/电子创新实验/TrackNet_Training/datasets/raw_public/Dataset",
+  "num_games": 10,
+  "games": [
+    "game1",
+    "game10",
+    "game2",
+    "game3",
+    "game4",
+    "game5",
+    "game6",
+    "game7",
+    "game8",
+    "game9"
+  ],
+  "num_clips": 95,
+  "total_rows": 19835,
+  "visibility_counts": {
+    "1": 17632,
+    "2": 1392,
+    "0": 729,
+    "3": 82
+  },
+  "missing_images": 0,
+  "corrupt_positive_nan_rows": 0,
+  "sampled_resolutions": [
+    "1280x720"
+  ]
+}

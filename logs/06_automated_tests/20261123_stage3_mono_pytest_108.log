@@ -1,0 +1,26 @@
+=== 1. PyTest Suite (108 tests) ===
+........................................................................ [ 63%]
+..........ssssss..........................                               [100%]
+108 passed, 6 skipped in 16.08s
+=== 2. Node.js Frontend Suite (11 tests) ===
+CSV missing coordinate columns
+CSV missing coordinate columns
+
+========================================
+🎉 所有前端算法与渲染管线单元测试全部通过！
+========================================
+=== 3. Markdown Broken Link Scanner (21 files) ===
+Scanned 21 markdown files, broken links: 0
+=== 4. CLI Command Flag Audit in Docs ===
+Bad CLI invocations: ''
+=== 5. Git Ignore & Restored Dirs Audit ===
+EE318_Tennis_Trajectory/.gitignore:43:data/test_clips/*.mp4	EE318_Tennis_Trajectory/data/test_clips/mono_toss_20261123_230021.mp4
+EE318_Tennis_Trajectory/.gitignore:41:data/calibration_images/*.png	EE318_Tennis_Trajectory/data/calibration_images/calib_001.png
+=== 6. Per-image errors & deduplicated model.py Check ===
+Traceback (most recent call last):
+  File "<stdin>", line 7, in <module>
+  File "/Users/rats/Desktop/大三上/电子创新实验/TrackNet_Training/model.py", line 14, in <module>
+    from EE318_Tennis_Trajectory.tracknet_pytorch.model import BallTrackerNet, ConvBlock  # noqa: E402,F401
+  File "/Users/rats/Desktop/大三上/电子创新实验/EE318_Tennis_Trajectory/tracknet_pytorch/model.py", line 1, in <module>
+    import torch.nn as nn
+ModuleNotFoundError: No module named 'torch'

@@ -1,0 +1,59 @@
+# Windows PowerShell History (Filtered for EE318 / TrackNet Project)
+# Source: Windows (DESKTOP-5BA4RG2) %APPDATA%\Microsoft\Windows\PowerShell\PSReadLine\ConsoleHost_history.txt
+# Filter regex: electronic|EE318|TrackNet|start_training|prune_retrain|tracknet_|onnxruntime|nvidia-smi
+# Excluded: unrelated non-project commands
+# Matched commands: 53
+
+& "D:\Microsoft VS Code\.venv\Scripts\python.exe" d:/1sustech/github_projects/electronic/EE318_Tennis_Trajectory/src/tracknet_detector.py
+& "D:\Microsoft VS Code\.venv\Scripts\python.exe" d:/1sustech/github_projects/electronic/EE318_Tennis_Trajectory/run_demo.py
+cd D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory`
+cd EE318_Tennis_Trajectory`
+cd EE318_Tennis_Trajectory`
+cd D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory`
+Start-Process powershell -ArgumentList "-ExecutionPolicy Bypass -File .\start_training.ps1" -Verb RunAs
+.\start_training.ps1
+cd TrackNet_Training`
+.\start_training.ps1
+cd D:\1sustech\github_projects\electronic\TrackNet_Training`
+.\start_training.ps1
+cd D:\1sustech\github_projects\electronic\TrackNet_Training`
+.\start_training.ps1
+.\start_training.ps1
+python main.py --batch_size 2 --num_epochs 100 --exp_id prune_retrain --resume ./exps/prune_retrain/model_last.pt
+.\start_training.ps1--resume
+.\start_training.ps1
+python main.py --batch_size 2 --num_epochs 100 --exp_id prune_retrain --resume ./exps/prune_retrain/model_last.pt
+.\start_training.ps1
+python EE318_Tennis_Trajectory\run_demo.py --video D:\1sustech\github_projects\electronic\tennis_match_test.mp4
+python EE318_Tennis_Trajectory\run_demo.py --video "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\data\Dataset\game1\Clip1\%04d.jpg"
+python EE318_Tennis_Trajectory\run_demo.py --video D:\1sustech\github_projects\electronic\tennis_match_test.mp4
+python EE318_Tennis_Trajectory\run_demo.py --video D:\1sustech\github_projects\electronic\tennis_court_level_match.mp4
+python EE318_Tennis_Trajectory\run_demo.py --video tennis_court_level_match.mp4 --model models/tracknet_full_int8.onnx
+python EE318_Tennis_Trajectory\run_demo.py --video tennis_court_level_match.mp4 --model models/tracknet_full_int8.onnx --skip-frames 10
+python EE318_Tennis_Trajectory\run_demo.py --video "EE318_Tennis_Trajectory\data\Dataset\game1\Clip1\%04d.jpg" --model models/tracknet_full_int8.onnx --skip-frames 10
+python EE318_Tennis_Trajectory\run_demo.py --video tennis_court_level_match.mp4 --model models/tracknet_full_int8.onnx --skip-frames 10
+./TrackNet_Training/start_training.ps1
+python EE318_Tennis_Trajectory\run_demo.py --video tennis_court_level_match.mp4 --model models/tracknet_full_int8.onnx --skip-frames 10
+pip uninstall -y onnxruntime-gpu; pip install onnxruntime
+python EE318_Tennis_Trajectory\run_demo.py --video tennis_court_level_match.mp4 --model models/tracknet_full_int8.onnx --skip-frames 2
+./TrackNet_Training/start_training.ps1
+$env:CUDA_VISIBLE_DEVICES="-1"; python EE318_Tennis_Trajectory\run_demo.py --video tennis_court_level_match.mp4 --model models/tracknet_pruned_struct.pt --skip-frames 2
+$env:CUDA_VISIBLE_DEVICES="-1"; python EE318_Tennis_Trajectory\run_demo.py --video tennis_court_level_match.mp4 --model models/tracknet_pruned_struct.pt --skip-frames 2
+$env:CUDA_VISIBLE_DEVICES="-1"; python EE318_Tennis_Trajectory\run_demo.py --video tennis_court_level_match.mp4 --model EE318_Tennis_Trajectory\models\tracknet_full_int8.onnx --skip-frames 2
+$env:CUDA_VISIBLE_DEVICES="-1"; python EE318_Tennis_Trajectory\run_demo.py --video tennis_court_level_match.mp4 --model EE318_Tennis_Trajectory\models\tracknet_full_int8.onnx --skip-frames 2
+$env:CUDA_VISIBLE_DEVICES="-1"; python EE318_Tennis_Trajectory\run_demo.py --video tennis_court_level_match.mp4 --model models/tracknet_full_int8.onnx --skip-frames 2
+$env:CUDA_VISIBLE_DEVICES="-1"; python EE318_Tennis_Trajectory\run_demo.py --video "EE318_Tennis_Trajectory/data/Dataset/game1/Clip1/%04d.jpg" --model models/tracknet_full_int8.onnx --skip-frames 2
+python EE318_Tennis_Trajectory\run_demo.py --video tennis_court_level_match.mp4 --model models/tracknet_full.pt --skip-frames 0
+python EE318_Tennis_Trajectory\run_demo.py --video tennis_court_level_match.mp4 --model models/tracknet_full.pt --skip-frames 0
+$env:CUDA_VISIBLE_DEVICES="-1"; python -u EE318_Tennis_Trajectory\run_demo.py --video tennis_court_level_match.mp4 --model models/tracknet_full_int8.onnx --skip-frames 2
+$env:CUDA_VISIBLE_DEVICES="-1"; python -u EE318_Tennis_Trajectory\run_demo.py --video tennis_court_level_match.mp4 --model models/tracknet_full_int8.onnx
+$env:CUDA_VISIBLE_DEVICES="-1"; python -u EE318_Tennis_Trajectory\run_demo.py --video tennis_court_level_match.mp4 --model models/tracknet_full_int8.onnx --max-fps 0
+$env:CUDA_VISIBLE_DEVICES="-1"; python EE318_Tennis_Trajectory\run_demo.py --video tennis_court_level_match.mp4 --model models/tracknet_full_int8.onnx
+$env:CUDA_VISIBLE_DEVICES="-1"; python EE318_Tennis_Trajectory\run_demo.py --video tennis_court_level_match.mp4 --model models/tracknet_full_int8.onnx
+$env:CUDA_VISIBLE_DEVICES="-1"; python EE318_Tennis_Trajectory\run_demo.py --video tennis_court_level_match.mp4 --model models/tracknet_full_int8.onnx
+$env:CUDA_VISIBLE_DEVICES="-1"; python EE318_Tennis_Trajectory\run_demo.py --video "EE318_Tennis_Trajectory\data\Dataset\game1\Clip1\%04d.jpg" --model "EE318_Tennis_Trajectory\models\tracknet_full_int8.onnx"
+$env:CUDA_VISIBLE_DEVICES="-1"; python EE318_Tennis_Trajectory\run_demo.py --video "EE318_Tennis_Trajectory\data\Dataset\game1\Clip1\%04d.jpg" --model "models\tracknet_full_int8.onnx"
+$env:CUDA_VISIBLE_DEVICES="-1"; python EE318_Tennis_Trajectory\run_demo.py --video "EE318_Tennis_Trajectory\data\Dataset\game1\Clip1\%04d.jpg" --model "models\tracknet_full_int8.onnx"
+$env:CUDA_VISIBLE_DEVICES="-1"; python EE318_Tennis_Trajectory\run_demo.py --video "EE318_Tennis_Trajectory\data\Dataset\game1\Clip1\%04d.jpg" --model "models\tracknet_full_int8.onnx"
+$env:CUDA_VISIBLE_DEVICES="-1"; python EE318_Tennis_Trajectory\run_demo.py --video "EE318_Tennis_Trajectory\data\Dataset\game1\Clip1\%04d.jpg" --model "models\tracknet_full_int8.onnx"
+nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader

@@ -1,0 +1,82 @@
+Page size: 210.0 x 297.0 mm
+Inline shapes: 7
+  shape[0]: 15.00 x 15.00 cm
+  shape[1]: 15.00 x 15.00 cm
+  shape[2]: 15.00 x 15.00 cm
+  shape[3]: 15.00 x 15.00 cm
+  shape[4]: 15.00 x 15.00 cm
+  shape[5]: 15.00 x 15.00 cm
+  shape[6]: 12.00 x 12.00 cm
+Tables: 2
+DOCX verification PASS
+usage: verify_extrinsic_stage3.py [-h] [--config-dir CONFIG_DIR] --gt-xz X_GT
+                                  Z_GT [--pixel U V] [--input INPUT]
+                                  [--position POSITION]
+                                  [--record-json RECORD_JSON]
+
+Verify Stage 3 extrinsic calibration on independent ground target #V1.
+
+optional arguments:
+  -h, --help            show this help message and exit
+  --config-dir CONFIG_DIR
+                        Calibration config directory (default:
+                        EE318_Tennis_Trajectory/config)
+  --gt-xz X_GT Z_GT     Measured ground world coordinates (X_w, Z_w) of #V1 in
+                        meters
+  --pixel U V           Observed image pixel (u, v) of #V1 center. If omitted,
+                        interactively pick from --input.
+  --input INPUT         Camera index or image path used when --pixel is
+                        omitted (default: 0)
+  --position POSITION   Optional camera station label (e.g., A, B, C) to save
+                        record JSON
+  --record-json RECORD_JSON
+                        Output JSON file for recorded positions
+Synthetic V1 check: 6.2803698347351e-14 cm, gate: True
+........................................................................ [ 55%]
+.............FFF..ssssss.................................                [100%]
+=================================== FAILURES ===================================
+_______ test_streak_decoder_dynamic_threshold_centroid_and_collinearity ________
+
+    def test_streak_decoder_dynamic_threshold_centroid_and_collinearity():
+        dec = StreakMomentDecoder(base_thresh=100.0, min_thresh=45.0, v_ref=300.0, kappa_v=40.0)
+        assert math.isclose(dec.compute_dynamic_threshold(0.0), 100.0, abs_tol=1e-9)
+        assert math.isclose(dec.compute_dynamic_threshold(300.0), 60.0, abs_tol=1e-9)
+        assert math.isclose(dec.compute_dynamic_threshold(900.0), 45.0, abs_tol=1e-9)
+    
+        # Low-peak (78 < 100) elongated 22px streak at 30 deg: clean & noisy comparison vs minMaxLoc
+        rng = np.random.default_rng(123)
+        true_center = (180.35, 110.65)
+        hm_clean = _render_synthetic_streak((240, 320), true_center, angle_deg=30.0, length_px=22.0, peak=78.0)
+    
+        # Aligned velocity vector at 30 deg (mag 250 px/s -> tau_dyn ~ 66.7)
+        vel_aligned = (250.0 * math.cos(math.radians(30.0)), 250.0 * math.sin(math.radians(30.0)))
+        res_clean = dec.decode(hm_clean, velocity_px=vel_aligned)
+        assert res_clean.accepted
+        assert math.hypot(res_clean.center[0] - true_center[0], res_clean.center[1] - true_center[1]) < 0.10
+    
+        moment_errs = []
+        peak_errs = []
+        for s in range(15):
+>           hm_noisy = np.clip(hm_clean + rng.normal(0.0, 6.0, size=hm_clean.shape), 0.0, 255.0)
+E           assert 0.5249045317122712 < 0.35
+
+tests/test_stage6_extensions.py:293: AssertionError
+_____ test_court_geometry_filter_slab_aabb_ground_ray_dist_and_calib_gate ______
+
+>   ???
+E   AssertionError: assert not True
+E    +  where True = GeometryValidationResult(valid=True, reason='Valid', degraded=False, d_w=array([-0.02414682,  0.48293649,  0.87532239]), s_enter=0.0, s_exit=10.767461399977249, s_ground=-5.797863830756969, d_perp=None, s_proj=None).valid
+
+tests/test_stage6_extensions.py:342: AssertionError
+________________ test_stage6_ablation_50_trajectories_gate_g2a _________________
+
+>   ???
+E   AssertionError: Gate G2-a failed: {'E1_far_recall_gain_ge_12pct': True, 'E2_fragmentation_lt_5pct': False, 'E3_jitter_std_lt_1_5px': False, 'E3_jitter_reduction_ge_70pct': False, 'E4_fp_rejection_ge_98pct': False, 'E4_fragmentation_zero': False, 'E4_rmse_3d_le_0_08m': False, 'E4_rmse_landing_le_0_15m': False} | summary={'E0': {'config': 'E0', 'num_trajectories': 50, 'recall': 0.27588555858310626, 'far_ball_recall': 0.1423948220064725, 'precision': 0.46875, 'fp_rejection_rate': 0.4375, 'fragmentation_rate': 0.94, 'high_speed_jitter_std_px': 1.1778840339529528, 'rmse_3d_m': 17.648073608282925, 'rmse_landing_m': 21.846274979787434, 'mean_lead_time_s': 0.0, 'fit_success_count': 6}, 'E1': {'config': 'E1', 'num_trajectories': 50, 'recall': 0.4318801089918256, 'far_ball_recall': 0.33225458468176916, 'precision': 0.5998107852412489, 'fp_rejection_rate': 0.47125, 'fragmentation_rate': 0.74, 'high_speed_jitter_std_px': 0.7150207906471469, 'rmse_3d_m': 11.309086678668669, 'rmse_landing_m': 15.465233943291071, 'mean_lead_time_s': 0.0, 'fit_success_count': 11}, 'E2': {'config': 'E2', 'num_trajectories': 50, 'recall': 0.20367847411444143, 'far_ball_recall': 0.11758360302049622, 'precision': 0.4799357945425361, 'fp_rejection_rate': 0.6024539877300613, 'fragmentation_rate': 0.9, 'high_speed_jitter_std_px': 0.9124165811495683, 'rmse_3d_m': 19.147590093311965, 'rmse_landing_m': 21.50761468582892, 'mean_lead_time_s': 0.0, 'fit_success_count': 5}, 'E3': {'config': 'E3', 'num_trajectories': 50, 'recall': 0.14032697547683923, 'far_ball_recall': 0.05285868392664509, 'precision': 0.3360522022838499, 'fp_rejection_rate': 0.5, 'fragmentation_rate': 0.8, 'high_speed_jitter_std_px': 1.6047301769750066, 'rmse_3d_m': 25.515471212942135, 'rmse_landing_m': 34.43012402214924, 'mean_lead_time_s': 0.0, 'fit_success_count': 3}, 'E4': {'config': 'E4', 'num_trajectories': 50, 'recall': 0.14305177111716622, 'far_ball_recall': 0.05717367853290183, 'precision': 0.3431372549019608, 'fp_rejection_rate': 0.5067484662576687, 'fragmentation_rate': 0.78, 'high_speed_jitter_std_px': 1.2058291825698264, 'rmse_3d_m': 14.11394490629118, 'rmse_landing_m': 20.384218293746226, 'mean_lead_time_s': 0.0, 'fit_success_count': 1}}
+E   assert False
+
+tests/test_stage6_extensions.py:383: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_stage6_extensions.py::test_streak_decoder_dynamic_threshold_centroid_and_collinearity
+FAILED tests/test_stage6_extensions.py::test_court_geometry_filter_slab_aabb_ground_ray_dist_and_calib_gate
+FAILED tests/test_stage6_extensions.py::test_stage6_ablation_50_trajectories_gate_g2a
+3 failed, 120 passed, 6 skipped in 57.14s

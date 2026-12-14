@@ -1,0 +1,23 @@
+Created At: 2026-11-24T19:46:32+08:00
+Completed At: 2026-11-24T19:46:54+08:00
+Command exited with code 0.
+
+Command output:
+[auto_label] mono_toss_20261123_230021.mp4: total=886, LOCKED=229, COAST_excluded=73, clips=1
+[auto_label] Summary saved to /tmp/auto_label_smoke/auto_label_summary.json
+[
+  {
+    "video": "EE318_Tennis_Trajectory/data/test_clips/mono_toss_20261123_230021.mp4",
+    "timestamp_csv": null,
+    "measured_fps": 60.0,
+    "stride": 2,
+    "total_frames": 886,
+    "locked_frames": 229,
+    "coast_excluded_frames": 73,
+    "warmup_excluded_frames": 20,
+    "searching_neg_frames": 564,
+    "exported_clips": [
+      "clip_mono_toss_20261123_230021_p0"
+    ]
+  }
+]

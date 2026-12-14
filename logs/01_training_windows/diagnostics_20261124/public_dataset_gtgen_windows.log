@@ -1,0 +1,5 @@
+[extract] Extracting D:\EE318_Stage2\TrackNet_Training\datasets\raw_public\Dataset.zip -> D:\EE318_Stage2\TrackNet_Training\datasets\raw_public ...
+[extract] Resolved dataset root: D:\EE318_Stage2\TrackNet_Training\datasets\raw_public\Dataset
+[audit] Report written to D:\EE318_Stage2\TrackNet_Training\datasets\raw_public\audit_report.json
+[audit] Summary: games=10, clips=95, rows=19835, missing_imgs=0, res=['1280x720']
+[generate-gt] Summary: {'total_clips': 95, 'train_clips': 81, 'val_clips': 14, 'generated_gts': 19835, 'skipped_existing_gts': 0, 'excluded_negative_vis': 0, 'missing_images': 0, 'train_samples': 17357, 'val_samples': 2288}

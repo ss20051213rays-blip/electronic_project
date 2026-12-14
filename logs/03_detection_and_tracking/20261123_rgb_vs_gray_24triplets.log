@@ -1,0 +1,29 @@
+Frames 81..104 (24 triplets):
+  Color hits: 20/24 | mean conf: 193.0
+  Gray  hits: 15/24 | mean conf: 143.7
+  Overlap dist: median=0.00px, mean=1.37px, max=4.24px
+  F 81: COLOR ( 750,855) c=242 | GRAY ( 750,855) c=242 | d=0.0px
+  F 82: COLOR ( 750,879) c=242 | GRAY MISS       c=  0 | -
+  F 83: COLOR ( 747,915) c=220 | GRAY MISS       c=  0 | -
+  F 84: COLOR MISS       c= 56 | GRAY MISS       c=  0 | -
+  F 85: COLOR ( 750,867) c=220 | GRAY ( 753,870) c=220 | d=4.2px
+  F 86: COLOR ( 750,846) c=220 | GRAY ( 747,849) c=220 | d=4.2px
+  F 87: COLOR ( 747,825) c=242 | GRAY ( 747,825) c=220 | d=0.0px
+  F 88: COLOR ( 714,459) c=220 | GRAY ( 714,459) c=220 | d=0.0px
+  F 89: COLOR ( 744,786) c=220 | GRAY ( 744,789) c=242 | d=3.0px
+  F 90: COLOR ( 744,771) c=242 | GRAY ( 744,768) c=220 | d=3.0px
+  F 91: COLOR ( 741,756) c=242 | GRAY ( 741,756) c=220 | d=0.0px
+  F 92: COLOR ( 741,735) c=220 | GRAY ( 744,735) c=220 | d=3.0px
+  F 93: COLOR ( 741,723) c=242 | GRAY ( 741,723) c=242 | d=0.0px
+  F 94: COLOR ( 741,705) c=220 | GRAY ( 741,705) c=220 | d=0.0px
+  F 95: COLOR ( 741,696) c=242 | GRAY MISS       c= 51 | -
+  F 96: COLOR ( 738,681) c=242 | GRAY ( 738,681) c=220 | d=0.0px
+  F 97: COLOR ( 738,669) c=220 | GRAY ( 738,672) c=220 | d=3.0px
+  F 98: COLOR ( 738,657) c=220 | GRAY ( 738,657) c=220 | d=0.0px
+  F 99: COLOR ( 738,648) c=220 | GRAY ( 738,648) c=220 | d=0.0px
+  F100: COLOR ( 834,558) c=220 | GRAY MISS       c= 31 | -
+  F101: COLOR ( 732,636) c=220 | GRAY MISS       c=  0 | -
+  F102: COLOR MISS       c=  0 | GRAY MISS       c=  0 | -
+  F103: COLOR MISS       c=  0 | GRAY MISS       c=  0 | -
+  F104: COLOR MISS       c=  0 | GRAY MISS       c=  0 | -
+Saved images successfully.

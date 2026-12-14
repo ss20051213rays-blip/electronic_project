@@ -1,0 +1,43 @@
+=== 1. macOS system_profiler Camera Probe ===
+Created At: 2026-11-23T22:23:24+08:00
+Completed At: 2026-11-23T22:23:26+08:00
+Command exited with code 1.
+
+Command output:
+Camera:
+
+    LRCP V720P:
+
+      Model ID: UVC Camera VendorID_3034 ProductID_33077
+      Unique ID: [REDACTED]
+
+    MacBook Air相机:
+
+      Model ID: MacBook Air相机
+      Unique ID: [REDACTED]
+
+=== 2. AVFoundation Native Format & FPS Enumeration ===
+Created At: 2026-11-23T22:27:22+08:00
+Completed At: 2026-11-23T22:27:25+08:00
+Command exited with code 0.
+
+Command output:
+Device: LRCP V720P
+  160x120 @ 210-210 FPS
+  320x240 @ 210-210 FPS
+  352x288 @ 210-210 FPS
+  640x400 @ 210-210 FPS
+  800x600 @ 120-120 FPS
+  1024x768 @ 120-120 FPS
+  1280x720 @ 120-120 FPS
+  1280x800 @ 120-120 FPS
+Device: MacBook Air相机
+-e:10:17: warning: initialization of immutable value 'codec' was never used; consider replacing with assignment to '_' or removing it [#NoUsage]
+ 9 |         for f in d.formats {
+10 |             let desc = CMVideoFormatDescriptionGetDimensions(f.formatDescription)
+11 |             let codec = CMFormatDescriptionGetMediaSubType(f.formatDescription)
+   |                 `- warning: initialization of immutable value 'codec' was never used; consider replacing with assignment to '_' or removing it [#NoUsage]
+12 |             let fps = f.videoSupportedFrameRateRanges.map { "\(Int($0.minFrameRate))-\(Int($0.maxFrameRate))" }.joined(separator: ",")
+13 |             let line = "  \(desc.width)x\(desc.height) @ \(fps) FPS"
+
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>

@@ -1,0 +1,19 @@
+PARAM conv1.block.0.weight: shape=(64, 9, 3, 3) mean=-0.0031 std=0.0435 max=0.5298
+PARAM conv1.block.2.running_mean: shape=(64,) mean=0.0814 std=0.1055 max=0.3435
+PARAM conv18.block.0.weight: shape=(256, 64, 3, 3) mean=0.0023 std=0.0290 max=0.1486
+PARAM conv18.block.2.running_mean: shape=(256,) mean=0.2832 std=0.2153 max=1.5354
+mode = val, samples = 2288, grayscale = True, augment = False
+mode = train, samples = 17357, grayscale = True, augment = True
+mode = train, samples = 17357, grayscale = True, augment = False
+SAMPLE 0: vis=1 label=(573.0,110.0) gt_peak=(572.0, 110.0) pred_peak=(572.0, 110.0) | nonzero(>10): gt=52 pred=53 | max: gt=242 pred=242
+SAMPLE 1: vis=1 label=(573.0,101.0) gt_peak=(572.0, 100.0) pred_peak=(572.0, 100.0) | nonzero(>10): gt=52 pred=52 | max: gt=242 pred=220
+SAMPLE 2: vis=2 label=(575.0,91.0) gt_peak=(574.0, 90.0) pred_peak=(574.0, 90.0) | nonzero(>10): gt=52 pred=53 | max: gt=242 pred=242
+SAMPLE 3: vis=2 label=(576.0,82.0) gt_peak=(576.0, 82.0) pred_peak=(576.0, 82.0) | nonzero(>10): gt=52 pred=53 | max: gt=242 pred=242
+BASE_EVAL_FP32: (0.0010818435650435277, 0.9546925566343042, 0.9276729559748428, 0.9409888357256778, 1.5585672277253775)
+BASE_EVAL_BF16: (0.0010820188792422414, 0.9611650485436893, 0.9339622641509434, 0.9473684210526316, 1.592098552491464)
+PROBE adamw_1e-4_bf16_aug              | tr_loss=0.00160 | val_loss=0.00140 P=0.889 R=0.802 F1=0.8430 err=2.64px
+PROBE adamw_1e-4_fp32_noaug            | tr_loss=0.00130 | val_loss=0.00135 P=0.920 R=0.865 F1=0.8914 err=2.16px
+PROBE adamw_1e-5_fp32_noaug            | tr_loss=0.00104 | val_loss=0.00106 P=0.958 R=0.940 F1=0.9494 err=1.85px
+PROBE adadelta_0.5_fp32_noaug          | tr_loss=0.00100 | val_loss=0.00103 P=0.977 R=0.950 F1=0.9633 err=1.69px
+PROBE adadelta_0.5_fp32_aug_fBN        | tr_loss=0.00166 | val_loss=0.00130 P=0.882 R=0.846 F1=0.8636 err=2.74px
+PROBE adamw_1e-5_bf16_aug_fBN          | tr_loss=0.00157 | val_loss=0.00123 P=0.889 R=0.852 F1=0.8700 err=2.86px

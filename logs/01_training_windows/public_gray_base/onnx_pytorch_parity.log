@@ -1,0 +1,14 @@
+Created At: 2026-11-25T12:59:44+08:00
+Completed At: 2026-11-25T12:59:50+08:00
+Command exited with code 0.
+
+Command output:
+CPU_PT vs CPU_ONNX max_abs_diff: 2.574920654296875e-05
+
+GPU_PT vs CPU_ONNX max_abs_diff: 0.02704143524169922
+
+CPU_PT     -> xy=(540.0, 544.0) max_conf=242
+
+GPU_PT     -> xy=(540.0, 544.0) max_conf=242
+
+CPU_ONNX   -> xy=(540.0, 544.0) max_conf=242

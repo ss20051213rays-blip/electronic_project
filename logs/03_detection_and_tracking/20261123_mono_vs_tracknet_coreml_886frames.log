@@ -1,0 +1,7 @@
+Loaded 886 frames, shape=(720, 1280, 3)
+[Scheme 1 Mono] Detected 478/866 frames, avg 2.45 ms/frame
+[Info] Loading ONNX model from models/tracknet_full.onnx for hardware acceleration.
+2026-11-23 23:01:19.937845 [W:onnxruntime:, coreml_execution_provider.cc:107 GetCapability] CoreMLExecutionProvider::GetCapability, number of partitions supported by CoreML: 20 number of nodes in the graph: 63 number of nodes supported by CoreML: 25
+[Info] ONNX Runtime active providers: ['CoreMLExecutionProvider', 'CPUExecutionProvider']
+[Scheme 2 TrackNet CoreML stride=1] sampled=60, hits(>=100)=3, hits(>=50)=3, max_conf=220, avg=1326.5 ms/frame
+[Scheme 2 TrackNet CoreML stride=3] sampled=60, hits(>=100)=0, hits(>=50)=0, max_conf=0, avg=1382.7 ms/frame

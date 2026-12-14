@@ -1,0 +1,11 @@
+[Info] Loading ONNX model from /Users/rats/Desktop/大三上/电子创新实验/EE318_Tennis_Trajectory/models/tracknet_full.onnx for hardware acceleration.
+[Info] Loading ONNX model from /Users/rats/Desktop/大三上/电子创新实验/EE318_Tennis_Trajectory/models/tracknet_full_int8.onnx for hardware acceleration.
+
+=== CPU Latency Benchmark ===
+  MonoBallTracker_v2         | 1280x720_gray          | mean=  1.831 ms | median=  1.766 ms | p95=  2.121 ms | 546.1 FPS
+  tracknet_full.onnx         | full_640x360           | mean=1139.44 ms | median=1138.74 ms | p95=1146.19 ms | 0.88 FPS
+  tracknet_full.onnx         | roi_crop_256x256       | mean= 351.68 ms | median= 350.25 ms | p95= 357.13 ms | 2.84 FPS
+  tracknet_full.onnx         | roi_384x216_to_640x360 | mean=1183.45 ms | median=1173.18 ms | p95= 1211.4 ms | 0.84 FPS
+  tracknet_full_int8.onnx    | full_640x360           | mean=1590.66 ms | median=1588.23 ms | p95=1637.49 ms | 0.63 FPS
+  tracknet_full_int8.onnx    | roi_crop_256x256       | mean= 508.38 ms | median= 502.97 ms | p95= 530.85 ms | 1.97 FPS
+  tracknet_full_int8.onnx    | roi_384x216_to_640x360 | mean=1545.55 ms | median=1543.51 ms | p95=1551.53 ms | 0.65 FPS

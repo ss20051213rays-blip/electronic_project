@@ -1,0 +1,4 @@
+CMP | video=court_match  | model=tracknet_full      | total=60 | detected=21 | mean_det_conf=232.6 | mean_valid_conf=86.2
+CMP | video=court_match  | model=public_gray_base   | total=60 | detected=19 | mean_det_conf=237.4 | mean_valid_conf=82.2
+CMP | video=mono_toss    | model=tracknet_full      | total=60 | detected=0 | mean_det_conf=0.0 | mean_valid_conf=0.5
+CMP | video=mono_toss    | model=public_gray_base   | total=60 | detected=0 | mean_det_conf=0.0 | mean_valid_conf=0

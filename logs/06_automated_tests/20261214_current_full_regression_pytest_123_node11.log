@@ -1,0 +1,175 @@
+=== Date (UTC/Local): 2026-12-14T12:31:10Z / 2026-12-14 20:31:10 +0800 ===
+=== Python & Node versions ===
+Python 3.9.25
+v24.18.0
+
+=== 1. PyTest Suite (pytest -v) ===
+============================= test session starts ==============================
+platform darwin -- Python 3.9.25, pytest-8.4.2, pluggy-1.6.0 -- /Users/rats/miniconda3/envs/tennis/bin/python3.9
+cachedir: .pytest_cache
+rootdir: /Users/rats/Desktop/大三上/电子创新实验
+collecting ... collected 129 items
+
+tests/test_mono_tracker_and_calib.py::test_parabolic_kalman_2d_predict_and_update PASSED [  0%]
+tests/test_mono_tracker_and_calib.py::test_detect_ball_candidates_supports_far_court_small_ball_and_excludes_person PASSED [  1%]
+tests/test_mono_tracker_and_calib.py::test_mono_ball_tracker_rejects_stationary_flicker_and_tracks_moving_ball PASSED [  2%]
+tests/test_mono_tracker_and_calib.py::test_save_intrinsics_persists_per_image_errors PASSED [  3%]
+tests/test_mono_tracker_and_calib.py::test_capture_calib_images_corner_detectors_on_synthetic_board PASSED [  3%]
+tests/test_stage1_baseline.py::test_field_layout_loading PASSED          [  4%]
+tests/test_stage1_baseline.py::test_field_layout_legacy_fallback PASSED  [  5%]
+tests/test_stage1_baseline.py::test_marker_yaw_rotation_corners PASSED   [  6%]
+tests/test_stage1_baseline.py::test_atomic_write_intrinsics_and_extrinsics PASSED [  6%]
+tests/test_stage1_baseline.py::test_atomic_write_crash_resilience PASSED [  7%]
+tests/test_stage1_baseline.py::test_aruco_detector_and_ids_flatten PASSED [  8%]
+tests/test_stage1_baseline.py::test_ids_flatten_handles_diverse_shapes PASSED [  9%]
+tests/test_stage1_baseline.py::test_extrinsic_pnp_4_corners_accuracy_and_height PASSED [ 10%]
+tests/test_stage1_baseline.py::test_extrinsic_health_check_insufficient_markers PASSED [ 10%]
+tests/test_stage1_baseline.py::test_check_non_collinear_comprehensive PASSED [ 11%]
+tests/test_stage1_baseline.py::test_extrinsic_health_check_inverted_camera_rejected PASSED [ 12%]
+tests/test_stage1_baseline.py::test_extrinsic_health_check_height_bounds_low_rejected PASSED [ 13%]
+tests/test_stage1_baseline.py::test_extrinsic_health_check_height_bounds_high_rejected PASSED [ 13%]
+tests/test_stage1_baseline.py::test_extrinsic_partial_occlusion_and_outliers PASSED [ 14%]
+tests/test_stage1_baseline.py::test_extrinsic_unknown_marker_ids_filtered PASSED [ 15%]
+tests/test_stage1_baseline.py::test_camera_capture_streaming_and_monotonic_timestamps PASSED [ 16%]
+tests/test_stage1_baseline.py::test_camera_capture_dropped_frames_tracking PASSED [ 17%]
+tests/test_stage1_baseline.py::test_camera_capture_context_manager_and_safe_exit PASSED [ 17%]
+tests/test_stage1_baseline.py::test_camera_capture_rapid_start_stop PASSED [ 18%]
+tests/test_stage1_baseline.py::test_tracknet_detector_no_unused_queue PASSED [ 19%]
+tests/test_stage1_baseline.py::test_tracknet_detector_process_3_frames PASSED [ 20%]
+tests/test_stage1_baseline.py::test_run_demo_cleanup PASSED              [ 20%]
+tests/test_stage1_baseline.py::test_concurrency_stress_exit_multi_cycles PASSED [ 21%]
+tests/test_stage1_baseline.py::test_end_to_end_pipeline_integration PASSED [ 22%]
+tests/test_stage1_baseline.py::test_camera_capture_streaming_jitter_analysis PASSED [ 23%]
+tests/test_stage2_data_pipeline.py::test_record_session_argument_parsing PASSED [ 24%]
+tests/test_stage2_data_pipeline.py::test_infer_offline_argument_parsing PASSED [ 24%]
+tests/test_stage2_data_pipeline.py::test_hardware_parameter_probe_on_video_source PASSED [ 25%]
+tests/test_stage2_data_pipeline.py::test_hardware_parameter_probe_with_mocked_camera PASSED [ 26%]
+tests/test_stage2_data_pipeline.py::test_hardware_parameter_probe_unopened_device PASSED [ 27%]
+tests/test_stage2_data_pipeline.py::test_record_session_full_pipeline_and_metadata_schema PASSED [ 27%]
+tests/test_stage2_data_pipeline.py::test_timestamp_csv_monotonicity_and_dt_ms PASSED [ 28%]
+tests/test_stage2_data_pipeline.py::test_offline_inference_csv_schema_and_row_count PASSED [ 29%]
+tests/test_stage2_data_pipeline.py::test_offline_inference_warmup_frames_handling PASSED [ 30%]
+tests/test_stage2_data_pipeline.py::test_offline_inference_status_taxonomy PASSED [ 31%]
+tests/test_stage2_data_pipeline.py::test_offline_inference_physical_timestamp_alignment PASSED [ 31%]
+tests/test_stage2_data_pipeline.py::test_dynamic_striding_selection PASSED [ 32%]
+tests/test_stage2_data_pipeline.py::test_dynamic_striding_with_jitter PASSED [ 33%]
+tests/test_stage2_data_pipeline.py::test_dynamic_stride_ball_tracking_stability_multi_fps PASSED [ 34%]
+tests/test_stage2_data_pipeline.py::test_record_session_60s_continuous_stress_and_monotonicity PASSED [ 34%]
+tests/test_stage2_data_pipeline.py::test_60s_recording_playback_inference_roundtrip PASSED [ 35%]
+tests/test_stage2_data_pipeline.py::test_real_tracknet_onnx_model_execution PASSED [ 36%]
+tests/test_stage2_data_pipeline.py::test_camera_capture_hardware_timestamp_integration PASSED [ 37%]
+tests/test_stage4_trajectory_fitting.py::test_projection_consistency_manual_vs_cv2[dist_coeffs0] PASSED [ 37%]
+tests/test_stage4_trajectory_fitting.py::test_projection_consistency_manual_vs_cv2[dist_coeffs1] PASSED [ 38%]
+tests/test_stage4_trajectory_fitting.py::test_projection_consistency_manual_vs_cv2[dist_coeffs2] PASSED [ 39%]
+tests/test_stage4_trajectory_fitting.py::test_pixel_to_ray_roundtrip_precision_with_distortion PASSED [ 40%]
+tests/test_stage4_trajectory_fitting.py::test_camera_from_look_at_right_handed_and_upright PASSED [ 41%]
+tests/test_stage4_trajectory_fitting.py::test_camera_from_calibration_manager_integration PASSED [ 41%]
+tests/test_stage4_trajectory_fitting.py::test_ray_ground_intersection PASSED [ 42%]
+tests/test_stage4_trajectory_fitting.py::test_noiseless_fit_landing_error_below_1mm_all_viewpoints[side_elevated] PASSED [ 43%]
+tests/test_stage4_trajectory_fitting.py::test_noiseless_fit_landing_error_below_1mm_all_viewpoints[baseline_elevated] PASSED [ 44%]
+tests/test_stage4_trajectory_fitting.py::test_noiseless_fit_landing_error_below_1mm_all_viewpoints[corner_oblique] PASSED [ 44%]
+tests/test_stage4_trajectory_fitting.py::test_noiseless_fit_landing_error_below_1mm_all_viewpoints[high_angle] PASSED [ 45%]
+tests/test_stage4_trajectory_fitting.py::test_noiseless_fit_pure_ray_mode_without_camera_model PASSED [ 46%]
+tests/test_stage4_trajectory_fitting.py::test_noiseless_fit_large_epoch_timestamps_and_anisotropic_camera PASSED [ 47%]
+tests/test_stage4_trajectory_fitting.py::test_noiseless_and_noisy_radial_coplanar_motion_toward_camera PASSED [ 48%]
+tests/test_stage4_trajectory_fitting.py::test_observation_duration_sweep_error_and_uncertainty_decrease PASSED [ 48%]
+tests/test_stage4_trajectory_fitting.py::test_pixel_noise_monotonic_error_trend PASSED [ 49%]
+tests/test_stage4_trajectory_fitting.py::test_covariance_and_95_ellipse_monte_carlo_calibration PASSED [ 50%]
+tests/test_stage4_trajectory_fitting.py::test_dropout_and_consecutive_occlusion_robustness PASSED [ 51%]
+tests/test_stage4_trajectory_fitting.py::test_timestamp_jitter_monotonic_degradation PASSED [ 51%]
+tests/test_stage4_trajectory_fitting.py::test_reject_insufficient_observations PASSED [ 52%]
+tests/test_stage4_trajectory_fitting.py::test_reject_insufficient_time_span PASSED [ 53%]
+tests/test_stage4_trajectory_fitting.py::test_reject_degenerate_stationary_rays PASSED [ 54%]
+tests/test_stage4_trajectory_fitting.py::test_reject_degenerate_overhead_gravity_collinear PASSED [ 55%]
+tests/test_stage4_trajectory_fitting.py::test_reject_nan_and_corrupted_observations PASSED [ 55%]
+tests/test_stage4_trajectory_fitting.py::test_reject_no_ground_intersection PASSED [ 56%]
+tests/test_stage4_trajectory_fitting.py::test_gravity_diagnostic_height_anchor_nominal PASSED [ 57%]
+tests/test_stage4_trajectory_fitting.py::test_gravity_diagnostic_known_landing_xz_nominal PASSED [ 58%]
+tests/test_stage4_trajectory_fitting.py::test_gravity_diagnostic_multicamera_no_anchor PASSED [ 58%]
+tests/test_stage4_trajectory_fitting.py::test_gravity_diagnostic_static_unanchored_returns_scale_ambiguous PASSED [ 59%]
+tests/test_stage4_trajectory_fitting.py::test_gravity_diagnostic_detects_time_and_scale_errors PASSED [ 60%]
+tests/test_stage4_trajectory_fitting.py::test_stage2_csv_end_to_end_fit PASSED [ 61%]
+tests/test_stage4_trajectory_fitting.py::test_cli_benchmark_and_fit_modes PASSED [ 62%]
+tests/test_stage6_extensions.py::test_adaptive_roi_inverse_affine_and_magnification PASSED [ 62%]
+tests/test_stage6_extensions.py::test_adaptive_roi_box_aspect_and_expansion PASSED [ 63%]
+tests/test_stage6_extensions.py::test_adaptive_roi_fsm_lifecycle_and_self_healing PASSED [ 64%]
+tests/test_stage6_extensions.py::test_ekf_numerical_walkthrough_benchmark PASSED [ 65%]
+tests/test_stage6_extensions.py::test_ekf_jacobian_matches_finite_differences_and_joseph_psd PASSED [ 65%]
+tests/test_stage6_extensions.py::test_streak_decoder_dynamic_threshold_centroid_and_collinearity PASSED [ 66%]
+tests/test_stage6_extensions.py::test_court_geometry_filter_slab_aabb_ground_ray_dist_and_calib_gate PASSED [ 67%]
+tests/test_stage6_extensions.py::test_stage6_ablation_50_trajectories_gate_g2a PASSED [ 68%]
+tests/test_stage6_server_and_protocols.py::TestTelemetryRingBuffer::test_buffer_capacity_and_sequence PASSED [ 68%]
+tests/test_stage6_server_and_protocols.py::TestTelemetryRingBuffer::test_thread_safety_concurrent_pushes PASSED [ 69%]
+tests/test_stage6_server_and_protocols.py::TestFastAPIServerEndpoints::test_get_status_endpoint SKIPPED [ 70%]
+tests/test_stage6_server_and_protocols.py::TestFastAPIServerEndpoints::test_push_and_history_telemetry SKIPPED [ 71%]
+tests/test_stage6_server_and_protocols.py::TestFastAPIServerEndpoints::test_re_estimate_and_record_endpoints SKIPPED [ 72%]
+tests/test_stage6_server_and_protocols.py::TestFastAPIServerEndpoints::test_csv_file_list_endpoint SKIPPED [ 72%]
+tests/test_stage6_server_and_protocols.py::TestFastAPIServerEndpoints::test_video_feed_headers SKIPPED [ 73%]
+tests/test_stage6_server_and_protocols.py::TestFastAPIServerEndpoints::test_websocket_ping_pong SKIPPED [ 74%]
+tests/test_stage6_web_ui.py::TestWebUIStructureAndAssets::test_web_ui_directory_exists PASSED [ 75%]
+tests/test_stage6_web_ui.py::TestWebUIStructureAndAssets::test_root_symlinks PASSED [ 75%]
+tests/test_stage6_web_ui.py::TestWebUIStructureAndAssets::test_offline_threejs_libraries_present PASSED [ 76%]
+tests/test_stage6_web_ui.py::TestWebUIStructureAndAssets::test_essential_source_files_present PASSED [ 77%]
+tests/test_stage6_web_ui.py::TestWebUIStructureAndAssets::test_index_html_contains_critical_components PASSED [ 78%]
+tests/test_stage6_web_ui.py::TestWebUIStructureAndAssets::test_package_json_format PASSED [ 79%]
+tests/test_stage6_web_ui.py::TestWebUIStructureAndAssets::test_css_and_svg_assets_integrity PASSED [ 79%]
+tests/test_stage6_web_ui.py::TestOfflineCSVTolerance::test_standard_7col_csv_schema_and_header_matching PASSED [ 80%]
+tests/test_stage6_web_ui.py::TestOfflineCSVTolerance::test_corrupt_and_empty_csv_resilience PASSED [ 81%]
+tests/test_stage6_web_ui.py::TestOfflineCSVTolerance::test_missing_and_dropped_frames_interpolation PASSED [ 82%]
+tests/test_stage6_web_ui.py::TestOfflineCSVTolerance::test_large_oversized_csv_performance_stress PASSED [ 82%]
+tests/test_stage6_web_ui.py::TestOfflineCSVTolerance::test_custom_timestamp_and_3d_coordinates_handling PASSED [ 83%]
+tests/test_stage6_web_ui.py::TestAdaptiveBoundingBoxDetermination::test_initial_standard_2m_box_bounds PASSED [ 84%]
+tests/test_stage6_web_ui.py::TestAdaptiveBoundingBoxDetermination::test_safety_margin_containment PASSED [ 85%]
+tests/test_stage6_web_ui.py::TestAdaptiveBoundingBoxDetermination::test_boundary_expansion_all_dimensions PASSED [ 86%]
+tests/test_stage6_web_ui.py::TestAdaptiveBoundingBoxDetermination::test_smooth_lerp_convergence PASSED [ 86%]
+tests/test_stage6_web_ui.py::TestAdaptiveBoundingBoxDetermination::test_box_reset_to_standard_dimensions PASSED [ 87%]
+tests/test_stage6_web_ui.py::TestHighDPICanvasScalingAndResolutionMapping::test_retina_dpr_physical_pixel_scaling PASSED [ 88%]
+tests/test_stage6_web_ui.py::TestHighDPICanvasScalingAndResolutionMapping::test_multi_source_resolution_mapping_1080p_and_720p PASSED [ 89%]
+tests/test_stage6_web_ui.py::TestHighDPICanvasScalingAndResolutionMapping::test_coordinate_clamping_and_nan_resilience PASSED [ 89%]
+tests/test_stage6_web_ui.py::TestZeroDependencyBuiltinServerStartup::test_builtin_server_startup_latency_and_http_serving PASSED [ 90%]
+tests/test_stage6_web_ui.py::TestZeroDependencyBuiltinServerStartup::test_start_web_script_argument_parsing PASSED [ 91%]
+tests/test_stage6_web_ui.py::TestWebSocketSelfHealingAndFaultTolerance::test_exponential_backoff_and_jitter_bounds PASSED [ 92%]
+tests/test_stage6_web_ui.py::TestWebSocketSelfHealingAndFaultTolerance::test_watchdog_timeout_thresholds PASSED [ 93%]
+tests/test_stage6_web_ui.py::TestWebSocketSelfHealingAndFaultTolerance::test_app_state_machine_simulation_fallback PASSED [ 93%]
+tests/test_stage6_web_ui.py::TestFrontendAlgorithmsNodeRunner::test_node_frontend_algorithm_suite_all_pass PASSED [ 94%]
+tests/test_tracknet_training_and_stage2_tools.py::test_general_postprocess_avoids_uint8_wraparound_and_decodes_peak PASSED [ 95%]
+tests/test_tracknet_training_and_stage2_tools.py::test_gt_gen_multi_source_clip_split_no_leakage_and_excludes_coast PASSED [ 96%]
+tests/test_tracknet_training_and_stage2_tools.py::test_datasets_grayscale_mix_weights_and_augmentation PASSED [ 96%]
+tests/test_tracknet_training_and_stage2_tools.py::test_auto_label_mono_locked_only_and_excludes_coast PASSED [ 97%]
+tests/test_tracknet_training_and_stage2_tools.py::test_annotate_frames_schema_and_gt_independence PASSED [ 98%]
+tests/test_tracknet_training_and_stage2_tools.py::test_evaluate_stage2_detectors_metrics_and_unreadable PASSED [ 99%]
+tests/test_tracknet_training_and_stage2_tools.py::test_tracknet_detector_grayscale_promotion_and_mono_offline PASSED [100%]
+
+======================= 123 passed, 6 skipped in 32.47s ========================
+PYTEST_EXIT_CODE=0
+
+=== 2. Node.js Frontend Algorithms Suite ===
+--- 测试 1: ReplayEngine 开箱即用预置数据 ---
+✅ 预置样本帧加载通过，共 60 帧
+--- 测试 2: 阶段二标准 7 列 CSV 解析 (含空值与漏检帧) ---
+✅ 阶段二标准 7 列解析与漏检插值通过
+--- 测试 3: 兼容自定义时间戳与 3D 预估列 CSV ---
+✅ 自定义时间戳与 3D 字段兼容解析通过
+--- 测试 4: HUD2DVisualizer 高分屏 (Retina) 物理像素与坐标映射 ---
+✅ HUD2DVisualizer Retina 物理尺寸与 1080p/720p/归一化映射通过
+--- 测试 5: StreamClient 指数退避重连参数与状态锁 ---
+✅ StreamClient 指数退避参数与上限约束通过
+--- 测试 6: Court3DVisualizer 自适应空间盒边界拓宽与重置 ---
+✅ 自适应空间盒拓宽算法数学验证通过
+--- 测试 7: ReplayEngine 非法与畸形 CSV 容错拒绝 ---
+CSV missing coordinate columns
+CSV missing coordinate columns
+✅ 非法/畸形 CSV 防护容错验证通过
+--- 测试 8: ReplayEngine 大体积 CSV (1000 帧) 解析性能与插值 ---
+✅ 大体积 1000 帧 CSV 解析通过，耗时: 1ms
+--- 测试 9: Court3DVisualizer Lerp 平滑外拓与 Reset 重置 ---
+✅ 自适应空间盒 Lerp 收敛性与重置验证通过
+--- 测试 10: HUD2DVisualizer 异常坐标与边界防崩溃防护 ---
+✅ HUD2DVisualizer 边界防护与非 NaN 容错验证通过
+--- 测试 11: StreamClient 断连自愈与状态分发回调 ---
+✅ StreamClient 断开自愈与状态流转回调验证通过
+
+========================================
+🎉 所有前端算法与渲染管线单元测试全部通过！
+========================================
+NODE_EXIT_CODE=0

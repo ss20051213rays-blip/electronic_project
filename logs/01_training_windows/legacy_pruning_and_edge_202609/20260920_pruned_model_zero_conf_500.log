@@ -1,0 +1,21 @@
+[Info] Loading PyTorch weights from EE318_Tennis_Trajectory/models/pruned_final_model.pt
+Frame 500: conf=0.00
+Frame 501: conf=0.00
+Frame 502: conf=0.00
+Frame 503: conf=220.00
+Frame 504: conf=220.00
+Frame 505: conf=220.00
+Frame 506: conf=220.00
+Frame 507: conf=242.00
+Frame 508: conf=220.00
+Frame 509: conf=220.00
+Frame 510: conf=220.00
+Frame 511: conf=220.00
+Frame 512: conf=242.00
+Frame 513: conf=220.00
+Frame 514: conf=220.00
+Frame 515: conf=242.00
+Frame 516: conf=220.00
+Frame 517: conf=220.00
+Frame 518: conf=220.00
+Frame 519: conf=220.00

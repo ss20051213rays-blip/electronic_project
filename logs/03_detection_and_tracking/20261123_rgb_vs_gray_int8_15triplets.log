@@ -1,0 +1,4 @@
+Tested 15 triplets (int8):
+  Color hits (conf>=100): 14/15 | mean max_conf: 219.3
+  Gray  hits (conf>=100): 11/15 | mean max_conf: 169.1
+  Both detected & within 20px: 11/14 | median dist: 0.0px

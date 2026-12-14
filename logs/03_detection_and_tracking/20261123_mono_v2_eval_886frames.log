@@ -1,0 +1,56 @@
+=== 1. MonoBallTracker v2 (886-frame evaluation, dt=1/60s) ===
+Created At: 2026-11-23T23:42:14+08:00
+Completed At: 2026-11-23T23:42:42+08:00
+Command exited with code 0.
+
+Command output:
+Found 32 images for intrinsic calibration.
+Intrinsic calibration successful! RMS error: 0.3611 (across 32/32 images)
+Intrinsics and per-image errors saved to config/camera_calib.json
+Updated MonoBallTracker: LOCKED=235/886, COAST=128/886, valid_segments=12, offline_avg=2.06 ms/frame
+  Segment 1: 8 pts
+  Segment 2: 8 pts
+  Segment 3: 75 pts
+  Segment 4: 15 pts
+  Segment 5: 9 pts
+  Segment 6: 95 pts
+  Segment 7: 17 pts
+  Segment 8: 8 pts
+  Segment 9: 15 pts
+  Segment 10: 8 pts
+  Segment 11: 11 pts
+  Segment 12: 86 pts
+
+=== 2. Unit Test + Fixed-dt 886-frame Evaluation ===
+Created At: 2026-11-23T23:51:35+08:00
+Completed At: 2026-11-23T23:51:40+08:00
+Command exited with code 0.
+
+Command output:
+============================= test session starts ==============================
+platform darwin -- Python 3.9.25, pytest-8.4.2, pluggy-1.6.0 -- /Users/rats/miniconda3/envs/tennis/bin/python3.9
+cachedir: .pytest_cache
+rootdir: /Users/rats/Desktop/大三上/电子创新实验
+collecting ... 
+collected 5 items                                                              
+
+tests/test_mono_tracker_and_calib.py::test_parabolic_kalman_2d_predict_and_update PASSED [ 20%]
+tests/test_mono_tracker_and_calib.py::test_detect_ball_candidates_supports_far_court_small_ball_and_excludes_person PASSED [ 40%]
+tests/test_mono_tracker_and_calib.py::test_mono_ball_tracker_rejects_stationary_flicker_and_tracks_moving_ball PASSED [ 60%]
+tests/test_mono_tracker_and_calib.py::test_save_intrinsics_persists_per_image_errors PASSED [ 80%]
+tests/test_mono_tracker_and_calib.py::test_capture_calib_images_corner_detectors_on_synthetic_board PASSED [100%]
+
+============================== 5 passed in 0.09s ===============================
+Real clip with fixed Kalman dt: LOCKED=229/886, COAST=73/886, valid_segments=12, offline_avg=2.05 ms/frame
+  Segment 1: 95 pts
+  Segment 2: 8 pts
+  Segment 3: 4 pts
+  Segment 4: 5 pts
+  Segment 5: 5 pts
+  Segment 6: 6 pts
+  Segment 7: 13 pts
+  Segment 8: 10 pts
+  Segment 9: 23 pts
+  Segment 10: 17 pts
+  Segment 11: 12 pts
+  Segment 12: 8 pts

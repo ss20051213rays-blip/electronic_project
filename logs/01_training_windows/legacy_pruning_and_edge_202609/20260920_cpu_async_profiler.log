@@ -1,0 +1,24 @@
+Performing Calibration Pre-check...
+Warning: No valid extrinsic calibration found. Running in 2D only mode.
+Loading TrackNet Detector from D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\models\tracknet_full_int8.onnx on cpu...
+[Info] Loading ONNX model from D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\models\tracknet_full_int8.onnx for hardware acceleration.
+
+Starting live demo (Multi-threaded + LK Optical Flow Pipeline).
+Press 'q' to quit, 'r' to recalibrate extrinsics (hot update).
+[Profiler] AI Thread | Engine: CNN (Full 640x360) | Cost: 543.9 ms | Drift corrected at frame 3
+[Profiler] AI Thread | Engine: CNN (Full 640x360) | Cost: 527.7 ms | Drift corrected at frame 27
+[Profiler] AI Thread | Engine: CNN (ROI 256x256) | Cost: 534.7 ms | Drift corrected at frame 39
+[Profiler] AI Thread | Engine: CNN (ROI 256x256) | Cost: 159.3 ms | Drift corrected at frame 49
+[Profiler] AI Thread | Engine: CNN (ROI 256x256) | Cost: 527.2 ms | Drift corrected at frame 72
+[Profiler] AI Thread | Engine: CNN (Full 640x360) | Cost: 514.1 ms | Drift corrected at frame 95
+[Profiler] AI Thread | Engine: CNN (ROI 256x256) | Cost: 534.2 ms | Drift corrected at frame 98
+[Profiler] AI Thread | Engine: CNN (ROI 256x256) | Cost: 172.1 ms | Drift corrected at frame 109
+[Profiler] AI Thread | Engine: CNN (Full 640x360) | Cost: 501.6 ms | Drift corrected at frame 125
+[Profiler] AI Thread | Engine: CNN (Full 640x360) | Cost: 506.0 ms | Drift corrected at frame 128
+[Profiler] AI Thread | Engine: CNN (ROI 256x256) | Cost: 573.6 ms | Drift corrected at frame 161
+[Profiler] AI Thread | Engine: CNN (Full 640x360) | Cost: 506.5 ms | Drift corrected at frame 185
+[Profiler] AI Thread | Engine: CNN (Full 640x360) | Cost: 502.2 ms | Drift corrected at frame 188
+[Profiler] AI Thread | Engine: CNN (ROI 256x256) | Cost: 527.4 ms | Drift corrected at frame 222
+[Profiler] AI Thread | Engine: CNN (ROI 256x256) | Cost: 540.3 ms | Drift corrected at frame 266
+[Profiler] AI Thread | Engine: CNN (Full 640x360) | Cost: 501.8 ms | Drift corrected at frame 288
+End of video stream.

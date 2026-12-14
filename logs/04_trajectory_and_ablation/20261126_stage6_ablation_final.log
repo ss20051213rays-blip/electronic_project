@@ -1,0 +1,51 @@
+Stage 6 Ablation (50 trajectories, 13.977s):
+  E0: Rec= 49.7% Far= 23.7% Prec= 71.0% FP_Rej= 58.4% Frag=100.0% Jit=2.85px 3D=4.9852m Land=7.5546m
+  E1: Rec= 75.0% Far= 75.4% Prec= 85.1% FP_Rej= 70.6% Frag=92.0% Jit=2.64px 3D=4.3452m Land=3.9109m
+  E2: Rec=100.0% Far=100.0% Prec=100.0% FP_Rej=100.0% Frag= 0.0% Jit=2.76px 3D=0.0554m Land=0.0473m
+  E3: Rec=100.0% Far=100.0% Prec=100.0% FP_Rej=100.0% Frag= 0.0% Jit=0.49px 3D=0.0275m Land=0.0311m
+  E4: Rec=100.0% Far=100.0% Prec=100.0% FP_Rej=100.0% Frag= 0.0% Jit=0.47px 3D=0.0298m Land=0.0331m
+Gate G2-a all_passed=True: {'E1_far_recall_gain_ge_12pct': True, 'E2_fragmentation_lt_5pct': True, 'E3_jitter_std_lt_1_5px': True, 'E3_jitter_reduction_ge_70pct': True, 'E4_fp_rejection_ge_98pct': True, 'E4_fragmentation_zero': True, 'E4_rmse_3d_le_0_08m': True, 'E4_rmse_landing_le_0_15m': True}
+........................................................................ [ 55%]
+..................ssssss.................................                [100%]
+123 passed, 6 skipped in 32.21s
+--- 测试 1: ReplayEngine 开箱即用预置数据 ---
+✅ 预置样本帧加载通过，共 60 帧
+--- 测试 2: 阶段二标准 7 列 CSV 解析 (含空值与漏检帧) ---
+✅ 阶段二标准 7 列解析与漏检插值通过
+--- 测试 3: 兼容自定义时间戳与 3D 预估列 CSV ---
+✅ 自定义时间戳与 3D 字段兼容解析通过
+--- 测试 4: HUD2DVisualizer 高分屏 (Retina) 物理像素与坐标映射 ---
+✅ HUD2DVisualizer Retina 物理尺寸与 1080p/720p/归一化映射通过
+--- 测试 5: StreamClient 指数退避重连参数与状态锁 ---
+✅ StreamClient 指数退避参数与上限约束通过
+--- 测试 6: Court3DVisualizer 自适应空间盒边界拓宽与重置 ---
+✅ 自适应空间盒拓宽算法数学验证通过
+--- 测试 7: ReplayEngine 非法与畸形 CSV 容错拒绝 ---
+CSV missing coordinate columns
+CSV missing coordinate columns
+✅ 非法/畸形 CSV 防护容错验证通过
+--- 测试 8: ReplayEngine 大体积 CSV (1000 帧) 解析性能与插值 ---
+✅ 大体积 1000 帧 CSV 解析通过，耗时: 1ms
+--- 测试 9: Court3DVisualizer Lerp 平滑外拓与 Reset 重置 ---
+✅ 自适应空间盒 Lerp 收敛性与重置验证通过
+--- 测试 10: HUD2DVisualizer 异常坐标与边界防崩溃防护 ---
+✅ HUD2DVisualizer 边界防护与非 NaN 容错验证通过
+--- 测试 11: StreamClient 断连自愈与状态分发回调 ---
+✅ StreamClient 断开自愈与状态流转回调验证通过
+
+========================================
+🎉 所有前端算法与渲染管线单元测试全部通过！
+========================================
+?? EE318_Tennis_Trajectory/config/aruco_spec.txt
+?? EE318_Tennis_Trajectory/data/aruco_markers/
+?? EE318_Tennis_Trajectory/scripts/ablation_study.py
+?? EE318_Tennis_Trajectory/scripts/generate_aruco_print_pack.py
+?? EE318_Tennis_Trajectory/scripts/update_field_layout_from_corners.py
+?? EE318_Tennis_Trajectory/scripts/verify_extrinsic_stage3.py
+?? EE318_Tennis_Trajectory/src/adaptive_roi.py
+?? EE318_Tennis_Trajectory/src/court_geometry.py
+?? EE318_Tennis_Trajectory/src/ekf_tracker.py
+?? EE318_Tennis_Trajectory/src/streak_decoder.py
+?? docs/results_summary/stage6_ablation_metrics.json
+?? docs/results_summary/stage6_ablation_report.md
+?? tests/test_stage6_extensions.py

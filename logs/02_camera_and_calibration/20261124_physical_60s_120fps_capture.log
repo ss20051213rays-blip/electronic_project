@@ -1,0 +1,18 @@
+2026-11-24 19:12:01,462 [INFO] Starting recording session 'trial_20261124_191201' for source 0
+2026-11-24 19:12:01,462 [INFO] Target format: 1280x720 @ 120.0 fps
+2026-11-24 19:12:02,020 [INFO] CameraCapture initialized for source '0'. Actual: 1280.0x720.0@120.00048fps. Buffer: 10, drop_on_overflow=False
+2026-11-24 19:12:02,020 [INFO] Hardware parameters probe/lock result: {'exposure': {'supported': False, 'locked': False, 'auto_disabled': False, 'requested_value': None, 'actual_value': None, 'details': 'Exposure control not supported by device/driver'}, 'focus': {'supported': False, 'locked': False, 'auto_disabled': False, 'requested_value': None, 'actual_value': None, 'details': 'Focus control not supported by device/driver'}, 'white_balance': {'supported': False, 'locked': False, 'auto_disabled': False, 'requested_value': None, 'actual_value': None, 'details': 'White balance control not supported by device/driver'}}
+2026-11-24 19:12:02,031 [INFO] Recording in progress... Press 'q' in preview window to stop.
+2026-11-24 19:13:02,038 [INFO] Duration limit of 60.0s reached. Stopping capture.
+2026-11-24 19:13:02,103 [INFO] Timestamp CSV saved to EE318_Tennis_Trajectory/data/results/physical_60s/trial_20261124_191201_timestamps.csv (7197 rows)
+2026-11-24 19:13:02,103 [INFO] Metadata JSON saved to EE318_Tennis_Trajectory/data/results/physical_60s/trial_20261124_191201_metadata.json
+
+============================================================
+Recording Completed Successfully!
+Trial ID:    trial_20261124_191201
+Total Frames:7197
+Measured FPS:119.82
+Video File:  EE318_Tennis_Trajectory/data/results/physical_60s/trial_20261124_191201.mp4
+CSV File:    EE318_Tennis_Trajectory/data/results/physical_60s/trial_20261124_191201_timestamps.csv
+Meta File:   EE318_Tennis_Trajectory/data/results/physical_60s/trial_20261124_191201_metadata.json
+============================================================

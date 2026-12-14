@@ -1,0 +1,9 @@
+python: D:\Microsoft VS Code\.venv\Scripts\python.exe 3.12.14
+torch: 2.11.0+cu128 cuda=True dev=NVIDIA GeForce RTX 5070
+cv2: 5.0.0
+numpy: 2.5.2
+onnx: 1.23.0
+onnxruntime: 1.30.0
+tqdm: 4.70.1
+tensorboard: MISSING (ModuleNotFoundError)
+tensorboardX: 2.6.5

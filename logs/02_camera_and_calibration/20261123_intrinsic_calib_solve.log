@@ -1,0 +1,33 @@
+=== 1. Calibration Solve Output ===
+Created At: 2026-11-23T22:43:35+08:00
+Completed At: 2026-11-23T22:43:40+08:00
+Command exited with code 0.
+
+Command output:
+Found 32 images for intrinsic calibration.
+Intrinsic calibration successful! RMS error: 0.3611
+Intrinsics saved to config/camera_calib.json
+
+=== 2. Intrinsic Parameter Verification ===
+Created At: 2026-11-23T22:43:52+08:00
+Completed At: 2026-11-23T22:43:55+08:00
+Command exited with code 0.
+
+Command output:
+Total valid: 32/32, Overall RMS: 0.3611 px
+fx=900.35, fy=892.38, ratio fx/fy=1.0089
+cx=676.52 (center=640), cy=388.09 (center=360)
+dist=[0.03149, -0.06955, 0.00421, -0.00182, 0.01087]
+Coverage x: [18.3, 1267.5] / 1280
+Coverage y: [77.6, 681.7] / 720
+Top 6 highest per-image RMS errors:
+  calib_021.png: 0.4974 px
+  calib_023.png: 0.4738 px
+  calib_013.png: 0.4551 px
+  calib_024.png: 0.4432 px
+  calib_011.png: 0.4308 px
+  calib_014.png: 0.4246 px
+Lowest 3 per-image RMS errors:
+  calib_031.png: 0.2697 px
+  calib_029.png: 0.2617 px
+  calib_025.png: 0.2434 px

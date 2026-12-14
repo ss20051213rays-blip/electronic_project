@@ -1,0 +1,92 @@
+{
+  "num_trajectories": 50,
+  "seed": 42,
+  "elapsed_s": 13.977,
+  "summary": {
+    "E0": {
+      "config": "E0",
+      "num_trajectories": 50,
+      "recall": 0.49696233292831105,
+      "far_ball_recall": 0.23747980613893377,
+      "precision": 0.7100694444444444,
+      "fp_rejection_rate": 0.5840597758405978,
+      "fragmentation_rate": 1.0,
+      "high_speed_jitter_std_px": 2.8533441399591464,
+      "rmse_3d_m": 4.985158669143041,
+      "rmse_landing_m": 7.5546206187343135,
+      "mean_lead_time_s": 0.9191804542002192,
+      "fit_success_count": 22
+    },
+    "E1": {
+      "config": "E1",
+      "num_trajectories": 50,
+      "recall": 0.7496962332928311,
+      "far_ball_recall": 0.7544426494345718,
+      "precision": 0.8510344827586207,
+      "fp_rejection_rate": 0.7057220708446866,
+      "fragmentation_rate": 0.92,
+      "high_speed_jitter_std_px": 2.6360647853530668,
+      "rmse_3d_m": 4.345191916023234,
+      "rmse_landing_m": 3.9109223146837078,
+      "mean_lead_time_s": 0.013726791940902094,
+      "fit_success_count": 31
+    },
+    "E2": {
+      "config": "E2",
+      "num_trajectories": 50,
+      "recall": 1.0,
+      "far_ball_recall": 1.0,
+      "precision": 1.0,
+      "fp_rejection_rate": 1.0,
+      "fragmentation_rate": 0.0,
+      "high_speed_jitter_std_px": 2.7620211475809664,
+      "rmse_3d_m": 0.055361755263113335,
+      "rmse_landing_m": 0.047258541921780486,
+      "mean_lead_time_s": 0.3865356864762967,
+      "fit_success_count": 50
+    },
+    "E3": {
+      "config": "E3",
+      "num_trajectories": 50,
+      "recall": 1.0,
+      "far_ball_recall": 1.0,
+      "precision": 1.0,
+      "fp_rejection_rate": 1.0,
+      "fragmentation_rate": 0.0,
+      "high_speed_jitter_std_px": 0.49457658622606987,
+      "rmse_3d_m": 0.02750500698624102,
+      "rmse_landing_m": 0.031087033143103474,
+      "mean_lead_time_s": 0.5185356864762967,
+      "fit_success_count": 50
+    },
+    "E4": {
+      "config": "E4",
+      "num_trajectories": 50,
+      "recall": 1.0,
+      "far_ball_recall": 1.0,
+      "precision": 1.0,
+      "fp_rejection_rate": 1.0,
+      "fragmentation_rate": 0.0,
+      "high_speed_jitter_std_px": 0.46626688419568224,
+      "rmse_3d_m": 0.02982746515743568,
+      "rmse_landing_m": 0.03307719999215571,
+      "mean_lead_time_s": 0.4812023531429634,
+      "fit_success_count": 50
+    }
+  },
+  "derived_gains": {
+    "E1_vs_E0_far_recall_gain": 0.5169628432956381,
+    "E3_vs_E0_jitter_reduction": 0.8266677407397655
+  },
+  "g2a_gates": {
+    "E1_far_recall_gain_ge_12pct": true,
+    "E2_fragmentation_lt_5pct": true,
+    "E3_jitter_std_lt_1_5px": true,
+    "E3_jitter_reduction_ge_70pct": true,
+    "E4_fp_rejection_ge_98pct": true,
+    "E4_fragmentation_zero": true,
+    "E4_rmse_3d_le_0_08m": true,
+    "E4_rmse_landing_le_0_15m": true
+  },
+  "all_gates_passed": true
+}

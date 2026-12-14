@@ -1,0 +1,30 @@
+Created At: 2026-11-25T12:48:30+08:00
+Completed At: 2026-11-25T12:48:37+08:00
+Command exited with code 0.
+
+Command output:
+Loading weights from D:\1sustech\github_projects\electronic\TrackNet_Training\exps\public_gray_base\model_best.pt...
+
+Detected state_dict. Loading into base BallTrackerNet architecture.
+
+Exporting to ONNX: D:\1sustech\github_projects\electronic\TrackNet_Training\exps\public_gray_base\tracknet_public_gray.onnx...
+
+D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\scripts\export_onnx.py:64: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html
+
+  torch.onnx.export(model, dummy_input, str(onnx_path), dynamo=False, **export_kwargs)
+
+D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\tracknet_pytorch\model.py:77: TracerWarning: Converting a tensor to a Python boolean might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+
+  if testing:
+
+ONNX export complete! The model is now ready for hardware acceleration.
+
+Applying ONNX Dynamic INT8 Quantization to D:\1sustech\github_projects\electronic\TrackNet_Training\exps\public_gray_base\tracknet_public_gray.onnx...
+
+WARNING:root:Please consider to run pre-processing before quantization. Refer to example: https://github.com/microsoft/onnxruntime-inference-examples/blob/main/quantization/image_classification/cpu/ReadMe.md 
+
+INT8 Quantization complete! Model saved to D:\1sustech\github_projects\electronic\TrackNet_Training\exps\public_gray_base\tracknet_public_gray_int8.onnx.
+
+tracknet_public_gray.onnx 42883178 (1, 256, 230400)
+
+tracknet_public_gray_int8.onnx 10828639 (1, 256, 230400)
