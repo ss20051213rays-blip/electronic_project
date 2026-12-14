@@ -1,0 +1,26 @@
+{
+  "name": "ee318-tennis-trajectory-web-ui",
+  "version": "1.0.0",
+  "description": "Monocular Tennis 3D Trajectory Reconstruction & Hawk-Eye Web Console for EE318",
+  "main": "index.html",
+  "scripts": {
+    "start": "python start_web.py --port 8000",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "keywords": [
+    "tennis",
+    "tracknet",
+    "threejs",
+    "hawk-eye",
+    "fastapi",
+    "trajectory-reconstruction"
+  ],
+  "author": "EE318 Team",
+  "license": "MIT",
+  "devDependencies": {
+    "three": "^0.128.0",
+    "vite": "^5.0.0"
+  }
+}

@@ -1,3 +1,8 @@
-# 标定板规格记录（W2 填写）
-# inner_corners: 例如 9x6
-# square_size_mm: 例如 25.0
+# 标定板规格记录（阶段三内参标定）
+inner_corners: 8x5
+squares: 9x6
+square_size_mm: 50.0
+square_size_m: 0.05
+target_resolution: 1280x720
+target_fps: 120
+camera_device: LRCP V720P (index 0)

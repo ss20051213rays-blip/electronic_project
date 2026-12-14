@@ -38,6 +38,10 @@ data/results/*.json
 # Runtime temp files and research recordings (large; sync manually)
 data/temp_calib_frame.jpg
 data/recordings/
+data/calibration_images/*.png
+data/calibration_images/*.jpg
+data/test_clips/*.mp4
+data/test_clips/*.avi
 
 # Datasets
 data/Dataset/

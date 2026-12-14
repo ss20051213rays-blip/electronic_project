@@ -1,0 +1,42 @@
+# 阶段三外参标定 ArUco 标志点与打印规格记录
+dictionary: DICT_4X4_50
+marker_ids: [10, 11, 12, 13, 14, 15]
+marker_labels: ["#1 (ID 10)", "#2 (ID 11)", "#3 (ID 12)", "#4 (ID 13)", "#5 (ID 14)", "#6 (ID 15)"]
+nominal_size_mm: 150.0
+nominal_size_m: 0.150
+quiet_zone_mm: >= 30.0
+print_paper: A4 (210mm x 297mm, portrait, 100% actual size / no scaling)
+image_resolution_px: 2400x2400 (lossless PNG, 400 px/bit, borderBits=1)
+
+# 独立地面验证点（不参与 PnP 解算）
+verification_target: "#V1"
+verification_target_size_mm: 120.0
+verification_gate_error_cm: < 5.0
+
+# 世界坐标系与贴地朝向约定（严格对齐 src/calibration_manager.py::compute_marker_corners）
+# - 地面为 Yw = 0，+Yw 竖直向上，单位：米 (m)
+# - 默认 yaw_rad = 0.0 时，标志点平放于地面（图案朝上）：
+#   上边沿 -> -Zw 方向
+#   下边沿 -> +Zw 方向
+#   左边沿 -> -Xw 方向
+#   右边沿 -> +Xw 方向
+
+# 相机架设硬性门禁（src/calibrate.py）
+camera_height_range_m: [0.5, 5.0]
+camera_height_recommended_m: [1.0, 2.2]
+max_reproj_error_px: 2.0
+
+# 产生物料路径
+markers_dir: EE318_Tennis_Trajectory/data/aruco_markers
+desktop_print_docx: /Users/rats/Desktop/ArUco标定打印包_DICT_4X4_50_ID10-15.docx
+backup_print_docx: EE318_Tennis_Trajectory/data/aruco_markers/ArUco标定打印包_DICT_4X4_50_ID10-15.docx
+field_layout_config: EE318_Tennis_Trajectory/config/field_layout.json
+
+# 阶段三外参标定与独立验证点复核命令
+# 1. 打印后先用钢尺量准黑框物理边长 size_m，并在场地统一测量各标志点同一个黑框角点（如左下角 bottom-left）的 (X, 0, Z)，
+#    自动换算中心坐标并写入 field_layout.json：
+#    /Users/rats/miniconda3/envs/tennis/bin/python EE318_Tennis_Trajectory/scripts/update_field_layout_from_corners.py --size-m <实测边长m> --corner bottom-left --markers 10:x,z 11:x,z 12:x,z 13:x,z 14:x,z 15:x,z
+# 2. A/B/C 三机位外参标定：
+#    /Users/rats/miniconda3/envs/tennis/bin/python EE318_Tennis_Trajectory/src/calibrate.py --mode extrinsic --input 0 --config_dir EE318_Tennis_Trajectory/config
+# 3. 独立地面验证点 #V1 误差复核：
+#    /Users/rats/miniconda3/envs/tennis/bin/python EE318_Tennis_Trajectory/scripts/verify_extrinsic_stage3.py --config-dir EE318_Tennis_Trajectory/config --gt-xz <X_v> <Z_v> --input 0 --position A

@@ -1,0 +1,18 @@
+# 硬件规格记录
+
+## DevPC (研发、内参标定、离线解算与 Mac 演示兜底机)
+- **Model Name**: MacBook Air (Mac17,3, Apple Silicon ARM64)
+- **Chip**: Apple M5 (10 Cores: 4 Super + 6 Efficiency)
+- **Memory**: 16 GB
+- **OS**: macOS 26.6.2 (Darwin 25.6.0)
+- **Python 环境**: Miniconda3 (`tennis` 环境, Python 3.9.25, OpenCV 5.0.0, NumPy 2.0.2, ONNX Runtime 含 CoreML/CPU；注：当前 `tennis` 环境未安装 `torch`，模型训练/微调需在带 RTX 5070 的 Windows 训练机或单独安装 PyTorch MPS 后执行)
+
+## EdgePC / GPU 训练与部署主机
+- **训练主机 (日志 Update 32 已验证)**: Windows 主机 (搭载 NVIDIA RTX 5070 独立显卡，支持 CUDA 满血训练与 ONNX GPU 推理)
+- **现场边缘主机 (可选)**: 若现场使用 Linux EdgePC，请运行后补填具体型号；若不启用独立 EdgePC，则以 DevPC MacBook Air M5 作为现场运行主机。
+
+## Camera A (主相机 · 已接入并完成内参标定)
+- **型号**: `LRCP V720P`（UVC Camera `VendorID_3034 ProductID_33077`，当前 OpenCV `index = 0`）
+- **成像类型**: 黑白灰度全局快门（Monochrome Global Shutter）
+- **目标工作模式**: ✅ **`1280×720 @ 120 FPS`**（2026-11-24 经拓展坞 60s 物理时钟基准 `trial_20261124_191201` 实测：`7197` 帧 / `60.0644 s`，`measured_fps = 119.821 FPS`，丢帧率 `0.00%`，时间戳 100% 严格单调递增，`dt_ms` 均值 `8.334 ms`、最大 `22.087 ms`；macOS AVFoundation 下曝光/对焦/白平衡 `supported: false` 已如实记录）
+- **内参标定状态**: ✅ 已完成（2026-11-23，32 张 `8×5` / `50 mm` 棋盘格图，总体 RMS = `0.3611 px`，逐图误差 `0.2434 ~ 0.4974 px` 已持久化至 `EE318_Tennis_Trajectory/config/camera_calib.json`）

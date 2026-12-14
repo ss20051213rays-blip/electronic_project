@@ -1,0 +1,253 @@
+{
+  "truth": {
+    "p0_world": [
+      0.2,
+      1.35,
+      0.4
+    ],
+    "v0_world": [
+      1.8,
+      3.8,
+      4.2
+    ],
+    "landing_point": [
+      2.0710864872504673,
+      0.0,
+      4.765868470251091
+    ],
+    "landing_time_s": 1.0394924929169262
+  },
+  "fps": 30.0,
+  "num_trials": 50,
+  "noise_free_viewpoints": {
+    "side_elevated": {
+      "success": true,
+      "status": "SUCCESS",
+      "num_valid": 32,
+      "landing_error_mm": 4.52883909360294e-12,
+      "reproj_rmse_px": 3.3293306161211267e-13,
+      "cond_jacobian": 27.92020146157874
+    },
+    "baseline_elevated": {
+      "success": true,
+      "status": "SUCCESS",
+      "num_valid": 32,
+      "landing_error_mm": 4.189529226675416e-12,
+      "reproj_rmse_px": 2.7131197686055635e-13,
+      "cond_jacobian": 40.65612863270671
+    },
+    "corner_oblique": {
+      "success": true,
+      "status": "SUCCESS",
+      "num_valid": 32,
+      "landing_error_mm": 7.28360459361387e-12,
+      "reproj_rmse_px": 3.113442275577916e-13,
+      "cond_jacobian": 39.66559798418876
+    },
+    "high_angle": {
+      "success": true,
+      "status": "SUCCESS",
+      "num_valid": 32,
+      "landing_error_mm": 4.373771479125257e-12,
+      "reproj_rmse_px": 2.737203926167556e-13,
+      "cond_jacobian": 24.331550017535452
+    }
+  },
+  "duration_sweep_1px": [
+    {
+      "duration_s": 0.3,
+      "success_rate": 1.0,
+      "median_error_cm": 20.42952833081352,
+      "mean_error_cm": 24.15445009215548,
+      "mean_predicted_std_cm": 33.10426442390505
+    },
+    {
+      "duration_s": 0.45,
+      "success_rate": 1.0,
+      "median_error_cm": 8.419160947601968,
+      "mean_error_cm": 9.60779121376678,
+      "mean_predicted_std_cm": 11.576972508335002
+    },
+    {
+      "duration_s": 0.6,
+      "success_rate": 1.0,
+      "median_error_cm": 3.058013530522884,
+      "mean_error_cm": 3.5604639626490626,
+      "mean_predicted_std_cm": 4.3328926950752065
+    },
+    {
+      "duration_s": 0.75,
+      "success_rate": 1.0,
+      "median_error_cm": 1.882819193265043,
+      "mean_error_cm": 1.908012872203973,
+      "mean_predicted_std_cm": 2.296064693717605
+    },
+    {
+      "duration_s": 0.9,
+      "success_rate": 1.0,
+      "median_error_cm": 0.7985019799355838,
+      "mean_error_cm": 0.9561321680930175,
+      "mean_predicted_std_cm": 1.2027194462115542
+    }
+  ],
+  "pixel_noise_sweep": [
+    {
+      "pixel_noise_std_px": 0.0,
+      "success_rate": 1.0,
+      "median_error_cm": 4.5288390936029404e-13,
+      "mean_error_cm": 4.528839093602941e-13,
+      "p90_error_cm": 4.5288390936029404e-13,
+      "mean_reproj_rmse_px": 3.329330616121126e-13
+    },
+    {
+      "pixel_noise_std_px": 0.5,
+      "success_rate": 1.0,
+      "median_error_cm": 0.25875746004175015,
+      "mean_error_cm": 0.3431071629011895,
+      "p90_error_cm": 0.623207621704617,
+      "mean_reproj_rmse_px": 0.677585262354177
+    },
+    {
+      "pixel_noise_std_px": 1.0,
+      "success_rate": 1.0,
+      "median_error_cm": 0.5170441711746574,
+      "mean_error_cm": 0.6864211771140123,
+      "p90_error_cm": 1.2502383866144193,
+      "mean_reproj_rmse_px": 1.3551683291943684
+    },
+    {
+      "pixel_noise_std_px": 2.0,
+      "success_rate": 1.0,
+      "median_error_cm": 1.032209278307775,
+      "mean_error_cm": 1.3736830499401318,
+      "p90_error_cm": 2.5158087489085785,
+      "mean_reproj_rmse_px": 2.710327907184647
+    },
+    {
+      "pixel_noise_std_px": 4.0,
+      "success_rate": 1.0,
+      "median_error_cm": 2.0569343486096834,
+      "mean_error_cm": 2.7508345541765067,
+      "p90_error_cm": 5.093256503007037,
+      "mean_reproj_rmse_px": 5.420621057539113
+    }
+  ],
+  "dropout_sweep_1px": [
+    {
+      "dropout_rate": 0.0,
+      "success_rate": 1.0,
+      "median_error_cm": 0.5035235321156549
+    },
+    {
+      "dropout_rate": 0.2,
+      "success_rate": 1.0,
+      "median_error_cm": 0.5841460175358912
+    },
+    {
+      "dropout_rate": 0.4,
+      "success_rate": 1.0,
+      "median_error_cm": 0.774770458534149
+    }
+  ],
+  "timestamp_jitter_sweep": [
+    {
+      "timestamp_jitter_ms": 0.0,
+      "success_rate": 1.0,
+      "median_error_cm": 4.5288390936029404e-13
+    },
+    {
+      "timestamp_jitter_ms": 0.5,
+      "success_rate": 1.0,
+      "median_error_cm": 0.296250658934478
+    },
+    {
+      "timestamp_jitter_ms": 1.0,
+      "success_rate": 1.0,
+      "median_error_cm": 0.5991732463749866
+    },
+    {
+      "timestamp_jitter_ms": 2.0,
+      "success_rate": 1.0,
+      "median_error_cm": 1.146337323542997
+    },
+    {
+      "timestamp_jitter_ms": 5.0,
+      "success_rate": 1.0,
+      "median_error_cm": 2.669663593710079
+    }
+  ],
+  "gravity_diagnostic": {
+    "nominal": {
+      "success": true,
+      "status": "SUCCESS",
+      "failure_reason": null,
+      "anchor_mode": "anchor_height",
+      "gravity_est": 9.809999999999999,
+      "gravity_std": 2.803013495697865e-15,
+      "gravity_ref": 9.81,
+      "relative_error_pct": 1.810761304179664e-14,
+      "within_tolerance": true,
+      "tolerance_pct": 5.0,
+      "t_ref": 0.0,
+      "p0_world": [
+        0.19999999999999551,
+        1.3499999999999988,
+        0.39999999999999947
+      ],
+      "v0_world": [
+        1.8000000000000018,
+        3.799999999999999,
+        4.200000000000001
+      ],
+      "landing_point": [
+        2.071086487250464,
+        0.0,
+        4.76586847025109
+      ],
+      "landing_time": 1.039492492916926,
+      "num_valid_observations": 32,
+      "reproj_rmse_px": 2.800115409973789e-13,
+      "angular_rmse_rad": 3.185042934485977e-16,
+      "diagnostic_hints": [
+        "Estimated gravity (9.810 m/s^2) is consistent with 9.81 m/s^2."
+      ]
+    },
+    "clock_scale_0.90x": {
+      "success": true,
+      "status": "SUCCESS",
+      "failure_reason": null,
+      "anchor_mode": "anchor_height",
+      "gravity_est": 12.111111111111109,
+      "gravity_std": 3.627743488541187e-15,
+      "gravity_ref": 9.81,
+      "relative_error_pct": 23.456790123456763,
+      "within_tolerance": false,
+      "tolerance_pct": 5.0,
+      "t_ref": 0.0,
+      "p0_world": [
+        0.19999999999999352,
+        1.3499999999999979,
+        0.39999999999999947
+      ],
+      "v0_world": [
+        2.0000000000000044,
+        4.222222222222222,
+        4.666666666666668
+      ],
+      "landing_point": [
+        2.071086487250465,
+        0.0,
+        4.765868470251091
+      ],
+      "landing_time": 0.9355432436252337,
+      "num_valid_observations": 32,
+      "reproj_rmse_px": 3.92345716940057e-13,
+      "angular_rmse_rad": 2.971586845177125e-16,
+      "diagnostic_hints": [
+        "Estimated gravity (12.111 m/s^2) deviates from 9.81 m/s^2 by > tolerance.",
+        "g_est > g_ref: check if timestamps run too fast (dt underestimated / wrong FPS), ArUco marker size_m or world coordinates are scaled too large, or extrinsic pitch/height is biased.",
+        "Verify 2D detection sub-pixel bias (motion blur streak offset) and anchor accuracy."
+      ]
+    }
+  }
+}

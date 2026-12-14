@@ -1,0 +1,155 @@
+{
+  "dictionary": "DICT_4X4_50",
+  "nominal_size_m": 0.15,
+  "nominal_size_mm": 150.0,
+  "image_px": [
+    2400,
+    2400
+  ],
+  "orientation_convention": {
+    "yaw_rad": 0.0,
+    "top_edge": "-Zw",
+    "bottom_edge": "+Zw",
+    "left_edge": "-Xw",
+    "right_edge": "+Xw",
+    "ground_plane": "Yw = 0 (+Yw up)"
+  },
+  "markers": [
+    {
+      "number": "#1",
+      "index": 1,
+      "id": 10,
+      "dictionary": "DICT_4X4_50",
+      "filename": "aruco_01_id10.png",
+      "path": "/Users/rats/Desktop/大三上/电子创新实验/EE318_Tennis_Trajectory/data/aruco_markers/aruco_01_id10.png",
+      "image_px": [
+        2400,
+        2400
+      ],
+      "nominal_size_m": 0.15,
+      "nominal_size_mm": 150.0,
+      "recommended_center_world_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "default_yaw_rad": 0.0,
+      "roundtrip_verified": true
+    },
+    {
+      "number": "#2",
+      "index": 2,
+      "id": 11,
+      "dictionary": "DICT_4X4_50",
+      "filename": "aruco_02_id11.png",
+      "path": "/Users/rats/Desktop/大三上/电子创新实验/EE318_Tennis_Trajectory/data/aruco_markers/aruco_02_id11.png",
+      "image_px": [
+        2400,
+        2400
+      ],
+      "nominal_size_m": 0.15,
+      "nominal_size_mm": 150.0,
+      "recommended_center_world_m": [
+        2.0,
+        0.0,
+        0.0
+      ],
+      "default_yaw_rad": 0.0,
+      "roundtrip_verified": true
+    },
+    {
+      "number": "#3",
+      "index": 3,
+      "id": 12,
+      "dictionary": "DICT_4X4_50",
+      "filename": "aruco_03_id12.png",
+      "path": "/Users/rats/Desktop/大三上/电子创新实验/EE318_Tennis_Trajectory/data/aruco_markers/aruco_03_id12.png",
+      "image_px": [
+        2400,
+        2400
+      ],
+      "nominal_size_m": 0.15,
+      "nominal_size_mm": 150.0,
+      "recommended_center_world_m": [
+        0.0,
+        0.0,
+        3.0
+      ],
+      "default_yaw_rad": 0.0,
+      "roundtrip_verified": true
+    },
+    {
+      "number": "#4",
+      "index": 4,
+      "id": 13,
+      "dictionary": "DICT_4X4_50",
+      "filename": "aruco_04_id13.png",
+      "path": "/Users/rats/Desktop/大三上/电子创新实验/EE318_Tennis_Trajectory/data/aruco_markers/aruco_04_id13.png",
+      "image_px": [
+        2400,
+        2400
+      ],
+      "nominal_size_m": 0.15,
+      "nominal_size_mm": 150.0,
+      "recommended_center_world_m": [
+        2.0,
+        0.0,
+        3.0
+      ],
+      "default_yaw_rad": 0.0,
+      "roundtrip_verified": true
+    },
+    {
+      "number": "#5",
+      "index": 5,
+      "id": 14,
+      "dictionary": "DICT_4X4_50",
+      "filename": "aruco_05_id14.png",
+      "path": "/Users/rats/Desktop/大三上/电子创新实验/EE318_Tennis_Trajectory/data/aruco_markers/aruco_05_id14.png",
+      "image_px": [
+        2400,
+        2400
+      ],
+      "nominal_size_m": 0.15,
+      "nominal_size_mm": 150.0,
+      "recommended_center_world_m": [
+        1.0,
+        0.0,
+        1.5
+      ],
+      "default_yaw_rad": 0.0,
+      "roundtrip_verified": true
+    },
+    {
+      "number": "#6",
+      "index": 6,
+      "id": 15,
+      "dictionary": "DICT_4X4_50",
+      "filename": "aruco_06_id15.png",
+      "path": "/Users/rats/Desktop/大三上/电子创新实验/EE318_Tennis_Trajectory/data/aruco_markers/aruco_06_id15.png",
+      "image_px": [
+        2400,
+        2400
+      ],
+      "nominal_size_m": 0.15,
+      "nominal_size_mm": 150.0,
+      "recommended_center_world_m": [
+        1.0,
+        0.0,
+        4.5
+      ],
+      "default_yaw_rad": 0.0,
+      "roundtrip_verified": true
+    }
+  ],
+  "verification_target": {
+    "number": "#V1",
+    "filename": "verification_target_v1.png",
+    "path": "/Users/rats/Desktop/大三上/电子创新实验/EE318_Tennis_Trajectory/data/aruco_markers/verification_target_v1.png",
+    "nominal_size_mm": 120.0,
+    "image_px": [
+      2400,
+      2400
+    ]
+  }
+}

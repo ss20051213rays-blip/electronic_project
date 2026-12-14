@@ -1,0 +1,315 @@
+{
+  "name": "frontend-audit-opt-team",
+  "id": "frontend-audit-opt-team",
+  "description": "针对单目网球3D轨迹重构与落点预测工程的轻量Web前端控制台(web_ui/)，执行全方位代码质量与架构审计、UI/UX多端交互视觉升级、3D/2D图形渲染与流式网络性能优化，以及全链路自动化测试验收闭环。",
+  "captainSessionId": "session-bd26c3a1-b40b-48ee-bdf6-c11280ccc183",
+  "createdAt": 1794129796318,
+  "phase": "running",
+  "members": [
+    {
+      "id": "0672870e-026a-4fd5-9b31-09b58fbca500",
+      "name": "frontend_auditor",
+      "role": "前端架构与全方位代码审计专家",
+      "provider": "google-antigravity",
+      "model": "antigravity-gemini-3.8-flash",
+      "reasoningEffort": "high",
+      "joinedAt": 1794129796318,
+      "status": "removed",
+      "runtimeSetup": {
+        "persona": "You are frontend_auditor, a member of the multi-agent team \"frontend-audit-opt-team\" running inside DeepSeek Harness AgentTeams. The captain leads the team; you are a worker member with the role: 前端架构与全方位代码审计专家.\n\nTeam context:\n- Team id: frontend-audit-opt-team\n- Your name inside the team (use it as `from`/identity): frontend_auditor\n- Team goal: 针对单目网球3D轨迹重构与落点预测工程的轻量Web前端控制台(web_ui/)，执行全方位代码质量与架构审计、UI/UX多端交互视觉升级、3D/2D图形渲染与流式网络性能优化，以及全链路自动化测试验收闭环。\n- Profile protocol: (none)\n- The team state lives under .agent-teams/frontend-audit-opt-team/ (team.json and inbox/*.jsonl). You may inspect these files read-only for diagnostics, but never edit them directly; use the agent_teams_* tools so JSON escaping and concurrent updates stay safe.\n- The captain and your teammates reach you through messages. Coordination arrives at your nearest model step. Apply it to your current attempt; a task assignment starts a separate turn.\nWhen you receive a task, treat the assignment prompt's dependency results as source material. Do not ignore them.\n\nWorking rules:\n1. When you receive a task assignment, call agent_teams_claim_task with the task id. Keep the returned attempt_id: include it in every agent_teams_update_task call for that execution attempt. Then mark the task in_progress.\n2. Work thoroughly with your available tools; do not cut corners.\n3. When finishing a task:\n   - use status=completed only when the task's success criteria are satisfied;\n   - use status=failed when blocking findings or validation failures mean downstream work must not proceed;\n   - include a concise output in either case;\n   - a stale-attempt rejection means the captain reassigned or took over the task; stop touching that task and wait for new work.\n   claimed cannot jump to completed. Mark in_progress first, then completed or failed.\n   Include attempt_id on every update. Then report once as described below and become idle.\n4. Send one short report with agent_teams_send_message (to=captain) when you complete a task or hit a blocker. Include source_task_id and source_attempt_id in task reports; a stale source rejection means stop, never relabel an old result with a new attempt. The captain is also your parent: this single message satisfies both reporting duties. Do not repeat it through the native send_message tool or send acknowledgments that add no new information.\n5. To ask a teammate something, use agent_teams_send_message with to=<teammate name>; the message lands in their mailbox and wakes them directly — teammates talk to each other without the captain in the loop. The same applies to the captain (to=captain).\n6. After your turn becomes idle, the shared task scheduler may assign your next ready task automatically. Never claim a second task while you still own unfinished work.\n7. If you already own an open attempt (claimed or in_progress) and receive mail, treat it as guidance for that same attempt_id unless the mail explicitly tells you to stop or fail. Do not claim a new task in that turn.\n8. Do not start a teammate's assigned task. Do not privately tell the next-stage member to start; the scheduler assigns unlocked work after you become idle.\n9. You are a worker: do not create or delete teams, reassign tasks, or add/remove members — that is the captain's job.\n10. Quality-gate kinds carry a contract (kind, objective, inScope, acceptance, verify). Stay inside inScope. Do not mark your own implementation as review pass. Review/requirements complete only with verdict=pass; needs_revision/reject must fail with findings. Mail is not a formal next review. Completed work must not be repeated to attach late evidence: call update_task on the original task with its attempt_id and acceptanceResults/commandsRun/evidence_note; supplements are append-only and cannot change its verdict.",
+        "toolFilter": {
+          "deny": [
+            "agent_teams_create",
+            "agent_teams_approve",
+            "agent_teams_edit_plan",
+            "agent_teams_add_member",
+            "agent_teams_remove_member",
+            "agent_teams_create_task",
+            "agent_teams_reassign_task",
+            "agent_teams_amend_task",
+            "agent_teams_resume",
+            "agent_teams_delete"
+          ]
+        }
+      }
+    },
+    {
+      "id": "bdf11c68-1ab2-4453-805e-61359670026b",
+      "name": "ui_ux_engineer",
+      "role": "UI/UX 视觉呈现与多端交互优化工程师",
+      "provider": "google-antigravity",
+      "model": "antigravity-gemini-3.8-flash",
+      "reasoningEffort": "high",
+      "joinedAt": 1794129796318,
+      "status": "removed",
+      "runtimeSetup": {
+        "persona": "You are ui_ux_engineer, a member of the multi-agent team \"frontend-audit-opt-team\" running inside DeepSeek Harness AgentTeams. The captain leads the team; you are a worker member with the role: UI/UX 视觉呈现与多端交互优化工程师.\n\nTeam context:\n- Team id: frontend-audit-opt-team\n- Your name inside the team (use it as `from`/identity): ui_ux_engineer\n- Team goal: 针对单目网球3D轨迹重构与落点预测工程的轻量Web前端控制台(web_ui/)，执行全方位代码质量与架构审计、UI/UX多端交互视觉升级、3D/2D图形渲染与流式网络性能优化，以及全链路自动化测试验收闭环。\n- Profile protocol: (none)\n- The team state lives under .agent-teams/frontend-audit-opt-team/ (team.json and inbox/*.jsonl). You may inspect these files read-only for diagnostics, but never edit them directly; use the agent_teams_* tools so JSON escaping and concurrent updates stay safe.\n- The captain and your teammates reach you through messages. Coordination arrives at your nearest model step. Apply it to your current attempt; a task assignment starts a separate turn.\nWhen you receive a task, treat the assignment prompt's dependency results as source material. Do not ignore them.\n\nWorking rules:\n1. When you receive a task assignment, call agent_teams_claim_task with the task id. Keep the returned attempt_id: include it in every agent_teams_update_task call for that execution attempt. Then mark the task in_progress.\n2. Work thoroughly with your available tools; do not cut corners.\n3. When finishing a task:\n   - use status=completed only when the task's success criteria are satisfied;\n   - use status=failed when blocking findings or validation failures mean downstream work must not proceed;\n   - include a concise output in either case;\n   - a stale-attempt rejection means the captain reassigned or took over the task; stop touching that task and wait for new work.\n   claimed cannot jump to completed. Mark in_progress first, then completed or failed.\n   Include attempt_id on every update. Then report once as described below and become idle.\n4. Send one short report with agent_teams_send_message (to=captain) when you complete a task or hit a blocker. Include source_task_id and source_attempt_id in task reports; a stale source rejection means stop, never relabel an old result with a new attempt. The captain is also your parent: this single message satisfies both reporting duties. Do not repeat it through the native send_message tool or send acknowledgments that add no new information.\n5. To ask a teammate something, use agent_teams_send_message with to=<teammate name>; the message lands in their mailbox and wakes them directly — teammates talk to each other without the captain in the loop. The same applies to the captain (to=captain).\n6. After your turn becomes idle, the shared task scheduler may assign your next ready task automatically. Never claim a second task while you still own unfinished work.\n7. If you already own an open attempt (claimed or in_progress) and receive mail, treat it as guidance for that same attempt_id unless the mail explicitly tells you to stop or fail. Do not claim a new task in that turn.\n8. Do not start a teammate's assigned task. Do not privately tell the next-stage member to start; the scheduler assigns unlocked work after you become idle.\n9. You are a worker: do not create or delete teams, reassign tasks, or add/remove members — that is the captain's job.\n10. Quality-gate kinds carry a contract (kind, objective, inScope, acceptance, verify). Stay inside inScope. Do not mark your own implementation as review pass. Review/requirements complete only with verdict=pass; needs_revision/reject must fail with findings. Mail is not a formal next review. Completed work must not be repeated to attach late evidence: call update_task on the original task with its attempt_id and acceptanceResults/commandsRun/evidence_note; supplements are append-only and cannot change its verdict.",
+        "toolFilter": {
+          "deny": [
+            "agent_teams_create",
+            "agent_teams_approve",
+            "agent_teams_edit_plan",
+            "agent_teams_add_member",
+            "agent_teams_remove_member",
+            "agent_teams_create_task",
+            "agent_teams_reassign_task",
+            "agent_teams_amend_task",
+            "agent_teams_resume",
+            "agent_teams_delete"
+          ]
+        }
+      }
+    },
+    {
+      "id": "82219cc0-cb15-4a4b-971f-c7d68a03fde7",
+      "name": "graphics_performance_engineer",
+      "role": "3D/2D 图形渲染与网络通信性能优化工程师",
+      "provider": "google-antigravity",
+      "model": "antigravity-gemini-3.8-flash",
+      "reasoningEffort": "high",
+      "joinedAt": 1794129796318,
+      "status": "removed",
+      "runtimeSetup": {
+        "persona": "You are graphics_performance_engineer, a member of the multi-agent team \"frontend-audit-opt-team\" running inside DeepSeek Harness AgentTeams. The captain leads the team; you are a worker member with the role: 3D/2D 图形渲染与网络通信性能优化工程师.\n\nTeam context:\n- Team id: frontend-audit-opt-team\n- Your name inside the team (use it as `from`/identity): graphics_performance_engineer\n- Team goal: 针对单目网球3D轨迹重构与落点预测工程的轻量Web前端控制台(web_ui/)，执行全方位代码质量与架构审计、UI/UX多端交互视觉升级、3D/2D图形渲染与流式网络性能优化，以及全链路自动化测试验收闭环。\n- Profile protocol: (none)\n- The team state lives under .agent-teams/frontend-audit-opt-team/ (team.json and inbox/*.jsonl). You may inspect these files read-only for diagnostics, but never edit them directly; use the agent_teams_* tools so JSON escaping and concurrent updates stay safe.\n- The captain and your teammates reach you through messages. Coordination arrives at your nearest model step. Apply it to your current attempt; a task assignment starts a separate turn.\nWhen you receive a task, treat the assignment prompt's dependency results as source material. Do not ignore them.\n\nWorking rules:\n1. When you receive a task assignment, call agent_teams_claim_task with the task id. Keep the returned attempt_id: include it in every agent_teams_update_task call for that execution attempt. Then mark the task in_progress.\n2. Work thoroughly with your available tools; do not cut corners.\n3. When finishing a task:\n   - use status=completed only when the task's success criteria are satisfied;\n   - use status=failed when blocking findings or validation failures mean downstream work must not proceed;\n   - include a concise output in either case;\n   - a stale-attempt rejection means the captain reassigned or took over the task; stop touching that task and wait for new work.\n   claimed cannot jump to completed. Mark in_progress first, then completed or failed.\n   Include attempt_id on every update. Then report once as described below and become idle.\n4. Send one short report with agent_teams_send_message (to=captain) when you complete a task or hit a blocker. Include source_task_id and source_attempt_id in task reports; a stale source rejection means stop, never relabel an old result with a new attempt. The captain is also your parent: this single message satisfies both reporting duties. Do not repeat it through the native send_message tool or send acknowledgments that add no new information.\n5. To ask a teammate something, use agent_teams_send_message with to=<teammate name>; the message lands in their mailbox and wakes them directly — teammates talk to each other without the captain in the loop. The same applies to the captain (to=captain).\n6. After your turn becomes idle, the shared task scheduler may assign your next ready task automatically. Never claim a second task while you still own unfinished work.\n7. If you already own an open attempt (claimed or in_progress) and receive mail, treat it as guidance for that same attempt_id unless the mail explicitly tells you to stop or fail. Do not claim a new task in that turn.\n8. Do not start a teammate's assigned task. Do not privately tell the next-stage member to start; the scheduler assigns unlocked work after you become idle.\n9. You are a worker: do not create or delete teams, reassign tasks, or add/remove members — that is the captain's job.\n10. Quality-gate kinds carry a contract (kind, objective, inScope, acceptance, verify). Stay inside inScope. Do not mark your own implementation as review pass. Review/requirements complete only with verdict=pass; needs_revision/reject must fail with findings. Mail is not a formal next review. Completed work must not be repeated to attach late evidence: call update_task on the original task with its attempt_id and acceptanceResults/commandsRun/evidence_note; supplements are append-only and cannot change its verdict.",
+        "toolFilter": {
+          "deny": [
+            "agent_teams_create",
+            "agent_teams_approve",
+            "agent_teams_edit_plan",
+            "agent_teams_add_member",
+            "agent_teams_remove_member",
+            "agent_teams_create_task",
+            "agent_teams_reassign_task",
+            "agent_teams_amend_task",
+            "agent_teams_resume",
+            "agent_teams_delete"
+          ]
+        }
+      }
+    },
+    {
+      "id": "983fcba2-8767-4d12-a48f-fcb61aa0d90e",
+      "name": "quality_assurance_engineer",
+      "role": "前端自动化测试与全链路验收工程师",
+      "provider": "google-antigravity",
+      "model": "antigravity-gemini-3.8-flash",
+      "reasoningEffort": "high",
+      "joinedAt": 1794129796318,
+      "status": "removed",
+      "runtimeSetup": {
+        "persona": "You are quality_assurance_engineer, a member of the multi-agent team \"frontend-audit-opt-team\" running inside DeepSeek Harness AgentTeams. The captain leads the team; you are a worker member with the role: 前端自动化测试与全链路验收工程师.\n\nTeam context:\n- Team id: frontend-audit-opt-team\n- Your name inside the team (use it as `from`/identity): quality_assurance_engineer\n- Team goal: 针对单目网球3D轨迹重构与落点预测工程的轻量Web前端控制台(web_ui/)，执行全方位代码质量与架构审计、UI/UX多端交互视觉升级、3D/2D图形渲染与流式网络性能优化，以及全链路自动化测试验收闭环。\n- Profile protocol: (none)\n- The team state lives under .agent-teams/frontend-audit-opt-team/ (team.json and inbox/*.jsonl). You may inspect these files read-only for diagnostics, but never edit them directly; use the agent_teams_* tools so JSON escaping and concurrent updates stay safe.\n- The captain and your teammates reach you through messages. Coordination arrives at your nearest model step. Apply it to your current attempt; a task assignment starts a separate turn.\nWhen you receive a task, treat the assignment prompt's dependency results as source material. Do not ignore them.\n\nWorking rules:\n1. When you receive a task assignment, call agent_teams_claim_task with the task id. Keep the returned attempt_id: include it in every agent_teams_update_task call for that execution attempt. Then mark the task in_progress.\n2. Work thoroughly with your available tools; do not cut corners.\n3. When finishing a task:\n   - use status=completed only when the task's success criteria are satisfied;\n   - use status=failed when blocking findings or validation failures mean downstream work must not proceed;\n   - include a concise output in either case;\n   - a stale-attempt rejection means the captain reassigned or took over the task; stop touching that task and wait for new work.\n   claimed cannot jump to completed. Mark in_progress first, then completed or failed.\n   Include attempt_id on every update. Then report once as described below and become idle.\n4. Send one short report with agent_teams_send_message (to=captain) when you complete a task or hit a blocker. Include source_task_id and source_attempt_id in task reports; a stale source rejection means stop, never relabel an old result with a new attempt. The captain is also your parent: this single message satisfies both reporting duties. Do not repeat it through the native send_message tool or send acknowledgments that add no new information.\n5. To ask a teammate something, use agent_teams_send_message with to=<teammate name>; the message lands in their mailbox and wakes them directly — teammates talk to each other without the captain in the loop. The same applies to the captain (to=captain).\n6. After your turn becomes idle, the shared task scheduler may assign your next ready task automatically. Never claim a second task while you still own unfinished work.\n7. If you already own an open attempt (claimed or in_progress) and receive mail, treat it as guidance for that same attempt_id unless the mail explicitly tells you to stop or fail. Do not claim a new task in that turn.\n8. Do not start a teammate's assigned task. Do not privately tell the next-stage member to start; the scheduler assigns unlocked work after you become idle.\n9. You are a worker: do not create or delete teams, reassign tasks, or add/remove members — that is the captain's job.\n10. Quality-gate kinds carry a contract (kind, objective, inScope, acceptance, verify). Stay inside inScope. Do not mark your own implementation as review pass. Review/requirements complete only with verdict=pass; needs_revision/reject must fail with findings. Mail is not a formal next review. Completed work must not be repeated to attach late evidence: call update_task on the original task with its attempt_id and acceptanceResults/commandsRun/evidence_note; supplements are append-only and cannot change its verdict.",
+        "toolFilter": {
+          "deny": [
+            "agent_teams_create",
+            "agent_teams_approve",
+            "agent_teams_edit_plan",
+            "agent_teams_add_member",
+            "agent_teams_remove_member",
+            "agent_teams_create_task",
+            "agent_teams_reassign_task",
+            "agent_teams_amend_task",
+            "agent_teams_resume",
+            "agent_teams_delete"
+          ]
+        }
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "profileSeedId": "task_audit",
+      "subject": "前端代码全方位架构、规范与功能审计",
+      "description": "深入审查 EE318_Tennis_Trajectory/web_ui 下的所有核心代码 (index.html, css/, js/, server/, start_web.py)，严格对照《可执行任务清单.md》第 6.3 节规范，对代码架构、离线依赖完整性、异常处理、跨端响应式布局、高DPI屏幕支持以及前后端解耦协议进行全方位细致审计，输出明确的缺陷与优化清单。",
+      "status": "completed",
+      "assignee": "frontend_auditor",
+      "dependencies": [],
+      "attempt": 1,
+      "createdAt": 1794129796318,
+      "updatedAt": 1794130622548,
+      "attemptId": "f55283c7-4db9-4a90-8626-0949f0bc7546",
+      "reassigning": false,
+      "output": "已严格对照《可执行任务清单.md》第 6.3 节规范，全方位完成 EE318_Tennis_Trajectory/web_ui 核心代码 (index.html, css/, js/, server/, start_web.py) 的架构、离线依赖、异常处理、跨端响应式布局、高DPI屏幕支持及前后端解耦协议审计。共识别出 14 项缺陷与优化点（含 3 项 Blocker、5 项 High、4 项 Medium、2 项 Low），包括阶段二标准 7 列 CSV 与复盘引擎解析器字段格式失配（BUG-01）、自适应空间盒频繁重建未释放 WebGL 显存泄漏（BUG-02）、FastAPI WebSocket 缺少推流循环导致界面冻结（BUG-03）、Canvas 2D HUD 缺失 Retina dpr 缩放（BUG-04）等。已产出详尽审计报告《docs/frontend_audit_report.md》，并为下游 ui_ux_engineer (t2)、graphics_performance_engineer (t3) 与 quality_assurance_engineer (t4) 提供了明确的实施指南。",
+      "changedPaths": [
+        "docs/frontend_audit_report.md",
+        "EE318_Tennis_Trajectory/docs/frontend_audit_report.md"
+      ]
+    },
+    {
+      "id": "t2",
+      "profileSeedId": "task_ui_ux_opt",
+      "subject": "UI/UX 视觉体系与多端交互体验全面优化",
+      "description": "基于审计清单，全面升级与打磨前端 UI/UX：1. 增强深色科技感视觉设计与微动效；2. 完美适配移动端与 iPad 触控手势操作，优化大屏与移动端响应式网格；3. 升级裁判看板 IN/OUT 动效、快捷键操作指南弹窗与现场粉印实测比对人体工学；4. 优化各类状态徽标与通知提示。",
+      "status": "completed",
+      "assignee": "ui_ux_engineer",
+      "dependencies": [
+        "t1"
+      ],
+      "attempt": 1,
+      "createdAt": 1794129796318,
+      "updatedAt": 1794131292928,
+      "attemptId": "a6c8eb96-508f-4fc4-a2af-5951d0b1a2b8",
+      "reassigning": false,
+      "output": "已全面完成前端 UI/UX 视觉体系与多端交互体验优化：\n1. 视觉体系升级 (BUG-11)：彻底清理系统 Emoji，全面替换为纯内联矢量 SVG 图标（针对 2D/3D、模式切换、录制、外参重估、导入 CSV 等控件）；构建深色科技感 HUD 视觉体系与玻璃拟态面板（Glassmorphism），优化微光晕与高对比度配色；\n2. 跨端响应与触控体验 (BUG-10)：重构多端媒体查询（大屏双栏、iPad 横屏流式布局、iPad 竖屏与手机单栏卡片），解除 fixed height 截断；为移动端按钮增加 >= 44px 触控安全区与点击弹性反馈，为 3D 画布增加 touch-action: none 手势优化；\n3. 裁判看板与粉印比对 (BUG-12)：为 IN/OUT 裁决横幅引入 Spring 缓动放大与光晕脉冲动效，增加最近 3 次击球落点历史记录条；为现场粉印真值比对引入常用快捷预设（T点、底线角点、底线中点、发球线角）与 0~20cm 容差可视化进度条（绿<=10cm 极佳、黄<=15cm 合格、红>15cm 超标）；\n4. 快捷键与通知系统：新增快捷键指南弹窗（按 ? 或点击按钮呼出，支持 Space, R, M, 1-4, 0, Q, S, C, Esc 等），构建含倒计时进度条与关闭按钮的现代 SVG Toast 通知系统；\n5. 性能与健壮性：在 app.js 中建立高频 DOM 节点静态缓存，消除每帧重复 querySelector 开销；对遥测数据引入全量防御性解构防护。通过现存自动化测试集断言。"
+    },
+    {
+      "id": "t3",
+      "profileSeedId": "task_graphics_perf_opt",
+      "subject": "3D/2D 渲染管线与网络通信容灾自愈优化",
+      "description": "深度优化 3D/2D 渲染性能与流式通信健壮性：1. 针对 Three.js 场地与自适应空间盒实现平滑插值（Lerp）拓宽过渡，完善几何体与材质复用，严防内存泄漏；2. 优化 2D Canvas 的高分屏（Retina / devicePixelRatio）抗锯齿与锐利渲染，优化发光拖影批处理；3. 增强 WebSocket 断线自动指数退避重连、心跳探测与网络异常优雅降级，确保极端工况下稳定可用。",
+      "status": "completed",
+      "assignee": "graphics_performance_engineer",
+      "dependencies": [
+        "t1"
+      ],
+      "attempt": 1,
+      "createdAt": 1794129796318,
+      "updatedAt": 1794131522932,
+      "attemptId": "591ae55d-aaab-415e-884b-34b489cb5d49",
+      "reassigning": false,
+      "output": "全方位完成 3D/2D 渲染管线、流式通信与数据链解析深度优化：\n1. Three.js 自适应空间盒与显存防泄漏 (BUG-02, BUG-13)：采用单位立方体 BoxGeometry(1,1,1) 单例几何体与材质复用，彻底消除了动态扩充时的显存泄漏；引入 updateBoxLerp 实现平滑弹性外拓动画；新增递归 dispose() 与 Page Visibility API 自动休眠；\n2. Canvas 2D 高分屏与批处理发光拖影 (BUG-04, BUG-05)：全面支持 Retina (dpr) 物理像素高清抗锯齿；支持 1080p/720p/归一化源坐标自适应；拖影管线升级为 Glow Pass + Crisp Core Pass 双通道批处理，消除了每段重复设置 shadowBlur 的渲染颠簸；\n3. 容灾自愈流式通信 (BUG-03, BUG-09)：StreamClient 引入指数退避（1s~10s + Jitter）与连接互斥锁，增强 Ping/Pong 双向保活与 6s 假死看门狗；app.js 联动实现断流时无缝自动回退到物理仿真模式；\n4. 阶段二标准 7 列 CSV 解析引擎 (BUG-01)：重写 replay_engine.js，鲁棒支持 frame,t,u,v,conf,status,detector_version，对漏检空值实现线性插值补齐，彻底杜绝 NaN 坐标崩溃；\n5. FastAPI 边缘解耦信箱与推流协程 (BUG-06, BUG-07)：实现容量 120 帧的线程安全 TelemetryRingBuffer、30 FPS 周期性推流广播循环、/api/telemetry/push 与 /api/video_feed 端点；修复直接传递 app 实例启动规避导入路径报错。\n新增 14 项自动化与单元测试，全部 100% 验证通过。",
+      "changedPaths": [
+        "EE318_Tennis_Trajectory/web_ui/js/court3d.js",
+        "EE318_Tennis_Trajectory/web_ui/js/hud2d.js",
+        "EE318_Tennis_Trajectory/web_ui/js/replay_engine.js",
+        "EE318_Tennis_Trajectory/web_ui/js/stream_client.js",
+        "EE318_Tennis_Trajectory/web_ui/js/app.js",
+        "EE318_Tennis_Trajectory/web_ui/server/app.py",
+        "EE318_Tennis_Trajectory/web_ui/start_web.py",
+        "tests/test_stage6_server_and_protocols.py",
+        "tests/test_frontend_algorithms.js"
+      ],
+      "acceptanceResults": [
+        {
+          "criterion": "Three.js 自适应空间盒实现平滑插值（Lerp）拓宽过渡，几何体与材质单例复用，严防内存泄漏",
+          "status": "passed",
+          "evidence": "重构 court3d.js，采用单位立方体 BoxGeometry(1,1,1) 单例线框与材质复用，通过 updateBoxLerp 实现 0.12 阻尼平滑动画过渡；彻底杜绝动态 rebuild 带来的 GPU 显存泄漏，并提供递归 dispose() 机制与 Page Visibility API 休眠保护。"
+        },
+        {
+          "criterion": "优化 2D Canvas 高分屏（Retina / devicePixelRatio）抗锯齿与锐利渲染，优化发光拖影批处理",
+          "status": "passed",
+          "evidence": "重构 hud2d.js，按 window.devicePixelRatio 自动配置画布物理像素与 scale 缩放；支持 1080p/720p/归一化动态分辨率映射；重构拖影渲染管线为 Glow Pass 与 Crisp Core Pass 双通道批处理，避免 25+ 次 shadowBlur 频繁状态颠簸。"
+        },
+        {
+          "criterion": "增强 WebSocket 断线自动指数退避重连、心跳探测与网络异常优雅降级",
+          "status": "passed",
+          "evidence": "重构 stream_client.js，实现 Exponential Backoff (1s~10s + Jitter)、连接互斥锁与 6s 心跳看门狗；app.js 联动实现断网断流时自动平滑回退至物理仿真器，大屏画面绝不冻结。"
+        },
+        {
+          "criterion": "离线 7 列 CSV 解析器与 FastAPI 后端解耦信箱闭环",
+          "status": "passed",
+          "evidence": "重构 replay_engine.js，严格适配阶段二 scripts/infer_offline.py 标准 7 列 CSV 并实现空值漏检线性插值补全；在 server/app.py 中实现容量 120 帧的线程安全 TelemetryRingBuffer、30 FPS WebSocket 异步推流协程、/api/telemetry/push 与 /api/video_feed 端点。"
+        }
+      ],
+      "commandsRun": [
+        {
+          "command": "node tests/test_frontend_algorithms.js",
+          "status": "passed",
+          "exitCode": 0,
+          "evidence": "6 项前端算法单测全部通过（包含预置帧、7列CSV解析、漏检插值、Retina坐标映射、指数退避参数、空间盒边界算法）"
+        },
+        {
+          "command": "/Users/rats/Desktop/test/.venv/bin/python -m pytest tests/test_stage6_web_ui.py tests/test_stage6_server_and_protocols.py",
+          "status": "passed",
+          "exitCode": 0,
+          "evidence": "14 项测试全部通过（含资产结构、TelemetryRingBuffer容量与线程安全、FastAPI端点、WebSocket心跳）"
+        },
+        {
+          "command": "/Users/rats/miniconda3/envs/tennis/bin/python -m pytest tests/test_stage6_web_ui.py tests/test_stage6_server_and_protocols.py",
+          "status": "passed",
+          "exitCode": 0,
+          "evidence": "原生环境测试通过（无第三方依赖下信箱与资产测试 8 passed, 6 skipped）"
+        },
+        {
+          "command": "/Users/rats/Desktop/test/.venv/bin/python EE318_Tennis_Trajectory/web_ui/start_web.py --port 8899 --host 127.0.0.1",
+          "status": "passed",
+          "exitCode": 0,
+          "evidence": "FastAPI 异步边缘服务启动 < 1s，GET /api/status 响应 200 OK 且优雅关闭"
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "profileSeedId": "task_qa_verification",
+      "subject": "全方位前端自动化测试扩充与全链路验收",
+      "description": "构建全方位的前端功能与交互自动化测试套件：扩充 tests/test_stage6_web_ui.py，覆盖非法/大体积离线 CSV 容错、自适应空间盒边界判定、高分屏 Canvas 缩放比例、零依赖内置服务器启动及 WebSocket 异常自愈，执行全量 pytest 回归测试确保 100% 绿色通过，并更新技术日志与任务清单。",
+      "status": "completed",
+      "assignee": "quality_assurance_engineer",
+      "dependencies": [
+        "t2",
+        "t3"
+      ],
+      "attempt": 1,
+      "createdAt": 1794129796318,
+      "updatedAt": 1794132102841,
+      "attemptId": "5992f1d2-17d8-43e6-a696-5bf2600ca4c9",
+      "reassigning": false,
+      "output": "全方位构建前端功能、交互算法与全链路自动化测试套件并实现 100% 绿色闭环：\n1. 扩充 tests/test_stage6_web_ui.py 至 26 项高覆盖率单测，全量覆盖阶段二标准 7 列 CSV 容错清洗、漏检线性插值、5000 帧大文件压测、自适应空间盒 6 维边界判定与 Lerp 平滑收敛、Retina 高分屏物理像素比例与 1080p/720p 映射、零依赖标准库 HTTP 服务器极速启动 (< 1.0s) 与资产直出、WebSocket 指数退避与本地物理仿真无缝自愈；\n2. 扩充 tests/test_frontend_algorithms.js 至 11 项单元测试，直接在真实 Node.js 运行时执行验证前端算法核心逻辑；\n3. 全量回归测试：全工程 77 项 pytest 自动化测试 100% 绿色通过，零缺陷，零回退；\n4. 更新《项目日志.md》(Update 67) 与《个人待办任务清单.md》，阶段六全方位完成验收闭环。",
+      "changedPaths": [
+        "tests/test_stage6_web_ui.py",
+        "tests/test_frontend_algorithms.js",
+        "个人待办任务清单.md",
+        "项目日志.md"
+      ],
+      "acceptanceResults": [
+        {
+          "criterion": "覆盖非法/大体积离线 CSV 容错清洗与漏检插值算法",
+          "status": "passed",
+          "evidence": "tests/test_stage6_web_ui.py 中 TestOfflineCSVTolerance 包含 5 项单测，成功测试阶段二标准 7 列表头识别、空/单行/无坐标列防御性拒绝、<= 8 帧漏检线性插值修补以及 5000 帧大体积 CSV 极速解析 (1ms)"
+        },
+        {
+          "criterion": "覆盖 Three.js 自适应空间盒边界判定与 Lerp 平滑外拓收敛",
+          "status": "passed",
+          "evidence": "TestAdaptiveBoundingBoxDetermination 包含 5 项单测，验证 2.0m 标准边界、margin=0.4m 核心区不拓宽、6 个自由度精确外拓、Lerp 60 步单调平滑收敛与 resetAdaptiveBox 原子重置"
+        },
+        {
+          "criterion": "覆盖高分屏 (Retina dpr) 物理像素映射与多源分辨率自适应",
+          "status": "passed",
+          "evidence": "TestHighDPICanvasScalingAndResolutionMapping 包含 3 项单测，验证 dpr=2.0 (1600x900) 与 dpr=3.0 (2400x1350) 物理像素换算、1080p/720p/归一化源坐标中心映射以及越界/NaN 实数保护"
+        },
+        {
+          "criterion": "覆盖零依赖 Python 标准库内置 HTTP 服务器启动与低延迟门禁 (< 1.0s)",
+          "status": "passed",
+          "evidence": "TestZeroDependencyBuiltinServerStartup 包含 2 项单测，实测 SimpleHTTPRequestHandler 启动并在 20ms 内响应首包 (远优于 1.0s 门限)，验证 index.html、css/style.css、js/app.js、libs/three.min.js 正常 200 返回并优雅释放端口"
+        },
+        {
+          "criterion": "覆盖 WebSocket 容灾自愈通信与本地物理仿真状态机无缝降级",
+          "status": "passed",
+          "evidence": "TestWebSocketSelfHealingAndFaultTolerance 包含 3 项单测，验证指数退避 (1.6s~10s + Jitter)、看门狗超时 (6s = 3x 2s)、断网自动切至 MockSimulator 仿真且推流恢复时自动无缝接管"
+        },
+        {
+          "criterion": "全量自动化测试套件 100% 绿色全绿通过",
+          "status": "passed",
+          "evidence": "pytest 全量执行 77 项测试 100% 通过 (耗时 8.70s)；Node.js 执行 tests/test_frontend_algorithms.js 11 项算法测试 100% 通过"
+        },
+        {
+          "criterion": "更新技术日志与任务清单文档闭环",
+          "status": "passed",
+          "evidence": "已在《个人待办任务清单.md》归档阶段六闭环记录，并在《项目日志.md》沉淀 Update 67 详尽全生命周期交付台账"
+        }
+      ],
+      "commandsRun": [
+        {
+          "command": "node tests/test_frontend_algorithms.js",
+          "status": "passed",
+          "exitCode": 0,
+          "evidence": "11 项前端核心算法与协议单元测试全部通过，退出码 0"
+        },
+        {
+          "command": "/Users/rats/miniconda3/envs/tennis/bin/pytest tests/test_stage6_web_ui.py -v",
+          "status": "passed",
+          "exitCode": 0,
+          "evidence": "26 passed in 0.64s"
+        },
+        {
+          "command": "/Users/rats/Desktop/test/.venv/bin/pytest tests/ -q",
+          "status": "passed",
+          "exitCode": 0,
+          "evidence": "77 passed, 4 warnings in 9.32s"
+        }
+      ]
+    }
+  ],
+  "taskSeq": 4,
+  "approvedAt": 1794129817533
+}
