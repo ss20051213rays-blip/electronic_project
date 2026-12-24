@@ -3,18 +3,18 @@ D:\Microsoft VS Code\.venv\Lib\site-packages\onnxruntime\capi\onnxruntime_infere
   warnings.warn(
 Performing Calibration Pre-check...
 Warning: No valid extrinsic calibration found. Running in 2D only mode.
-Loading TrackNet Detector from D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\models\tracknet_full_fp16.onnx on cuda...
-[Info] Loading ONNX model from D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\models\tracknet_full_fp16.onnx for hardware acceleration.
+Loading TrackNet Detector from D:\projects\electronic\EE318_Tennis_Trajectory\models\tracknet_full_fp16.onnx on cuda...
+[Info] Loading ONNX model from D:\projects\electronic\EE318_Tennis_Trajectory\models\tracknet_full_fp16.onnx for hardware acceleration.
 
 Starting live demo (Multi-threaded + LK Optical Flow Pipeline).
 Press 'q' to quit, 'r' to recalibrate extrinsics (hot update).
 Traceback (most recent call last):
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\run_demo.py", line 194, in <module>
+  File "D:\projects\electronic\EE318_Tennis_Trajectory\run_demo.py", line 194, in <module>
     main()
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\run_demo.py", line 135, in main
+  File "D:\projects\electronic\EE318_Tennis_Trajectory\run_demo.py", line 135, in main
     tn_x, tn_y, tn_conf = detector.process_frame(frame, skip_inference=use_lk, roi_center=roi)
                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\src\tracknet_detector.py", line 153, in process_frame
+  File "D:\projects\electronic\EE318_Tennis_Trajectory\src\tracknet_detector.py", line 153, in process_frame
     out = self.ort_session.run(None, ort_inputs)[0]
           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   File "D:\Microsoft VS Code\.venv\Lib\site-packages\onnxruntime\capi\onnxruntime_inference_collection.py", line 395, in run
@@ -27,7 +27,7 @@ onnxruntime.capi.onnxruntime_pybind11_state.InvalidArgument: [ONNXRuntimeError] 
 
 
 === Source: 74398a88/.system_generated/tasks/task-627.log (2026-09-20 14:03) ===
-D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\scripts\export_onnx.py:37: UserWarning: # 'dynamic_axes' is not recommended when dynamo=True, and may lead to 'torch._dynamo.exc.UserError: Constraints violated.' Supply the 'dynamic_shapes' argument instead if export is unsuccessful.
+D:\projects\electronic\EE318_Tennis_Trajectory\scripts\export_onnx.py:37: UserWarning: # 'dynamic_axes' is not recommended when dynamo=True, and may lead to 'torch._dynamo.exc.UserError: Constraints violated.' Supply the 'dynamic_shapes' argument instead if export is unsuccessful.
   torch.onnx.export(
 W0920 14:03:08.658000 23236 Lib\site-packages\torch\onnx\_internal\exporter\_compat.py:133] Setting ONNX exporter to use operator set version 18 because the requested opset_version 12 is a lower version than we have implementations for. Automatic version conversion will be performed, which may not be successful at converting to the requested version. If version conversion is unsuccessful, the opset version of the exported model will be kept at 18. Please consider setting opset_version >=18 to leverage latest ONNX features
 W0920 14:03:09.486000 23236 Lib\site-packages\torch\utils\flop_counter.py:29] triton not found; flop counting will not work for triton kernels
@@ -49,8 +49,8 @@ Traceback (most recent call last):
     converted_model_str = C.convert_version(model_str, target_version)
                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 RuntimeError: D:\a\onnx\onnx\onnx/version_converter/BaseConverter.h:66: adapter_lookup: Assertion `false` failed: No Adapter From Version $16 for Identity
-Loading weights from D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\models\tracknet_full.pt...
-Exporting to ONNX: D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\models\tracknet_full.onnx...
+Loading weights from D:\projects\electronic\EE318_Tennis_Trajectory\models\tracknet_full.pt...
+Exporting to ONNX: D:\projects\electronic\EE318_Tennis_Trajectory\models\tracknet_full.onnx...
 [torch.onnx] Obtain model graph for `BallTrackerNet([...]` with `torch.export.export(..., strict=False)`...
 [torch.onnx] Obtain model graph for `BallTrackerNet([...]` with `torch.export.export(..., strict=False)`... ✅
 [torch.onnx] Run decompositions...
@@ -60,7 +60,7 @@ Exporting to ONNX: D:\1sustech\github_projects\electronic\EE318_Tennis_Trajector
 [torch.onnx] Optimize the ONNX graph...
 [torch.onnx] Optimize the ONNX graph... ✅
 ONNX export complete! The model is now ready for hardware acceleration (e.g., TensorRT via ONNX Runtime).
-D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\scripts\export_onnx.py:37: UserWarning: # 'dynamic_axes' is not recommended when dynamo=True, and may lead to 'torch._dynamo.exc.UserError: Constraints violated.' Supply the 'dynamic_shapes' argument instead if export is unsuccessful.
+D:\projects\electronic\EE318_Tennis_Trajectory\scripts\export_onnx.py:37: UserWarning: # 'dynamic_axes' is not recommended when dynamo=True, and may lead to 'torch._dynamo.exc.UserError: Constraints violated.' Supply the 'dynamic_shapes' argument instead if export is unsuccessful.
   torch.onnx.export(
 W0920 14:03:13.605000 13088 Lib\site-packages\torch\onnx\_internal\exporter\_compat.py:133] Setting ONNX exporter to use operator set version 18 because the requested opset_version 12 is a lower version than we have implementations for. Automatic version conversion will be performed, which may not be successful at converting to the requested version. If version conversion is unsuccessful, the opset version of the exported model will be kept at 18. Please consider setting opset_version >=18 to leverage latest ONNX features
 W0920 14:03:14.421000 13088 Lib\site-packages\torch\utils\flop_counter.py:29] triton not found; flop counting will not work for triton kernels
@@ -82,9 +82,9 @@ Traceback (most recent call last):
     converted_model_str = C.convert_version(model_str, target_version)
                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 RuntimeError: D:\a\onnx\onnx\onnx/version_converter/BaseConverter.h:66: adapter_lookup: Assertion `false` failed: No Adapter From Version $16 for Identity
-Loading weights from D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\models\tracknet_full.pt...
+Loading weights from D:\projects\electronic\EE318_Tennis_Trajectory\models\tracknet_full.pt...
 Converting model to FP16...
-Exporting to ONNX: D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\models\tracknet_full_fp16.onnx...
+Exporting to ONNX: D:\projects\electronic\EE318_Tennis_Trajectory\models\tracknet_full_fp16.onnx...
 [torch.onnx] Obtain model graph for `BallTrackerNet([...]` with `torch.export.export(..., strict=False)`...
 [torch.onnx] Obtain model graph for `BallTrackerNet([...]` with `torch.export.export(..., strict=False)`... ✅
 [torch.onnx] Run decompositions...

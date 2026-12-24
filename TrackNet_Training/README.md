@@ -35,10 +35,10 @@ python EE318_Tennis_Trajectory/scripts/auto_label_mono.py \
 
 ### Step 3：执行混训并导出 `tracknet_mono.{pt,onnx,_int8.onnx}`
 - **Windows (RTX 5070 主选)**：
-  - 默认项目根目录：`D:\1sustech\github_projects\electronic`
+  - 默认项目根目录：`D:\projects\electronic`
   - 默认 Python 环境：`D:\Microsoft VS Code\.venv\Scripts\python.exe`
   ```powershell
-  cd D:\1sustech\github_projects\electronic
+  cd D:\projects\electronic
   .\TrackNet_Training\start_finetune_mono.ps1
   ```
 - **macOS (Apple MPS 备选) / Linux**：

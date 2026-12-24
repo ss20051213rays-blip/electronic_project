@@ -19,8 +19,8 @@ EE318_Tennis_Trajectory/.gitignore:41:data/calibration_images/*.png	EE318_Tennis
 === 6. Per-image errors & deduplicated model.py Check ===
 Traceback (most recent call last):
   File "<stdin>", line 7, in <module>
-  File "/Users/rats/Desktop/大三上/电子创新实验/TrackNet_Training/model.py", line 14, in <module>
+  File "/Users/user/Desktop/大三上/电子创新实验/TrackNet_Training/model.py", line 14, in <module>
     from EE318_Tennis_Trajectory.tracknet_pytorch.model import BallTrackerNet, ConvBlock  # noqa: E402,F401
-  File "/Users/rats/Desktop/大三上/电子创新实验/EE318_Tennis_Trajectory/tracknet_pytorch/model.py", line 1, in <module>
+  File "/Users/user/Desktop/大三上/电子创新实验/EE318_Tennis_Trajectory/tracknet_pytorch/model.py", line 1, in <module>
     import torch.nn as nn
 ModuleNotFoundError: No module named 'torch'

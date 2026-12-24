@@ -4,10 +4,10 @@ verification target V1, manifest metadata, and an A4 print-ready Word document.
 
 Usage:
   Step 1 (tennis env with OpenCV):
-    /Users/rats/miniconda3/envs/tennis/bin/python EE318_Tennis_Trajectory/scripts/generate_aruco_print_pack.py --mode markers
+    /Users/user/miniconda3/envs/tennis/bin/python EE318_Tennis_Trajectory/scripts/generate_aruco_print_pack.py --mode markers
 
   Step 2 (base env with python-docx):
-    /Users/rats/miniconda3/bin/python EE318_Tennis_Trajectory/scripts/generate_aruco_print_pack.py --mode docx
+    /Users/user/miniconda3/bin/python EE318_Tennis_Trajectory/scripts/generate_aruco_print_pack.py --mode docx
 """
 
 import argparse

@@ -22,3 +22,6 @@ EE318_Tennis_Trajectory/data/results/*.mp4
 EE318_Tennis_Trajectory/data/results/*.avi
 EE318_Tennis_Trajectory/data/results/**/*.mp4
 EE318_Tennis_Trajectory/data/results/**/*.avi
+
+# 本地 AI 协作工具状态与归档（含本机路径与内部提示词，不纳入版本控制）
+.agent-teams/

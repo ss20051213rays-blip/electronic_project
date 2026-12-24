@@ -1,7 +1,7 @@
 # EE318 结题汇报 · 全生命周期后端运行日志与证据归档中心
 
 > **归档日期**：2026-12-14（对应 [`项目日志.md`](../项目日志.md) **Update 1 ~ Update 74**）  
-> **证据来源**：远端 SSH Windows 训练主机（`DESKTOP-5BA4RG2`，NVIDIA RTX 5070 / CUDA 12.8）与本机 MacBook Air M5 开发机（macOS Darwin arm64，10 核 CPU）  
+> **证据来源**：远端 SSH Windows 训练主机（`windows-train-pc`，NVIDIA RTX 5070 / CUDA 12.8）与本机 MacBook Air M5 开发机（macOS Darwin arm64，10 核 CPU）  
 > **归档规模**：共 **55** 份原始日志、TensorBoard 事件、结构化基准 JSON/CSV 及自动化测试流水记录（总计约 `2.0 MB`），未改动原始业务代码与模型目录。
 
 ---
@@ -17,7 +17,7 @@
 | [`public_gray_base/train_summary.log`](01_training_windows/public_gray_base/train_summary.log) | 71 | 派生自 `train.log` | 2026-12-14 | 6.9 KB | 剥离 tqdm 过程刷新行后的纯净版训练轮次总结（共 63 行，便于汇报 PPT 截图与快速核对） |
 | [`public_gray_base/metrics.csv`](01_training_windows/public_gray_base/metrics.csv) | 71 | Windows RTX 5070 | 2026-11-25 | 633 B | Epoch 0~6 逐轮 `train_loss, val_loss, precision, recall, f1, mean_err_px, rmse_px, tp, fp, tn, fn` 台账 |
 | [`public_gray_base/train_config.json`](01_training_windows/public_gray_base/train_config.json) | 71 | Windows RTX 5070 | 2026-11-25 | 634 B | 完整超参配置（`batch_size=6, steps_per_epoch=500, adadelta lr=0.5, grayscale=true, augment=false, amp=true`） |
-| [`public_gray_base/events.out.tfevents.1795580891.DESKTOP-5BA4RG2`](01_training_windows/public_gray_base/events.out.tfevents.1795580891.DESKTOP-5BA4RG2) | 71 | Windows RTX 5070 | 2026-11-25 | 1.8 KB | TensorBoard 原始训练曲线事件文件 |
+| [`public_gray_base/events.out.tfevents.1795580891.windows-train-pc`](01_training_windows/public_gray_base/events.out.tfevents.1795580891.windows-train-pc) | 71 | Windows RTX 5070 | 2026-11-25 | 1.8 KB | TensorBoard 原始训练曲线事件文件 |
 | [`public_gray_base/export_onnx_public_gray.log`](01_training_windows/public_gray_base/export_onnx_public_gray.log) | 71 | Windows RTX 5070 | 2026-11-25 | 2.0 KB | 从 `model_best.pt` 导出 FP32 `tracknet_public_gray.onnx` 与 INT8 动态量化 `tracknet_public_gray_int8.onnx` 后台输出 |
 | [`public_gray_base/onnx_pytorch_parity.log`](01_training_windows/public_gray_base/onnx_pytorch_parity.log) | 71 | Windows RTX 5070 | 2026-11-25 | 370 B | 导出一致性校验：`CPU_PT vs CPU_ONNX max_abs_diff = 2.5749e-05`，`xy=(540.0, 544.0), max_conf=242` 完全对齐 |
 
@@ -131,4 +131,4 @@ python EE318_Tennis_Trajectory/scripts/ablation_study.py
 
 1. **2026-09-20 结构化剪枝 100-Epoch 原 `exps/` 目录（Update 32~34）**：原实验权重与中间热力图已在 Update 34 按技术决策清理移除；本归档已完整保留 Windows PowerShell 实操命令历史（`windows_powershell_ee318_history.txt`）、L1 剪枝续训日志及剪枝后灾难性遗忘 `conf=0.00` 实测日志作为直接证据。若本地另有当时控制台截图或额外文件，可手动放入 `logs/01_training_windows/legacy_pruning_and_edge_202609/`。
 2. **2026-11-07~08（阶段 1 / 阶段 2 / 阶段 6 Web UI 初期）**：原始终端记录已沉淀为正式阶段验收报告（[`docs/reports/stage1_integration_test_report.md`](../docs/reports/stage1_integration_test_report.md)、[`docs/reports/stage2_data_pipeline_report.md`](../docs/reports/stage2_data_pipeline_report.md)、[`docs/reports/frontend_audit_report.md`](../docs/reports/frontend_audit_report.md)）、`.agent-teams/archive/` 团队记录与 `06_automated_tests/` 中的全量逐用例回归日志。
-3. **树莓派（`raspberrypi` / `10.26.79.223`）**：本次检索时该主机局域网连接超时（离线）；按项目日志记载，本项目全部训练与基准实测均在 Windows RTX 5070 主机与 MacBook Air M5 上完成。如后续在树莓派有补充实测，待开机联网后可另行拉取补充至 `logs/05_edge_benchmarks/`。
+3. **树莓派（`raspberrypi` / `10.x.x.x`）**：本次检索时该主机局域网连接超时（离线）；按项目日志记载，本项目全部训练与基准实测均在 Windows RTX 5070 主机与 MacBook Air M5 上完成。如后续在树莓派有补充实测，待开机联网后可另行拉取补充至 `logs/05_edge_benchmarks/`。

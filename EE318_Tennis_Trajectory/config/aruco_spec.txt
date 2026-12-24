@@ -28,15 +28,15 @@ max_reproj_error_px: 2.0
 
 # 产生物料路径
 markers_dir: EE318_Tennis_Trajectory/data/aruco_markers
-desktop_print_docx: /Users/rats/Desktop/ArUco标定打印包_DICT_4X4_50_ID10-15.docx
+desktop_print_docx: /Users/user/Desktop/ArUco标定打印包_DICT_4X4_50_ID10-15.docx
 backup_print_docx: EE318_Tennis_Trajectory/data/aruco_markers/ArUco标定打印包_DICT_4X4_50_ID10-15.docx
 field_layout_config: EE318_Tennis_Trajectory/config/field_layout.json
 
 # 阶段三外参标定与独立验证点复核命令
 # 1. 打印后先用钢尺量准黑框物理边长 size_m，并在场地统一测量各标志点同一个黑框角点（如左下角 bottom-left）的 (X, 0, Z)，
 #    自动换算中心坐标并写入 field_layout.json：
-#    /Users/rats/miniconda3/envs/tennis/bin/python EE318_Tennis_Trajectory/scripts/update_field_layout_from_corners.py --size-m <实测边长m> --corner bottom-left --markers 10:x,z 11:x,z 12:x,z 13:x,z 14:x,z 15:x,z
+#    /Users/user/miniconda3/envs/tennis/bin/python EE318_Tennis_Trajectory/scripts/update_field_layout_from_corners.py --size-m <实测边长m> --corner bottom-left --markers 10:x,z 11:x,z 12:x,z 13:x,z 14:x,z 15:x,z
 # 2. A/B/C 三机位外参标定：
-#    /Users/rats/miniconda3/envs/tennis/bin/python EE318_Tennis_Trajectory/src/calibrate.py --mode extrinsic --input 0 --config_dir EE318_Tennis_Trajectory/config
+#    /Users/user/miniconda3/envs/tennis/bin/python EE318_Tennis_Trajectory/src/calibrate.py --mode extrinsic --input 0 --config_dir EE318_Tennis_Trajectory/config
 # 3. 独立地面验证点 #V1 误差复核：
-#    /Users/rats/miniconda3/envs/tennis/bin/python EE318_Tennis_Trajectory/scripts/verify_extrinsic_stage3.py --config-dir EE318_Tennis_Trajectory/config --gt-xz <X_v> <Z_v> --input 0 --position A
+#    /Users/user/miniconda3/envs/tennis/bin/python EE318_Tennis_Trajectory/scripts/verify_extrinsic_stage3.py --config-dir EE318_Tennis_Trajectory/config --gt-xz <X_v> <Z_v> --input 0 --position A

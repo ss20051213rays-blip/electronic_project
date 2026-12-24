@@ -182,7 +182,7 @@ TrackNet 的核心卷积结构输入 3 帧通道，球体在 3 帧间的像素�
 
 ### 6.2 全项目测试执行汇总
 ```bash
-/Users/rats/miniconda3/envs/tennis/bin/pytest tests/ -v
+/Users/user/miniconda3/envs/tennis/bin/pytest tests/ -v
 ```
 **执行结果**：
 ```text

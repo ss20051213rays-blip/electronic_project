@@ -1,5 +1,5 @@
 {
-  "dataset_dir": "/Users/rats/Desktop/大三上/电子创新实验/TrackNet_Training/datasets/raw_public/Dataset",
+  "dataset_dir": "/Users/user/Desktop/大三上/电子创新实验/TrackNet_Training/datasets/raw_public/Dataset",
   "num_games": 10,
   "games": [
     "game1",

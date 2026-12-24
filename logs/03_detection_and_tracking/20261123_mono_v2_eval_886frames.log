@@ -28,9 +28,9 @@ Command exited with code 0.
 
 Command output:
 ============================= test session starts ==============================
-platform darwin -- Python 3.9.25, pytest-8.4.2, pluggy-1.6.0 -- /Users/rats/miniconda3/envs/tennis/bin/python3.9
+platform darwin -- Python 3.9.25, pytest-8.4.2, pluggy-1.6.0 -- /Users/user/miniconda3/envs/tennis/bin/python3.9
 cachedir: .pytest_cache
-rootdir: /Users/rats/Desktop/大三上/电子创新实验
+rootdir: /Users/user/Desktop/大三上/电子创新实验
 collecting ... 
 collected 5 items                                                              
 

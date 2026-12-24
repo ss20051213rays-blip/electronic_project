@@ -1,7 +1,7 @@
 Performing Calibration Pre-check...
 Warning: No valid extrinsic calibration found. Running in 2D only mode.
-Loading TrackNet Detector from D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\models\tracknet_full_int8.onnx on cpu...
-[Info] Loading ONNX model from D:\1sustech\github_projects\electronic\EE318_Tennis_Trajectory\models\tracknet_full_int8.onnx for hardware acceleration.
+Loading TrackNet Detector from D:\projects\electronic\EE318_Tennis_Trajectory\models\tracknet_full_int8.onnx on cpu...
+[Info] Loading ONNX model from D:\projects\electronic\EE318_Tennis_Trajectory\models\tracknet_full_int8.onnx for hardware acceleration.
 
 Starting live demo (Multi-threaded + LK Optical Flow Pipeline).
 Press 'q' to quit, 'r' to recalibrate extrinsics (hot update).

@@ -158,7 +158,7 @@ Reprojection Error: 0.7381 pixels (threshold <= 2.0 px)
 ## 4. 全量自动化测试台账（25 项单测）
 
 测试文件：[`tests/test_stage1_baseline.py`](../../tests/test_stage1_baseline.py)  
-执行命令：`/Users/rats/miniconda3/envs/tennis/bin/python -m pytest tests/test_stage1_baseline.py -v`
+执行命令：`/Users/user/miniconda3/envs/tennis/bin/python -m pytest tests/test_stage1_baseline.py -v`
 
 | 编号 | 测试用例名 | 验证范围与断言目标 | 状态 | 耗时 |
 |---|---|---|:---:|:---:|

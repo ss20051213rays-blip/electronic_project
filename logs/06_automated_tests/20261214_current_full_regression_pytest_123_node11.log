@@ -5,9 +5,9 @@ v24.18.0
 
 === 1. PyTest Suite (pytest -v) ===
 ============================= test session starts ==============================
-platform darwin -- Python 3.9.25, pytest-8.4.2, pluggy-1.6.0 -- /Users/rats/miniconda3/envs/tennis/bin/python3.9
+platform darwin -- Python 3.9.25, pytest-8.4.2, pluggy-1.6.0 -- /Users/user/miniconda3/envs/tennis/bin/python3.9
 cachedir: .pytest_cache
-rootdir: /Users/rats/Desktop/大三上/电子创新实验
+rootdir: /Users/user/Desktop/大三上/电子创新实验
 collecting ... collected 129 items
 
 tests/test_mono_tracker_and_calib.py::test_parabolic_kalman_2d_predict_and_update PASSED [  0%]
