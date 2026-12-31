@@ -1,0 +1,355 @@
+{
+  "session_8b208636": {
+    "rvec": [
+      [
+        -2.773352100204307
+      ],
+      [
+        0.043218434390294796
+      ],
+      [
+        -0.518424359419173
+      ]
+    ],
+    "tvec": [
+      [
+        -1.5190649611744311
+      ],
+      [
+        -0.022174856718412135
+      ],
+      [
+        4.063877531520345
+      ]
+    ],
+    "points": [
+      {
+        "session_id": "session_8b208636",
+        "camera_center_world_m": [
+          0.005597651304405055,
+          1.300392136960682,
+          4.139094058869037
+        ],
+        "camera_height_yw_m": 1.300392136960682,
+        "reproj_error_px": 4.905363495076807,
+        "pixel_uv": [
+          602.824,
+          444.427
+        ],
+        "gt_world_xz_m": [
+          0.915,
+          1.08
+        ],
+        "est_world_xyz_m": [
+          0.9217491827968407,
+          0.0,
+          1.054251042127444
+        ],
+        "ground_error_m": 0.026618795989823352,
+        "ground_error_cm": 2.661879598982335,
+        "checks": {
+          "height_in_range": true,
+          "reproj_ok": false,
+          "ground_err_lt_5cm": true
+        },
+        "gate_g2b_passed": false
+      },
+      {
+        "session_id": "session_8b208636",
+        "camera_center_world_m": [
+          0.005597651304405055,
+          1.300392136960682,
+          4.139094058869037
+        ],
+        "camera_height_yw_m": 1.300392136960682,
+        "reproj_error_px": 4.905363495076807,
+        "pixel_uv": [
+          747.2074465945507,
+          422.54317998866765
+        ],
+        "gt_world_xz_m": [
+          1.515,
+          1.08
+        ],
+        "est_world_xyz_m": [
+          1.560229719604254,
+          0.0,
+          0.9943186298442153
+        ],
+        "ground_error_m": 0.09688665918098356,
+        "ground_error_cm": 9.688665918098357,
+        "checks": {
+          "height_in_range": true,
+          "reproj_ok": false,
+          "ground_err_lt_5cm": false
+        },
+        "gate_g2b_passed": false
+      }
+    ]
+  },
+  "without15": {
+    "rvec": [
+      [
+        -2.774033192620272
+      ],
+      [
+        0.04592411525901621
+      ],
+      [
+        -0.5161134385932773
+      ]
+    ],
+    "tvec": [
+      [
+        -1.5184407072728148
+      ],
+      [
+        -0.019398394771817096
+      ],
+      [
+        4.068411647201343
+      ]
+    ],
+    "points": [
+      {
+        "session_id": "without15",
+        "camera_center_world_m": [
+          0.01193283266891184,
+          1.3015368045561209,
+          4.142930287151447
+        ],
+        "camera_height_yw_m": 1.3015368045561209,
+        "reproj_error_px": 4.811053017097805,
+        "pixel_uv": [
+          602.824,
+          444.427
+        ],
+        "gt_world_xz_m": [
+          0.915,
+          1.08
+        ],
+        "est_world_xyz_m": [
+          0.9222658303391571,
+          0.0,
+          1.052555951918991
+        ],
+        "ground_error_m": 0.028389576706780037,
+        "ground_error_cm": 2.8389576706780035,
+        "checks": {
+          "height_in_range": true,
+          "reproj_ok": false,
+          "ground_err_lt_5cm": true
+        },
+        "gate_g2b_passed": false
+      },
+      {
+        "session_id": "without15",
+        "camera_center_world_m": [
+          0.01193283266891184,
+          1.3015368045561209,
+          4.142930287151447
+        ],
+        "camera_height_yw_m": 1.3015368045561209,
+        "reproj_error_px": 4.811053017097805,
+        "pixel_uv": [
+          747.2074465945507,
+          422.54317998866765
+        ],
+        "gt_world_xz_m": [
+          1.515,
+          1.08
+        ],
+        "est_world_xyz_m": [
+          1.5598648280323542,
+          0.0,
+          0.9947466429005458
+        ],
+        "ground_error_m": 0.09633788294902368,
+        "ground_error_cm": 9.633788294902368,
+        "checks": {
+          "height_in_range": true,
+          "reproj_ok": false,
+          "ground_err_lt_5cm": false
+        },
+        "gate_g2b_passed": false
+      }
+    ]
+  },
+  "all20": {
+    "rvec": [
+      [
+        -2.7773477329931233
+      ],
+      [
+        0.07248080730611352
+      ],
+      [
+        -0.49312394400892445
+      ]
+    ],
+    "tvec": [
+      [
+        -1.5014703423354927
+      ],
+      [
+        -0.017582971946727317
+      ],
+      [
+        4.031312560785883
+      ]
+    ],
+    "points": [
+      {
+        "session_id": "all20",
+        "camera_center_world_m": [
+          0.08918502584828052,
+          1.2748290275050382,
+          4.107683081051967
+        ],
+        "camera_height_yw_m": 1.2748290275050382,
+        "reproj_error_px": 2.9382647849178025,
+        "pixel_uv": [
+          602.824,
+          444.427
+        ],
+        "gt_world_xz_m": [
+          0.915,
+          1.08
+        ],
+        "est_world_xyz_m": [
+          0.9106956013358269,
+          0.0,
+          1.0798909729717505
+        ],
+        "ground_error_m": 0.004305779227157848,
+        "ground_error_cm": 0.4305779227157848,
+        "checks": {
+          "height_in_range": true,
+          "reproj_ok": false,
+          "ground_err_lt_5cm": true
+        },
+        "gate_g2b_passed": false
+      },
+      {
+        "session_id": "all20",
+        "camera_center_world_m": [
+          0.08918502584828052,
+          1.2748290275050382,
+          4.107683081051967
+        ],
+        "camera_height_yw_m": 1.2748290275050382,
+        "reproj_error_px": 2.9382647849178025,
+        "pixel_uv": [
+          747.2074465945507,
+          422.54317998866765
+        ],
+        "gt_world_xz_m": [
+          1.515,
+          1.08
+        ],
+        "est_world_xyz_m": [
+          1.5171005861802378,
+          0.0,
+          1.0455976819148982
+        ],
+        "ground_error_m": 0.03446638872770301,
+        "ground_error_cm": 3.446638872770301,
+        "checks": {
+          "height_in_range": true,
+          "reproj_ok": false,
+          "ground_err_lt_5cm": true
+        },
+        "gate_g2b_passed": false
+      }
+    ]
+  },
+  "all20_subpixel3": {
+    "rvec": [
+      [
+        -2.7752357921180772
+      ],
+      [
+        0.07383283955136044
+      ],
+      [
+        -0.4935600139223739
+      ]
+    ],
+    "tvec": [
+      [
+        -1.5020282068107154
+      ],
+      [
+        -0.01934093183117913
+      ],
+      [
+        4.032109961993785
+      ]
+    ],
+    "points": [
+      {
+        "session_id": "all20_subpixel3",
+        "camera_center_world_m": [
+          0.08811385383997589,
+          1.2807077906827429,
+          4.1068719306735915
+        ],
+        "camera_height_yw_m": 1.2807077906827429,
+        "reproj_error_px": 2.566428260432194,
+        "pixel_uv": [
+          602.824,
+          444.427
+        ],
+        "gt_world_xz_m": [
+          0.915,
+          1.08
+        ],
+        "est_world_xyz_m": [
+          0.9096987312783047,
+          0.0,
+          1.083261325740731
+        ],
+        "ground_error_m": 0.00622412207839628,
+        "ground_error_cm": 0.622412207839628,
+        "checks": {
+          "height_in_range": true,
+          "reproj_ok": false,
+          "ground_err_lt_5cm": true
+        },
+        "gate_g2b_passed": false
+      },
+      {
+        "session_id": "all20_subpixel3",
+        "camera_center_world_m": [
+          0.08811385383997589,
+          1.2807077906827429,
+          4.1068719306735915
+        ],
+        "camera_height_yw_m": 1.2807077906827429,
+        "reproj_error_px": 2.566428260432194,
+        "pixel_uv": [
+          747.2074465945507,
+          422.54317998866765
+        ],
+        "gt_world_xz_m": [
+          1.515,
+          1.08
+        ],
+        "est_world_xyz_m": [
+          1.5149686936143172,
+          0.0,
+          1.0512848400316979
+        ],
+        "ground_error_m": 0.028715177034017568,
+        "ground_error_cm": 2.8715177034017567,
+        "checks": {
+          "height_in_range": true,
+          "reproj_ok": false,
+          "ground_err_lt_5cm": true
+        },
+        "gate_g2b_passed": false
+      }
+    ]
+  },
+  "说明": "仅诊断。第12组角点及现场图，固定内参，PnP；最后一组另用原图作亚像素精化。验证点顺序 V1、V2，未参与求解。重投影统一按20角点计算，原会话13内点为1.9208px。"
+}

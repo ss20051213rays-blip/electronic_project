@@ -53,7 +53,7 @@ def test_field_layout_loading():
     for mid, spec in layout.items():
         assert isinstance(spec, MarkerSpec)
         assert spec.id == mid
-        assert spec.size_m == 0.12
+        assert spec.size_m == 0.15  # Measured outer edge for IDs 10–15
         assert spec.center_world_m.shape == (3,)
         # Ground plane: Yw == 0.0
         assert spec.center_world_m[1] == 0.0
@@ -693,3 +693,25 @@ def test_camera_capture_streaming_jitter_analysis():
         # Since drop_on_overflow is False, drop_rate should be strictly 0
         assert cap.drop_rate == 0.0
         assert cap.dropped_frames == 0
+
+
+def test_marker_edges_and_full_pose_residuals():
+    from src.calibrate import refine_marker_edges, solve_marker_pose
+    gray = np.full((120, 120), 220, np.uint8)
+    cv2.rectangle(gray, (20, 20), (99, 99), 20, -1)
+    seed = np.array([[21, 21], [98, 21], [98, 98], [21, 98]], dtype=float)
+    # Weak or missing borders must not fabricate a new corner.
+    np.testing.assert_array_equal(refine_marker_edges(np.zeros_like(gray), seed), seed)
+    found = refine_marker_edges(cv2.GaussianBlur(gray, (3, 3), .8), seed)
+    np.testing.assert_allclose(found, [[19.5, 19.5], [99.5, 19.5],
+                                       [99.5, 99.5], [19.5, 99.5]], atol=.4)
+
+    K, D, layout, _, _, r, t = _create_synthetic_scene(cam_height_yw=2.5, num_markers=6)
+    obj = np.concatenate([compute_marker_corners(m["center_world_m"], m["size_m"])
+                          for m in layout["markers"]]).astype(float)
+    img = cv2.projectPoints(obj, r, t, K, D)[0].reshape(-1, 2)
+    img[-4:] += [14., 7.]
+    rv, tv, errors = solve_marker_pose(obj, img, K, D)
+    projected = cv2.projectPoints(obj, rv, tv, K, D)[0].reshape(-1, 2)
+    np.testing.assert_allclose(errors, np.linalg.norm(projected-img, axis=1))
+    assert errors.size == 24 and errors.mean() > 2

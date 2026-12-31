@@ -1,0 +1,60 @@
+{
+  "layout_id": "court_v1",
+  "dictionary": "DICT_4X4_50",
+  "markers": [
+    {
+      "id": 10,
+      "size_m": 0.15,
+      "center_world_m": [
+        0.075,
+        0.0,
+        0.075
+      ]
+    },
+    {
+      "id": 11,
+      "size_m": 0.15,
+      "center_world_m": [
+        1.125,
+        0.0,
+        2.495
+      ]
+    },
+    {
+      "id": 12,
+      "size_m": 0.15,
+      "center_world_m": [
+        0.915,
+        0.0,
+        2.495
+      ]
+    },
+    {
+      "id": 13,
+      "size_m": 0.15,
+      "center_world_m": [
+        0.915,
+        0.0,
+        2.198
+      ]
+    },
+    {
+      "id": 14,
+      "size_m": 0.15,
+      "center_world_m": [
+        0.915,
+        0.0,
+        0.075
+      ]
+    },
+    {
+      "id": 15,
+      "size_m": 0.15,
+      "center_world_m": [
+        2.082,
+        0.0,
+        2.198
+      ]
+    }
+  ]
+}

@@ -154,11 +154,90 @@ def calibrate_intrinsic(image_dir, chessboard_size, square_size, config_dir="con
     return True
 
 
+def refine_marker_edges(gray, corners):
+    """Fit lines to the four black/white transitions, then intersect adjacent lines."""
+    corners = np.asarray(corners, dtype=np.float64).reshape(4, 2)
+    lines = []
+    for a, b in zip(corners, np.roll(corners, -1, axis=0)):
+        tangent = b - a
+        length = np.linalg.norm(tangent)
+        if length < 7:
+            return corners
+        normal = np.array([-tangent[1], tangent[0]]) / length
+        centers = a + np.linspace(.15, .85, int(length))[:, None] * tangent
+        offsets = np.arange(-3., 3.1, .25)
+        xy = centers[:, None, :] + offsets[None, :, None] * normal
+        samples = cv2.remap(gray, xy.astype(np.float32), None, cv2.INTER_LINEAR,
+                            borderMode=cv2.BORDER_REPLICATE).astype(float)
+        strength = samples[:, :-4] - samples[:, 4:]
+        # Interpolate the normal position around the strongest local edge.
+        peak = strength.argmax(axis=1)
+        idx = np.arange(len(peak))
+        k = peak.clip(1, strength.shape[1] - 2)
+        left, mid, right = (strength[idx, k + j] for j in (-1, 0, 1))
+        shift = .5 * (right - left) / np.maximum(2 * mid - left - right, 1e-6)
+        keep = (peak == k) & (mid > 20)
+        if keep.sum() < max(5, len(centers) // 2):
+            return corners
+        points = centers[keep] + (offsets[k[keep]+2] + .25 * shift[keep])[:, None] * normal
+        dx, dy, x, y = cv2.fitLine(points, cv2.DIST_HUBER, 0, .01, .01).ravel()
+        lines.append([-dy, dx, dy*x - dx*y])
+    intersections = np.cross(np.roll(lines, 1, axis=0), lines)
+    if np.any(np.abs(intersections[:, 2]) < .1):
+        return corners
+    refined = intersections[:, :2] / intersections[:, 2:]
+    if np.linalg.norm(refined - corners, axis=1).max() > 4:
+        return corners
+    return refined.astype(np.float64)
+
+
+def solve_marker_pose(obj_points, img_points, mtx, dist, min_cam_height=0.5, max_cam_height=5.0):
+    """RANSAC supplies a seed only. Fit and score every pose on the same full set."""
+    obj_points = np.ascontiguousarray(obj_points, dtype=np.float64).reshape(-1, 3)
+    img_points = np.ascontiguousarray(img_points, dtype=np.float64).reshape(-1, 2)
+    candidates = []
+    try:
+        ok, r, t, _ = cv2.solvePnPRansac(obj_points, img_points, mtx, dist,
+                                        reprojectionError=4., flags=cv2.SOLVEPNP_AP3P)
+        if ok:
+            candidates.append((r, t))
+    except cv2.error as exc:
+        logger.debug("RANSAC unavailable: %s", exc)
+
+    for flag in (cv2.SOLVEPNP_IPPE, cv2.SOLVEPNP_ITERATIVE, cv2.SOLVEPNP_SQPNP):
+        try:
+            _, rotations, translations, _ = cv2.solvePnPGeneric(
+                obj_points, img_points, mtx, dist, flags=flag)
+            candidates.extend(zip(rotations, translations))
+        except cv2.error as exc:
+            logger.debug("PnP candidate %d failed: %s", flag, exc)
+
+    best = None
+    for r, t in candidates:
+        try:
+            r, t = cv2.solvePnPRefineLM(obj_points, img_points, mtx, dist, r, t)
+        except cv2.error:
+            continue
+        rot = cv2.Rodrigues(r)[0]
+        height = float((-rot.T @ t)[1, 0])
+        if not min_cam_height <= height <= max_cam_height:
+            continue
+        if np.any((obj_points @ rot.T + t.reshape(3))[:, 2] <= 0):
+            continue
+        projected = cv2.projectPoints(obj_points, r, t, mtx, dist)[0].reshape(-1, 2)
+        errors = np.linalg.norm(projected - img_points, axis=1)
+        if np.isfinite(errors).all() and (best is None or errors.mean() < best[2].mean()):
+            best = r, t, errors
+    if best is None:
+        raise ValueError("No front-facing extrinsic solution within the camera height limits")
+    return best
+
+
 def calibrate_extrinsic(image_input, config_dir="config", min_markers=4, max_reproj_error=2.0,
                         min_cam_height=0.5, max_cam_height=5.0):
     """
     Estimate extrinsic parameters (R, t) from ArUco markers using 4 corners per marker.
-    Applies RANSAC PnP + IPPE planar disambiguation + LM refinement,
+    Fits black border lines, seeds PnP with RANSAC/IPPE and refines all corners,
     enforcing geometric health checks:
       1. At least 4 known non-collinear markers.
       2. Camera optical center above ground in plausible height range (0.5m <= Yw <= 5.0m).
@@ -210,6 +289,7 @@ def calibrate_extrinsic(image_input, config_dir="config", min_markers=4, max_rep
         manager.invalidate_extrinsic()
         return False, None, None, None
 
+    smoothed = cv2.GaussianBlur(gray, (3, 3), 0.8)
     # Collect 4-corner correspondences
     valid_marker_ids = []
     marker_centers_world = []
@@ -218,10 +298,10 @@ def calibrate_extrinsic(image_input, config_dir="config", min_markers=4, max_rep
 
     for i, marker_id in enumerate(ids):
         marker_id = int(marker_id)
-        if marker_id in layout:
+        if marker_id in layout and marker_id not in valid_marker_ids:
             spec = layout[marker_id]
             corners_3d = spec.corners_world_m  # (4, 3) in OpenCV clockwise order
-            corners_2d = corners[i].reshape(4, 2)  # (4, 2)
+            corners_2d = refine_marker_edges(smoothed, corners[i])
 
             valid_marker_ids.append(marker_id)
             marker_centers_world.append(spec.center_world_m)
@@ -242,94 +322,19 @@ def calibrate_extrinsic(image_input, config_dir="config", min_markers=4, max_rep
         return False, None, None, None
 
     obj_points = np.ascontiguousarray(all_obj_points, dtype=np.float32)
-    img_points = np.ascontiguousarray(all_img_points, dtype=np.float32)
-
-    # Step 1: solvePnPRansac for outlier rejection
-    ransac_success = False
-    rvec_ransac, tvec_ransac, inliers = None, None, None
-    for flag in [cv2.SOLVEPNP_AP3P, cv2.SOLVEPNP_P3P, cv2.SOLVEPNP_SQPNP]:
-        try:
-            ret, r_cand, t_cand, inl = cv2.solvePnPRansac(
-                obj_points, img_points, mtx, dist,
-                reprojectionError=4.0,
-                flags=flag
-            )
-            if ret and inl is not None and len(inl) >= (min_markers * 3):
-                ransac_success = True
-                rvec_ransac, tvec_ransac, inliers = r_cand, t_cand, inl
-                break
-        except cv2.error:
-            continue
-
-    if not ransac_success or inliers is None or len(inliers) < 4:
-        # Fallback to all points if RANSAC fails to sample
-        inl_idx = np.arange(len(obj_points))
-    else:
-        inl_idx = inliers.flatten()
-
-    pts_obj_inliers = obj_points[inl_idx]
-    pts_img_inliers = img_points[inl_idx]
-
-    # Step 2: Planar pose disambiguation using IPPE and candidate evaluation
-    candidates = []
-    if rvec_ransac is not None and tvec_ransac is not None:
-        candidates.append((rvec_ransac, tvec_ransac))
+    img_points = np.ascontiguousarray(all_img_points, dtype=np.float64)
 
     try:
-        ret_ippe, r_ippe, t_ippe, _ = cv2.solvePnPGeneric(
-            pts_obj_inliers, pts_img_inliers, mtx, dist, flags=cv2.SOLVEPNP_IPPE
-        )
-        if ret_ippe:
-            for r_cand, t_cand in zip(r_ippe, t_ippe):
-                candidates.append((r_cand, t_cand))
-    except Exception as e:
-        logger.debug(f"solvePnPGeneric IPPE fallback: {e}")
-
-    try:
-        ret_sqpnp, r_sq, t_sq = cv2.solvePnP(
-            pts_obj_inliers, pts_img_inliers, mtx, dist, flags=cv2.SOLVEPNP_SQPNP
-        )
-        if ret_sqpnp:
-            candidates.append((r_sq, t_sq))
-    except Exception as e:
-        logger.debug(f"solvePnP SQPNP fallback: {e}")
-
-    best_r, best_t = None, None
-    best_err = float('inf')
-
-    for r_cand, t_cand in candidates:
-        if r_cand is None or t_cand is None:
-            continue
-        R_c, _ = cv2.Rodrigues(r_cand)
-        Cw_c = -R_c.T @ t_cand
-        yw = float(Cw_c[1, 0])
-        # Camera height sanity filter [min_cam_height, max_cam_height]
-        if not (min_cam_height <= yw <= max_cam_height):
-            continue
-        proj, _ = cv2.projectPoints(pts_obj_inliers, r_cand, t_cand, mtx, dist)
-        err = float(np.mean(np.linalg.norm(pts_img_inliers - proj.reshape(-1, 2), axis=1)))
-        if err < best_err:
-            best_err = err
-            best_r, best_t = r_cand, t_cand
-
-    if best_r is None or best_t is None:
-        print(f"Error: No valid extrinsic pose candidate satisfied height constraint [{min_cam_height:.1f}, {max_cam_height:.1f}] m. Safe fallback triggered.")
+        best_r, best_t, errors = solve_marker_pose(
+            obj_points, img_points, mtx, dist, min_cam_height, max_cam_height)
+    except ValueError as exc:
+        print(f"Error: {exc}")
         manager.invalidate_extrinsic()
         return False, None, None, None
-
-    # Step 3: LM refinement on best candidate using inliers
-    try:
-        rvec_refined, tvec_refined = cv2.solvePnPRefineLM(
-            pts_obj_inliers, pts_img_inliers, mtx, dist, best_r, best_t
-        )
-        best_r, best_t = rvec_refined, tvec_refined
-    except Exception as e:
-        logger.warning(f"solvePnPRefineLM refinement skipped: {e}")
-
-    # Compute final reprojection error on inliers
-    projected_points, _ = cv2.projectPoints(pts_obj_inliers, best_r, best_t, mtx, dist)
-    errors = np.linalg.norm(pts_img_inliers - projected_points.reshape(-1, 2), axis=1)
-    reproj_error = float(np.mean(errors))
+    reproj_error = float(errors.mean())
+    for mid, group in zip(valid_marker_ids, errors.reshape(-1, 4)):
+        print(f"Marker {mid}: mean {group.mean():.3f} px, max {group.max():.3f} px")
+    print(f"All {len(errors)} corners: mean {reproj_error:.4f} px, RMS {np.sqrt(np.mean(errors**2)):.4f} px")
 
     # Health check 3: Final optical center height Yw in [min_cam_height, max_cam_height]
     R_mat, _ = cv2.Rodrigues(best_r)

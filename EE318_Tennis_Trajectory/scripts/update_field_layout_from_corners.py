@@ -1,5 +1,5 @@
 """
-Convert measured black-square ArUco corner coordinates (e.g., bottom-left) and
+Convert measured black-square ArUco corner coordinates (default: top-left) and
 physical size_m into exact center_world_m coordinates for field_layout.json.
 
 Strictly aligned with src/calibration_manager.py::compute_marker_corners:
@@ -83,8 +83,8 @@ def main():
     parser.add_argument(
         "--corner",
         choices=list(CORNER_SPECS.keys()),
-        default="bottom-left",
-        help="Which black-square corner was measured (default: bottom-left)",
+        default="top-left",
+        help="Which black-square corner was measured (default: %(default)s)",
     )
     parser.add_argument("--yaw-deg", type=float, default=0.0, help="Uniform marker yaw in degrees (default: 0.0)")
     parser.add_argument(
@@ -92,7 +92,7 @@ def main():
         nargs="+",
         required=True,
         metavar="ID:X,Z",
-        help="Measured marker corners in meters, e.g., 10:0,0 11:2,0 ...",
+        help="Use ID 10 top-left as origin, +X right and +Z down the page (meters), e.g., 10:0,0 11:2,0 ...",
     )
     parser.add_argument(
         "--layout-id",

@@ -23,12 +23,12 @@ DEFAULT_DOCX_NAME = "ArUco标定打印包_DICT_4X4_50_ID10-15.docx"
 DEFAULT_DESKTOP_DOCX = Path.home() / "Desktop" / DEFAULT_DOCX_NAME
 
 MARKER_SPECS = [
-    {"index": 1, "id": 10, "filename": "aruco_01_id10.png", "recommended_center_world_m": [0.0, 0.0, 0.0]},
-    {"index": 2, "id": 11, "filename": "aruco_02_id11.png", "recommended_center_world_m": [2.0, 0.0, 0.0]},
-    {"index": 3, "id": 12, "filename": "aruco_03_id12.png", "recommended_center_world_m": [0.0, 0.0, 3.0]},
-    {"index": 4, "id": 13, "filename": "aruco_04_id13.png", "recommended_center_world_m": [2.0, 0.0, 3.0]},
-    {"index": 5, "id": 14, "filename": "aruco_05_id14.png", "recommended_center_world_m": [1.0, 0.0, 1.5]},
-    {"index": 6, "id": 15, "filename": "aruco_06_id15.png", "recommended_center_world_m": [1.0, 0.0, 4.5]},
+    {"index": 1, "id": 10, "filename": "aruco_01_id10.png", "recommended_center_world_m": [0.075, 0.0, 0.075]},
+    {"index": 2, "id": 11, "filename": "aruco_02_id11.png", "recommended_center_world_m": [2.075, 0.0, 0.075]},
+    {"index": 3, "id": 12, "filename": "aruco_03_id12.png", "recommended_center_world_m": [0.075, 0.0, 3.075]},
+    {"index": 4, "id": 13, "filename": "aruco_04_id13.png", "recommended_center_world_m": [2.075, 0.0, 3.075]},
+    {"index": 5, "id": 14, "filename": "aruco_05_id14.png", "recommended_center_world_m": [1.075, 0.0, 1.575]},
+    {"index": 6, "id": 15, "filename": "aruco_06_id15.png", "recommended_center_world_m": [1.075, 0.0, 4.575]},
 ]
 
 DICT_NAME = "DICT_4X4_50"
@@ -49,7 +49,10 @@ def load_recommended_centers(layout_path: Path):
             for item in data.get("markers", []):
                 mid = int(item["id"])
                 if mid in centers and "center_world_m" in item:
-                    centers[mid] = [float(v) for v in item["center_world_m"]]
+                    x, y, z = item["center_world_m"]
+                    # Keep the measured top-left fixed for the nominal print size.
+                    shift = (NOMINAL_SIZE_M - float(item.get("size_m", NOMINAL_SIZE_M))) / 2
+                    centers[mid] = [round(x + shift, 6), y, round(z + shift, 6)]
         except Exception:
             pass
     return centers
@@ -259,6 +262,8 @@ def generate_docx(out_dir: Path, desktop_docx: Path):
             raise FileNotFoundError(f"Missing marker image: {img_path}")
 
         cx, cy, cz = m["recommended_center_world_m"]
+        cx -= NOMINAL_SIZE_M / 2
+        cz -= NOMINAL_SIZE_M / 2
         _add_centered_line(
             doc,
             f"编号 {m['number']}  |  ArUco ID {m['id']}",
@@ -315,7 +320,7 @@ def generate_docx(out_dir: Path, desktop_docx: Path):
         )
         _add_centered_line(
             doc,
-            f"建议中心参考: ({cx:.2f}, {cy:.2f}, {cz:.2f}) m   |   钢尺实测黑框边长: ________ mm",
+            f"建议左上角: ({cx:.2f}, {cy:.2f}, {cz:.2f}) m   |   钢尺实测黑框边长: ________ mm",
             size_pt=10,
             bold=False,
             color_rgb=(31, 41, 55),
@@ -324,7 +329,7 @@ def generate_docx(out_dir: Path, desktop_docx: Path):
         )
         _add_centered_line(
             doc,
-            "实测基准角（如左下角 ◄-Xw 与 ▼+Zw 交点）: (________, 0, ________) m   |   所测角点: [ ]左下 [ ]左上 [ ]右下 [ ]右上",
+            "黑框左上角: (________, 0, ________) m   |   10 号左上角为原点，向右 +X，向下 +Z",
             size_pt=9.5,
             bold=False,
             color_rgb=(31, 41, 55),
@@ -375,7 +380,7 @@ def generate_docx(out_dir: Path, desktop_docx: Path):
     )
     _add_centered_line(
         doc,
-        "实测靶心世界坐标 (X_v, 0, Z_v):  ( ________ ,  0.000 ,  ________ ) m",
+        "相对 10 号黑框左上角的靶心坐标 (X_v, 0, Z_v):  ( ________ ,  0.000 ,  ________ ) m",
         size_pt=11.5,
         bold=True,
         color_rgb=(15, 23, 42),
@@ -400,20 +405,22 @@ def generate_docx(out_dir: Path, desktop_docx: Path):
         "1. 纸张与缩放：使用 A4 纸张（210×297 mm）纵向单面打印；打印对话框务必选「100% / 实际大小 / 无缩放」，严禁勾选「缩放以适应纸张」。",
         "2. 材质建议：推荐哑光 A4 纸（或贴于硬纸板/雪弗板上保持平整）；避免使用亮面相纸或透明胶带直接覆盖黑色图案区，防止反光。",
         "3. 静区留白：黑色外框四周已保留 >= 30 mm 纯白静区，裁剪或固定时至少保留 25 mm 完整白边，不要贴近黑框裁剪或压遮黑边。",
-        "4. 钢尺复测与角点测距：用钢尺量取黑色正方形外沿边长（标称 150.0 mm）。现场只需统一测量每个标志点同一个黑框角点（推荐左下角：◄ -X_w 与 ▼ +Z_w 交点）的坐标，后续由脚本/AI 自动换算中心写入 field_layout.json。",
+        "4. 用钢尺量黑框外沿边长（标称 150.0 mm）。以 10 号黑框左上角为原点，按纸面向右 +X、向下 +Z，记录各黑框左上角和 V1 靶心坐标（米）。",
         "5. 地面朝向与机位：所有标志点平放于地面 Y_w = 0，上边沿（▲）统一朝向 -Z_w，右边沿（►）朝向 +X_w；三脚架务必架高至 1.0 ~ 2.2 m（硬性门禁 0.5 ~ 5.0 m）。",
     ]
     for line in instructions:
         _add_left_line(doc, line, size_pt=9.5, space_after_pt=2)
 
-    _add_left_line(doc, "二、标志点实测尺寸与基准角坐标登记表（推荐统一测左下角，自动换算中心）", size_pt=11.5, bold=True, color_rgb=(30, 64, 175), space_before_pt=6, space_after_pt=4)
+    _add_left_line(doc, "二、标志点实测尺寸与基准角坐标登记表（统一测黑框左上角，自动换算中心）", size_pt=11.5, bold=True, color_rgb=(30, 64, 175), space_before_pt=6, space_after_pt=4)
     t1 = doc.add_table(rows=8, cols=6)
     t1.style = "Table Grid"
-    headers1 = ["编号", "ArUco ID", "建议中心参考 (Xw, 0, Zw) m", "钢尺实测 size_m (m)", "实测基准角 (X, 0, Z) m\n（如左下角）", "朝向 yaw (deg)"]
+    headers1 = ["编号", "ArUco ID", "建议左上角 (Xw, 0, Zw) m", "钢尺实测 size_m (m)", "实测基准角 (X, 0, Z) m\n（左上角）", "朝向 yaw (deg)"]
     for j, h in enumerate(headers1):
         t1.rows[0].cells[j].text = h
     for i, m in enumerate(manifest["markers"], start=1):
         cx, cy, cz = m["recommended_center_world_m"]
+        cx -= NOMINAL_SIZE_M / 2
+        cz -= NOMINAL_SIZE_M / 2
         t1.rows[i].cells[0].text = m["number"]
         t1.rows[i].cells[1].text = f"ID {m['id']}"
         t1.rows[i].cells[2].text = f"({cx:.2f}, {cy:.2f}, {cz:.2f})"

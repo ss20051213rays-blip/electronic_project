@@ -1,0 +1,79 @@
+{
+  "trial_id": "trial_20261231_194146",
+  "record_time_utc": "2026-12-31T11:41:52.342507Z",
+  "camera_model": "LRCP_V720P",
+  "resolution": [
+    1280,
+    720
+  ],
+  "nominal_fps": 120.0,
+  "measured_fps": 117.922,
+  "exposure_setting": null,
+  "session_id": "session_default",
+  "layout_id": "field_layout_standard",
+  "lighting_condition": "indoor_standard",
+  "camera": {
+    "model": "LRCP_V720P",
+    "source": "0",
+    "backend": "cv2.VideoCapture",
+    "resolution": [
+      1280,
+      720
+    ],
+    "nominal_fps": 120.0,
+    "measured_fps": 117.922
+  },
+  "environment": {
+    "session_id": "session_default",
+    "layout_id": "field_layout_standard",
+    "lighting_condition": "indoor_standard"
+  },
+  "hardware_parameters": {
+    "exposure": {
+      "supported": false,
+      "locked": false,
+      "auto_disabled": false,
+      "requested_value": null,
+      "actual_value": null,
+      "details": "Exposure control not supported by device/driver"
+    },
+    "focus": {
+      "supported": false,
+      "locked": false,
+      "auto_disabled": false,
+      "requested_value": null,
+      "actual_value": null,
+      "details": "Focus control not supported by device/driver"
+    },
+    "white_balance": {
+      "supported": false,
+      "locked": false,
+      "auto_disabled": false,
+      "requested_value": null,
+      "actual_value": null,
+      "details": "White balance control not supported by device/driver"
+    }
+  },
+  "hardware_parameter_summary": {
+    "all_locked": false,
+    "exposure_locked": false,
+    "focus_locked": false,
+    "white_balance_locked": false
+  },
+  "timestamp_strategy": {
+    "primary_source": "sys_monotonic_ns",
+    "hw_timestamp_available": false
+  },
+  "capture_stats": {
+    "total_frames": 600,
+    "dropped_frames": 0,
+    "drop_rate": 0.0,
+    "duration_s": 5.0881,
+    "effective_fps": 117.922
+  },
+  "files": {
+    "video_path": "EE318_Tennis_Trajectory/data/recordings/preflight/trial_20261231_194146.mp4",
+    "timestamp_csv_path": "EE318_Tennis_Trajectory/data/recordings/preflight/trial_20261231_194146_timestamps.csv",
+    "metadata_json_path": "EE318_Tennis_Trajectory/data/recordings/preflight/trial_20261231_194146_metadata.json"
+  }
+}

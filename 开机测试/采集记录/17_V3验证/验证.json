@@ -1,0 +1,159 @@
+{
+  "说明": "第16组保存的四组外参，重投影按全部20角点。V3未参与求解。",
+  "crop_xy": [
+    585,
+    472
+  ],
+  "groups": [
+    [
+      653.3788713816759,
+      508.9962209019099
+    ],
+    [
+      653.3998510337195,
+      508.9777144786811
+    ],
+    [
+      653.4884764940696,
+      508.97977017793016
+    ],
+    [
+      653.4491092849719,
+      509.0558651686863
+    ],
+    [
+      653.4184494784774,
+      509.13771297691136
+    ],
+    [
+      653.3996145637013,
+      509.0317361053438
+    ]
+  ],
+  "results": {
+    "session_8b208636": {
+      "session_id": "session_8b208636",
+      "camera_center_world_m": [
+        0.005597651304405055,
+        1.300392136960682,
+        4.139094058869037
+      ],
+      "camera_height_yw_m": 1.300392136960682,
+      "reproj_error_px": 4.905363495076807,
+      "pixel_uv": [
+        653.4258810829992,
+        509.02501007827937
+      ],
+      "gt_world_xz_m": [
+        0.915,
+        1.68
+      ],
+      "est_world_xyz_m": [
+        0.9189154992462868,
+        0.0,
+        1.6424793530710096
+      ],
+      "ground_error_m": 0.037724396354582364,
+      "ground_error_cm": 3.7724396354582366,
+      "checks": {
+        "height_in_range": true,
+        "reproj_ok": false,
+        "ground_err_lt_5cm": true
+      },
+      "gate_g2b_passed": false
+    },
+    "without15": {
+      "session_id": "without15",
+      "camera_center_world_m": [
+        0.01193283266891184,
+        1.3015368045561209,
+        4.142930287151447
+      ],
+      "camera_height_yw_m": 1.3015368045561209,
+      "reproj_error_px": 4.811053017097805,
+      "pixel_uv": [
+        653.4258810829992,
+        509.02501007827937
+      ],
+      "gt_world_xz_m": [
+        0.915,
+        1.68
+      ],
+      "est_world_xyz_m": [
+        0.919941203074726,
+        0.0,
+        1.6422118939883878
+      ],
+      "ground_error_m": 0.03810979459103021,
+      "ground_error_cm": 3.8109794591030215,
+      "checks": {
+        "height_in_range": true,
+        "reproj_ok": false,
+        "ground_err_lt_5cm": true
+      },
+      "gate_g2b_passed": false
+    },
+    "all20": {
+      "session_id": "all20",
+      "camera_center_world_m": [
+        0.08918502584828052,
+        1.2748290275050382,
+        4.107683081051967
+      ],
+      "camera_height_yw_m": 1.2748290275050382,
+      "reproj_error_px": 2.9382647849178025,
+      "pixel_uv": [
+        653.4258810829992,
+        509.02501007827937
+      ],
+      "gt_world_xz_m": [
+        0.915,
+        1.68
+      ],
+      "est_world_xyz_m": [
+        0.9145175304924289,
+        0.0,
+        1.6587188158433048
+      ],
+      "ground_error_m": 0.021286652530092817,
+      "ground_error_cm": 2.1286652530092818,
+      "checks": {
+        "height_in_range": true,
+        "reproj_ok": false,
+        "ground_err_lt_5cm": true
+      },
+      "gate_g2b_passed": false
+    },
+    "all20_subpixel3": {
+      "session_id": "all20_subpixel3",
+      "camera_center_world_m": [
+        0.08811385383997589,
+        1.2807077906827429,
+        4.1068719306735915
+      ],
+      "camera_height_yw_m": 1.2807077906827429,
+      "reproj_error_px": 2.566428260432194,
+      "pixel_uv": [
+        653.4258810829992,
+        509.02501007827937
+      ],
+      "gt_world_xz_m": [
+        0.915,
+        1.68
+      ],
+      "est_world_xyz_m": [
+        0.9138078515367014,
+        0.0,
+        1.6598523327754044
+      ],
+      "ground_error_m": 0.02018290644460268,
+      "ground_error_cm": 2.018290644460268,
+      "checks": {
+        "height_in_range": true,
+        "reproj_ok": false,
+        "ground_err_lt_5cm": true
+      },
+      "gate_g2b_passed": false
+    }
+  }
+}

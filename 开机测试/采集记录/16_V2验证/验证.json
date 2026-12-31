@@ -1,0 +1,35 @@
+[
+  {
+    "timestamp": "2026-12-31T21:24:48",
+    "position": "A",
+    "session_id": "session_8b208636",
+    "camera_center_world_m": [
+      0.005597651304405055,
+      1.300392136960682,
+      4.139094058869037
+    ],
+    "camera_height_yw_m": 1.300392136960682,
+    "reproj_error_px": 1.9207628965377808,
+    "pixel_uv": [
+      747.2074465945507,
+      422.54317998866765
+    ],
+    "gt_world_xz_m": [
+      1.515,
+      1.08
+    ],
+    "est_world_xyz_m": [
+      1.560229719604254,
+      0.0,
+      0.9943186298442153
+    ],
+    "ground_error_m": 0.09688665918098356,
+    "ground_error_cm": 9.688665918098357,
+    "checks": {
+      "height_in_range": true,
+      "reproj_ok": true,
+      "ground_err_lt_5cm": false
+    },
+    "gate_g2b_passed": false
+  }
+]
