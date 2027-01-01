@@ -1,121 +1,64 @@
-# EE318 单目网球 3D 轨迹重构与落点预测：前端控制台 (Web UI)
+# EE318 Web 控制台：实时球心与鹰眼回放
 
-本项目为南方科技大学 **高级电子科学实验（EE318）/ 电子创新实验** 的边缘端轻量交互大屏与鹰眼复盘控制台。
+实时页和回放页都用米制 XYZ 三维直角坐标系绘制网球的位置：X 横向、Y 高度、Z 纵深，地面为 Y = 0。有有效三维拟合时显示球点及坐标读数；只有二维锁定时，不补画三维点。
 
-## 当前实现与接入顺序（2026-12-31）
+## 启动真实相机控制台
 
-按[执行清单](../../docs/可执行任务清单.md)阶段 7 推进。下文的系统架构描述目标能力。当前 `server/app.py` 的视频流为占位画面，录制仅广播状态，重新标定返回预设结果。`js/replay_engine.js` 仍有固定约 33 ms 步进。启动页面不能证明实机录制成功。
-
-1. **7.1 离线**。用[第 15 组](../../开机测试/采集记录/15_试抛01/项目预测说明.md)两球，按 session_id、shot_id 加载视频、帧号、采集时间、二维点及来源、三维位置、当时预测和事后重建。视频时间先映射到原帧，再查采集时间。HUD 和 Three.js 共用该索引。支持逐帧、拖动、0.1× 至 1×、旋转视角。缺少可靠拟合时只显示二维和失败原因。
-2. **7.2 实机**。相机只打开一次。采集写原片，预览用副本。WebSocket 通知录制、分析进度及回放就绪。回放期间直播消息不得覆盖回放状态。实测切回直播、连续两球、后台积压和手动截取。
-3. **7.3 验收**。记录同步误差、显示 FPS、丢帧、推理频率、实际提前量和首版及复核版回放等待时间。单独标注视频估读与卷尺实测。
-
----
-
-## 1. 架构定位与解耦设计
-
-```text
-边缘主机 (EdgePC / Mac M5)                     局域网无线大屏 / 平板电脑 (iPad / 答辩本)
-┌───────────────────────────────┐               ┌───────────────────────────────────────┐
-│ run_demo.py / 算法主进程       │               │ 现代浏览器 (Chrome / Safari)          │
-│ ├── 纳秒单调时钟多线程取流     │               │                                       │
-│ ├── TrackNet INT8 异步推理     │               │ 1. 2D 准星 HUD 与多帧动态尾迹 (Canvas) │
-│ └── 4角点 PnP 与重力拟合解算   │               │ 2. 3D 虚拟网球场与自适应空间盒 (Three.js)│
-└──────────────┬────────────────┘               │ 3. 鹰眼裁判看板 (IN / OUT 自动判定)     │
-               │ 线程安全信箱 (Mailbox)          │ 4. 现场粉印真值误差快速核算           │
-┌──────────────▼────────────────┐               │ 5. 模式 B 鹰眼慢动作离线复盘 (7列 CSV) │
-│ FastAPI 轻量异步服务 (server/) │ ◄──WebSocket──┤ 6. 一键热重估外参 / 一键持久化录制    │
-│ 广播 CPU 额外负载 ≤ 5%         │    (MJPEG/JSON)│                                       │
-│ 内存占用 ≤ 100 MB             │ ───80ms超低延迟─►│ WebGL 渲染由客户端独立承担，杜绝主机发热节流 │
-└───────────────────────────────┘               └───────────────────────────────────────┘
-```
-
-### 核心亮点
-1. **全离线断网支持**：Three.js 与 OrbitControls 离线存放在 `libs/` 目录下，彻底断开外网环境下功能 100% 完整运行；
-2. **算力隔离与防过热节流**：复杂的 3D 视效与 WebGL 图形渲染全部由客户端 GPU 承担，边缘主板仅负责极轻量推流（CPU 额外负载 $\le 5\%$）；
-3. **开箱即用内置物理仿真**：即便在现场尚未接入实体摄像头或未启动推理主进程时，内置的 `MockPhysicsSimulator` 会自动生成高保真重力抛物线轨迹、2D 相机透视投影与落点预测，随时随地大屏演示；
-4. **零依赖与生产级双模启动**：既支持标准 Python 内置库一键拉起静态页面，也支持全双工 FastAPI WebSocket 实时通信。
-
----
-
-## 2. 目录结构
-
-```text
-web_ui/  (根目录软链接: ./web_ui 与 ./frontend)
-├── index.html               # 主单页应用 (大屏实时监控、3D鹰眼、裁判看板、控制台)
-├── start_web.py             # 一键启动脚本 (自适应环境，支持 0 依赖极速启动)
-├── package.json             # npm 工程描述文件 (支持现代 Vite 扩展)
-├── README.md                # 本说明文档
-├── css/
-│   ├── style.css            # 科技感深色 HUD 仪表盘响应式样式表
-│   └── components.css       # 弹窗、Toast 通知、控件动效
-├── js/
-│   ├── app.js               # 主控制器、状态机、事件绑定与真值核算
-│   ├── court3d.js           # Three.js 3D 虚拟网球场与自适应线框拓宽引擎
-│   ├── hud2d.js             # Canvas 2D 视频流渲染、准星与动态尾迹引擎
-│   ├── mock_simulator.js   # 物理抛物线重力模型仿真与透视投影发生器
-│   ├── replay_engine.js     # 模式 B 鹰眼慢动作与 7 列离线检测 CSV 解析器
-│   └── stream_client.js     # WebSocket 全双工流式客户端与信令通信
-├── libs/
-│   ├── three.min.js         # 本地离线 Three.js 引擎 (r128)
-│   └── OrbitControls.js     # 本地离线 3D 轨道漫游控制器
-└── server/
-    ├── app.py               # 边缘轻量 FastAPI + WebSocket 异步后端
-    └── requirements.txt     # 服务端依赖 (fastapi, uvicorn, websockets)
-```
-
----
-
-## 3. 四大核心交互功能
-
-| 模块 | 核心呈现与能力 | 对应任务规范 |
-|---|---|---|
-| **模式 A：实时监控大屏** | - 全分辨率视频 Canvas，渲染 TrackNet 准星与置信度指示；<br>- 多帧渐变拖影尾迹（Motion Trail）；<br>- 3D 画中画呈现标准网球场地三维模型（地面 $Y_w=0$）；<br>- **自适应 3D 空间盒**：初始 2.0m 立方体，网球飞出时动态平滑向外拓宽。 | 效果 1、效果 2、效果 3 |
-| **落点预测与裁判看板** | - 空中重力拟合计算地面落点 $(X_{land}, Z_{land})$ 与 95% 误差置信椭圆；<br>- 触地瞬间弹出 **IN / OUT** 自动判决；<br>- 现场人工粉印真值快捷输入与实时误差厘米级比对 ($\Delta \le 15\text{ cm}$ 门禁)。 | 效果 4、主线门禁 G1 |
-| **现场快捷控制台** | - **一键重估外参**：模拟键盘按键 `r`，可视化重投影误差 ($\le 2.0\text{ px}$)；<br>- **一键录制**：控制 `record_session.py` 进行纳秒级数据链落盘；<br>- **触发抛球**：重置轨迹并模拟一次全新击球；<br>- **重置轨迹**：一键清屏。 | 阶段一/二联动 |
-| **模式 B：鹰眼慢动作复盘** | - 导入 `scripts/infer_offline.py` 导出的标准化 7 列检测 CSV；<br>- 时间轴滑块自由拖拽；<br>- 支持 **0.1x / 0.25x / 0.5x / 1.0x** 逐帧慢动作回放；<br>- 3D 场地 360° 鸟瞰、底线、裁判席自由视角旋转。 | 模式 B 鹰眼复盘 |
-
----
-
-## 4. 快速使用指引
-
-### 方法一：极速零依赖启动（推荐现场与快速验收）
-
-无需安装任何第三方库，直接使用系统自带 Python 运行：
+在项目根目录运行。`tennis` 环境需已有项目的 OpenCV 和分析依赖。
 
 ```bash
-# 方式 1：通过启动脚本
-python web_ui/start_web.py --port 8000
-
-# 方式 2：或直接在 web_ui 目录下运行 Python 内置 HTTP 服务
-cd web_ui
-python3 -m http.server 8000
+conda run -n tennis python -m pip install -r EE318_Tennis_Trajectory/web_ui/server/requirements.txt
+conda run --no-capture-output -n tennis python EE318_Tennis_Trajectory/web_ui/start_web.py --host 127.0.0.1 --port 8000
 ```
 
-打开浏览器访问：`http://localhost:8000` 即可直接进入完整交互大屏！
+打开 <http://127.0.0.1:8000/>。接入 LRCP V720P、授予系统相机权限，并确认 [camera_calib.json](../config/camera_calib.json) 的当前外参有效。默认相机设备号为 0，可在启动服务前设置 `EE318_CAMERA_DEVICE`。不要同时在原生 Tennis Live 和 Web 中打开同一设备。
 
-### 方法二：安装 FastAPI 启动实时流服务（联调模式）
+1. 点击「启动相机追踪」，等左侧画面出现。未接相机或外参无效时会提示失败。
+2. 点击「开始本次录制」后手动抛球。录制尝试保留最近两秒内的 JPEG 预滚，帧数上限为标称帧率的两倍。
+3. 点击「停止本次录制」→「打开本次回放」。相机可以继续运行；直接「停止相机」也会结束当前录制。每次录制使用独立目录，不覆盖上一次。
 
-如需将 `run_demo.py` 算法后台推流至大屏：
+录制将 MP4、逐帧 JPEG、整纳秒时间戳 CSV 和回放清单保存在本机 `web_ui/recordings/<session>/`。网页回放按原始帧号配对，并按采集时间差慢放；MP4 轨道则使用固定的标称帧率。默认只监听本机，不上传录制；若主动绑定局域网，网络客户端也可访问控制台及录制，勿暴露到公网。只看离线回放时可用静态 HTTP 服务，静态模式不支持相机 API。
+
+## 第 23 组开发回放
+
+第 23 组只用于开发与回归测试。本机没有回放包时，在项目根目录从原片生成：
 
 ```bash
-pip install -r web_ui/server/requirements.txt
-python web_ui/server/app.py --host 0.0.0.0 --port 8000
+conda run -n tennis python EE318_Tennis_Trajectory/scripts/build_shot_replay.py
 ```
 
-### 方法三：局域网 iPad / 平板电脑无线大屏访问
+访问 <http://127.0.0.1:8000/shot_replay.html>，或在首页点「模式 B：实拍鹰眼回放」。可逐帧、拖动、以 0.1×～1× 播放及旋转 3D 视角。回放含原片 F179–F305，原片与回放影像仅留本机。
 
-1. 确保边缘主机（Mac / EdgePC）与 iPad 连接同一局域网（或边缘主机开启手机热点）；
-2. 查看本机 IP：
-   - macOS: `ipconfig getifaddr en0` 或 `ifconfig`
-   - Linux: `hostname -I`
-3. 在 iPad Safari 浏览器输入：`http://<你的IP>:8000`
-4. 即可在 iPad 上无线触控操作、360° 旋转 3D 网球场地并观察落点裁判！
+| 书签 | 预期读数 |
+| --- | --- |
+| F190 | 有二维锁定球心；观测不足，不显示预测或三维球位。 |
+| F249 | 球心 X/Y/Z = 61.71 / 46.69 / 171.65 cm；预测 X/Z = 87.00 / 172.28 cm，预计 105.29 ms 后触地。 |
+| F262 | 首次显示视频估读参考 X/Z = 85.63 / 180.92 cm；没有新的预测。 |
 
----
+「事后重建」只叠加完整弧段，不改变当时的预测。视频估读参考不是卷尺真值，也不代表实机预测精度或显示延迟。
 
-## 5. 快捷键一览
+## 软件验证与实机验收边界
 
-- `r` / `R`：一键触发外参在线热重估（PnP 重新求解）
-- `q` / `Q`：重置当前轨迹与尾迹
-- `空格 (Space)`：模式 A 下触发抛球模拟 / 模式 B 下暂停/继续回放
+- 控制台通过 `/api/live/preview` 成对读取 JPEG 和同帧的 MonoBallTracker／重力拟合结果。独立 MJPEG 接口 `/api/video_feed` 和 WebSocket 遥测仍可用，但控制台不把它们的最新值直接拼接。实时预览可跳过中间帧，不代表相机丢帧。
+- 软件验证覆盖无相机错误、720p 同帧映射、无有效拟合不画三维点、录制封口及第 23 组回放。测试客户端依赖见 [test-requirements.txt](server/test-requirements.txt)；回放浏览器检查见 [verify_shot_replay_browser.mjs](../../tests/verify_shot_replay_browser.mjs)，需要 Node 22+ 和启用 WebGL 的本地 Chromium DevTools 端口。
+- 实机接入后待测：实际采集与显示 FPS、摄像头掉帧、端到端延迟，以及录制停止到可回放的等待时间。当前采集循环仍串行处理分析、JPEG 编码和录制写入，不保证达到 120 FPS；浏览器轮询的约 30 Hz 上限也不是实测显示帧率。
+- 外参在线重估、自动切球和反弹分段尚未接入这条 Web 链路，详见[执行清单](../../docs/可执行任务清单.md)。
+
+## 暂停录制并复核（Mono 实时 + 异步预测 + TrackNet 灰度复核 + 离线三维重算）
+
+控制台新增「输入源」下拉框（`真实相机` / `第 23 组测试输入（归档原片）`）与「暂停录制并复核」按钮：
+
+1. 启动服务：
+   ```bash
+   conda run --no-capture-output -n tennis python EE318_Tennis_Trajectory/web_ui/start_web.py --host 127.0.0.1 --port 8000
+   ```
+   可选环境变量：`EE318_CAMERA_DEVICE`（相机设备号）、`EE318_TRACKNET_MODEL_PATH`（覆盖默认 `TrackNet_Training/exps/public_gray_base/tracknet_public_gray.onnx`）、`EE318_TRACKNET_THREADS`（限制 ONNX `intra_op_num_threads`，默认 `2`）。
+2. 无相机验证：在 <http://127.0.0.1:8000/> 选择「第 23 组测试输入（归档原片）」→「启动相机追踪」→「开始本次录制」→ 等待球体经过飞行区间 →「暂停录制并复核」。
+   - 「暂停录制并复核」会封存本段并提交顺序后台复核任务，**不停止相机/测试输入预览**；恢复录制自动创建新片段目录。
+   - 状态持久化于 `web_ui/recordings/<clip_id>/review_state.json`：`录制中 → 保存中 → 等待复核 → TrackNet 复核中 → 三维重算中 → 可回看 / 复核失败 / 未复核`。页面刷新后自动读取进度；重复点击不会重复入队。
+3. 每次复核独立保存以下产物（均按原始帧号对齐，不覆盖原始 Mono 记录）：
+   - `mono_realtime.json`（录制时 Mono 二维追踪与因果异步预测）
+   - `tracknet_review.json`（TrackNet 灰度模型复核、与 Mono 对照类别及采纳/拒绝原因）
+   - `offline_3d.json`（按断轨/触地拐点分段的事后重力约束三维重建）
+   - `calibration_snapshot.json`、`timestamps.csv`、`telemetry.csv`、`capture.mp4`、`frames/<frame>.jpg`（无标记原图）、`manifest.json`
+4. 点击「打开回放」：左侧默认保留录制时 Mono 球心，可用「显示 TrackNet 复核」开关独立叠加橙色 TrackNet 标记；右侧米制 XYZ 坐标系由同一原始帧号驱动，无有效三维解或触地拐点帧自动隐藏球点。复核失败时原始录制仍可打开，但横幅明确标示「未复核」。

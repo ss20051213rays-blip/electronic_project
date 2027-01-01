@@ -1,0 +1,44 @@
+{
+  "session": "session_d8d3e0a9",
+  "fps": 120.86347011050898,
+  "offsets": [
+    {
+      "id": 10,
+      "correlation": 0.9795,
+      "dx": 0,
+      "dy": 0
+    },
+    {
+      "id": 11,
+      "correlation": 0.9689,
+      "dx": 0,
+      "dy": 0
+    },
+    {
+      "id": 12,
+      "correlation": 0.9706,
+      "dx": 0,
+      "dy": 0
+    },
+    {
+      "id": 13,
+      "correlation": 0.9729,
+      "dx": 0,
+      "dy": 0
+    },
+    {
+      "id": 14,
+      "correlation": 0.9812,
+      "dx": 0,
+      "dy": 0
+    },
+    {
+      "id": 15,
+      "correlation": 0.9693,
+      "dx": -1,
+      "dy": 0
+    }
+  ],
+  "ready": true,
+  "photo": "预览_20261231_223340.png"
+}

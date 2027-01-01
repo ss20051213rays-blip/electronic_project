@@ -1,0 +1,79 @@
+{
+  "trial_id": "04_机位微调",
+  "record_time_utc": "2026-12-31T11:56:33.181599Z",
+  "camera_model": "LRCP_V720P",
+  "resolution": [
+    1280,
+    720
+  ],
+  "nominal_fps": 120.0,
+  "measured_fps": 117.25,
+  "exposure_setting": null,
+  "session_id": "session_default",
+  "layout_id": "field_layout_standard",
+  "lighting_condition": "indoor_standard",
+  "camera": {
+    "model": "LRCP_V720P",
+    "source": "0",
+    "backend": "cv2.VideoCapture",
+    "resolution": [
+      1280,
+      720
+    ],
+    "nominal_fps": 120.0,
+    "measured_fps": 117.25
+  },
+  "environment": {
+    "session_id": "session_default",
+    "layout_id": "field_layout_standard",
+    "lighting_condition": "indoor_standard"
+  },
+  "hardware_parameters": {
+    "exposure": {
+      "supported": false,
+      "locked": false,
+      "auto_disabled": false,
+      "requested_value": null,
+      "actual_value": null,
+      "details": "Exposure control not supported by device/driver"
+    },
+    "focus": {
+      "supported": false,
+      "locked": false,
+      "auto_disabled": false,
+      "requested_value": null,
+      "actual_value": null,
+      "details": "Focus control not supported by device/driver"
+    },
+    "white_balance": {
+      "supported": false,
+      "locked": false,
+      "auto_disabled": false,
+      "requested_value": null,
+      "actual_value": null,
+      "details": "White balance control not supported by device/driver"
+    }
+  },
+  "hardware_parameter_summary": {
+    "all_locked": false,
+    "exposure_locked": false,
+    "focus_locked": false,
+    "white_balance_locked": false
+  },
+  "timestamp_strategy": {
+    "primary_source": "sys_monotonic_ns",
+    "hw_timestamp_available": false
+  },
+  "capture_stats": {
+    "total_frames": 595,
+    "dropped_frames": 0,
+    "drop_rate": 0.0,
+    "duration_s": 5.0746,
+    "effective_fps": 117.25
+  },
+  "files": {
+    "video_path": "现场记录/视频/04_机位微调.mp4",
+    "timestamp_csv_path": "现场记录/采集记录/04_机位微调/04_机位微调_timestamps.csv",
+    "metadata_json_path": "现场记录/采集记录/04_机位微调/04_机位微调_metadata.json"
+  }
+}

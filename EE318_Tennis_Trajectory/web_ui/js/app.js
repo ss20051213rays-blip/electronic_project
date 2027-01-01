@@ -14,10 +14,10 @@ document.addEventListener('DOMContentLoaded', () => {
   let isRecording = false;
   let recordStartTime = 0;
   let recordTimerInterval = null;
-  let isSimulationActive = true;
-  const verdictHistoryList = [
-    { id: 1, verdict: 'IN', x: 1.42, z: 6.85 }
-  ];
+  // Generated physics is opt-in; it must not be mistaken for camera telemetry.
+  let isSimulationActive = false;
+  let hasLiveTelemetry = false;
+  const verdictHistoryList = [];
 
   // 3. 高频 DOM 节点预缓存 (消除 60FPS 下重复 querySelector/getElementById 开销)
   const dom = {
@@ -52,7 +52,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     badgePnp: document.getElementById('badge-pnp'),
     pnpStatusTxt: document.getElementById('pnp-status-txt'),
-    badgeBoxSize: document.getElementById('badge-box-size'),
 
     btnModeA: document.getElementById('btn-mode-a'),
     btnModeB: document.getElementById('btn-mode-b'),
@@ -83,83 +82,195 @@ document.addEventListener('DOMContentLoaded', () => {
 
     toastContainer: document.getElementById('toast-container')
   };
+  const liveState = document.getElementById('live-state');
+  const liveSourceSelect = document.getElementById('live-source-select');
+  const liveStart = document.getElementById('btn-live-start');
+  const liveStop = document.getElementById('btn-live-stop');
+  const liveRecord = document.getElementById('btn-live-record');
+  const livePauseReview = document.getElementById('btn-live-pause-review');
+  const liveReplay = document.getElementById('btn-live-replay');
+  const xyzReadout = document.getElementById('xyz-live-readout');
+  const predBasisFrame = document.getElementById('pred-basis-frame');
+  const predStatusText = document.getElementById('pred-status-text');
+  const predEtaText = document.getElementById('pred-eta-text');
+  const liveCountersText = document.getElementById('live-counters-text');
+  const reviewStateBadge = document.getElementById('review-state-badge');
+  const reviewClipIdEl = document.getElementById('review-clip-id');
+  const reviewProgressText = document.getElementById('review-progress-text');
+  const reviewProgressBar = document.getElementById('review-progress-bar');
+  const reviewErrorText = document.getElementById('review-error-text');
+  const reviewRetryBtn = document.getElementById('btn-review-retry');
+  const reviewReplayLink = document.getElementById('btn-review-replay');
+  const reviewClipsList = document.getElementById('review-clips-list');
+  const reviewDrawer = document.getElementById('review-drawer');
+  const reviewDrawerToggle = document.getElementById('btn-review-drawer-toggle');
+  const reviewClipsCount = document.getElementById('review-clips-count');
+
+  function setLivePhase(phase) {
+    if (liveState) liveState.dataset.phase = phase || 'idle';
+  }
+
+  reviewDrawerToggle?.addEventListener('click', () => {
+    if (!reviewDrawer) return;
+    const willOpen = reviewDrawer.hidden;
+    reviewDrawer.hidden = !willOpen;
+    reviewDrawerToggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+  });
+  let livePreview = null;
+  let previewBitmap = null;
+  let activeReviewClipId = null;
+  let reviewPollTimer = null;
+  let pauseReviewInFlight = false;
+  let retryInFlight = false;
+
+  const predStatusLabels = {
+    IDLE: '待机',
+    SUCCESS: '有效预测',
+    STALE: '已过期',
+    PAST: '触地时刻已过',
+    INSUFFICIENT_OBSERVATIONS: '观测不足',
+    INSUFFICIENT_TIME_SPAN: '跨度不足',
+    NO_LOCKED_OBSERVATION: '无锁定观测',
+    DEGENERATE_GEOMETRY: '几何退化',
+    INVALID_DEPTH: '深度无效',
+    EXCESSIVE_RESIDUAL: '残差过大',
+    NO_GROUND_INTERSECTION: '无地面交点',
+    NUMERICAL_INSTABILITY: '数值不稳定',
+    FIT_FAILED: '拟合失败',
+  };
 
   // 4. 遥测数据分发与 UI 刷新 (防御性解构与高性能渲染)
   const handleTelemetry = (data) => {
     if (!data) return;
 
     // 4.1 刷新 2D HUD 准星与尾迹
-    if (data.ball_2d) {
+    const isRealSource = data.source === 'camera' || /^trial\d+(_test_input)?$/.test(data.source || '');
+    if (Number.isFinite(data.ball_2d?.u) && Number.isFinite(data.ball_2d?.v)) {
       const b2 = data.ball_2d;
+      const isEst = Boolean(b2.is_estimate) || b2.state === 'COAST' || data.track_state === 'COAST';
       hud2d.updateDetection(
-        b2.u || 0,
-        b2.v || 0,
-        b2.confidence !== undefined ? b2.confidence : 0.9,
+        b2.u,
+        b2.v,
+        b2.confidence ?? (isRealSource ? undefined : 0.9),
         !!b2.is_lk,
-        b2.coast || 0
+        b2.coast || 0,
+        data.source,
+        isEst,
+        data.track_state
       );
 
-      if (dom.hudUv) dom.hudUv.textContent = `(${Math.round(b2.u || 0)}, ${Math.round(b2.v || 0)})`;
-      if (dom.hudConf) dom.hudConf.textContent = (b2.confidence !== undefined ? b2.confidence : 0.9).toFixed(2);
-      if (dom.hudLk) dom.hudLk.textContent = b2.is_lk ? `LK (coast: ${b2.coast || 0})` : 'TrackNet (DL)';
+      if (dom.hudUv) dom.hudUv.textContent = Number.isFinite(b2.u) && Number.isFinite(b2.v)
+        ? `(${Math.round(b2.u)}, ${Math.round(b2.v)})${isEst ? ' [估计]' : ''}` : '未锁定';
+      if (dom.hudConf) dom.hudConf.textContent = Number.isFinite(b2.confidence) ? b2.confidence.toFixed(2) : '—';
+      if (dom.hudLk) dom.hudLk.textContent = b2.is_lk
+        ? `LK (coast: ${b2.coast || 0})`
+        : (isRealSource
+          ? (isEst ? 'Mono · 滑行估计（不参与拟合）' : `MonoBallTracker · ${data.track_state || 'LOCKED'}`)
+          : '遥测追踪');
+    } else {
+      hud2d.clearDetection?.();
+      if (dom.hudUv) dom.hudUv.textContent = '未锁定';
+      if (dom.hudConf) dom.hudConf.textContent = '—';
+      if (dom.hudLk) dom.hudLk.textContent = data.track_state || '未锁定';
     }
 
     // 4.2 刷新 3D 场地小球与自适应线框
-    if (data.ball_3d) {
+    if (data.ball_3d && Number.isFinite(data.ball_3d.x) && Number.isFinite(data.ball_3d.y) && Number.isFinite(data.ball_3d.z)) {
       const b3 = data.ball_3d;
-      court3d.updateBallPosition(b3.x || 0, b3.y || 0, b3.z || 0);
+      court3d.updateBallPosition(b3.x, b3.y, b3.z);
+      if (xyzReadout) xyzReadout.textContent = `X ${b3.x.toFixed(3)}　Y ${b3.y.toFixed(3)}　Z ${b3.z.toFixed(3)} m`;
 
       // 运动学数值面板
       if (dom.valXw) dom.valXw.textContent = ((b3.x || 0) >= 0 ? '+' : '') + (b3.x || 0).toFixed(2);
-      if (dom.valYw) dom.valYw.textContent = '+' + Math.max(0, b3.y || 0).toFixed(2);
+      if (dom.valYw) dom.valYw.textContent = (b3.y >= 0 ? '+' : '') + b3.y.toFixed(2);
       if (dom.valZw) dom.valZw.textContent = ((b3.z || 0) >= 0 ? '+' : '') + (b3.z || 0).toFixed(2);
 
-      const vTotal = b3.v_total !== undefined ? b3.v_total : Math.hypot(b3.vx || 0, b3.vy || 0, b3.vz || 0);
-      const kmh = (vTotal * 3.6).toFixed(1);
-      if (dom.valVtotal) dom.valVtotal.textContent = `${vTotal.toFixed(1)}`;
-      if (dom.valVtotalUnit) dom.valVtotalUnit.textContent = `m/s (${kmh} km/h)`;
+      const vTotal = b3.v_total ?? ([b3.vx, b3.vy, b3.vz].every(Number.isFinite) ? Math.hypot(b3.vx, b3.vy, b3.vz) : null);
+      if (dom.valVtotal) dom.valVtotal.textContent = Number.isFinite(vTotal) ? vTotal.toFixed(1) : '—';
+      if (dom.valVtotalUnit) dom.valVtotalUnit.textContent = Number.isFinite(vTotal) ? `m/s (${(vTotal * 3.6).toFixed(1)} km/h)` : 'm/s';
 
-      if (b3.time_to_bounce !== undefined && dom.kinTimeToBounce) {
-        dom.kinTimeToBounce.textContent = `落地剩余: ${Math.max(0, b3.time_to_bounce).toFixed(2)} s`;
+      const remainingMs = data.prediction?.remaining_ms;
+      if (dom.kinTimeToBounce) {
+        dom.kinTimeToBounce.textContent = Number.isFinite(remainingMs) ? `落地剩余: ${remainingMs.toFixed(0)} ms`
+          : (Number.isFinite(b3.time_to_bounce) ? `落地剩余: ${Math.max(0, b3.time_to_bounce).toFixed(2)} s` : '暂无触地预测');
       }
+    } else if (typeof court3d.clearBallPosition === 'function') {
+      court3d.clearBallPosition();
+      if (xyzReadout) xyzReadout.textContent = 'X —　Y —　Z — m';
+      if (dom.valXw) dom.valXw.textContent = '—';
+      if (dom.valYw) dom.valYw.textContent = '—';
+      if (dom.valZw) dom.valZw.textContent = '—';
+      if (dom.valVtotal) dom.valVtotal.textContent = '—';
+      if (dom.valVtotalUnit) dom.valVtotalUnit.textContent = 'm/s';
+      if (dom.kinTimeToBounce) dom.kinTimeToBounce.textContent = '等待有效三维拟合';
     }
 
-    // 4.3 刷新落点预测与裁判看板 (微交互弹性动效)
-    if (data.prediction) {
+    // 4.3 刷新异步落点预测与裁判看板 (微交互弹性动效)
+    const asyncPred = data.async_prediction || null;
+    const validPred = data.prediction &&
+      !data.prediction.stale &&
+      Number.isFinite(data.prediction.x_land) &&
+      Number.isFinite(data.prediction.z_land);
+    if (validPred) {
       const pred = data.prediction;
       const xLand = pred.x_land !== undefined ? pred.x_land : 0;
       const zLand = pred.z_land !== undefined ? pred.z_land : 0;
-      const confR = pred.conf_radius_m !== undefined ? pred.conf_radius_m : 0.068;
-      const isOut = pred.verdict === 'OUT';
+      const confR = pred.conf_radius_m;
+      const hasVerdict = pred.verdict === 'OUT' || pred.verdict === 'IN';
 
-      court3d.setLandingPrediction(xLand, zLand, confR, isOut);
+      if (Number.isFinite(confR) && hasVerdict) {
+        court3d.setLandingPrediction(xLand, zLand, confR, pred.verdict === 'OUT');
+      } else {
+        court3d.clearLandingPrediction?.();
+      }
 
       if (dom.landX) dom.landX.textContent = (xLand >= 0 ? '+' : '') + xLand.toFixed(2) + ' m';
       if (dom.landZ) dom.landZ.textContent = (zLand >= 0 ? '+' : '') + zLand.toFixed(2) + ' m';
-      if (dom.landConfRadius) dom.landConfRadius.textContent = `± ${(confR * 100).toFixed(1)} cm`;
+      if (dom.landConfRadius) dom.landConfRadius.textContent = Number.isFinite(confR)
+        ? `± ${(confR * 100).toFixed(1)} cm` : '未评估';
 
       if (dom.verdictBanner) {
-        const vText = pred.verdict || 'IN';
+        const vText = hasVerdict ? pred.verdict : '异步预测';
         if (dom.verdictBanner.textContent !== vText) {
           dom.verdictBanner.textContent = vText;
-          dom.verdictBanner.className = `verdict-badge ${vText.toLowerCase()}`;
+          dom.verdictBanner.className = `verdict-badge ${hasVerdict ? vText.toLowerCase() : ''}`;
 
-          // 记录落点历史并触发微交互
-          pushVerdictHistory(vText, xLand, zLand);
+          if (hasVerdict) pushVerdictHistory(vText, xLand, zLand);
         }
       }
-
-      // 如果当前发生触地反弹，触发粉印误差快速重算
-      if (pred.bounced) {
-        calcGroundTruthError();
+      if (predBasisFrame) predBasisFrame.textContent = Number.isFinite(pred.basis_frame) ? `依据帧: F${pred.basis_frame}` : '依据帧: —';
+      if (predStatusText) predStatusText.textContent = `状态: ${predStatusLabels[pred.status] || '有效预测'}`;
+      if (predEtaText) predEtaText.textContent = Number.isFinite(pred.remaining_ms) ? `预计触地: ${pred.remaining_ms.toFixed(1)} ms` : '预计触地: —';
+    } else {
+      court3d.clearLandingPrediction?.();
+      if (dom.landX) dom.landX.textContent = '—';
+      if (dom.landZ) dom.landZ.textContent = '—';
+      if (dom.landConfRadius) dom.landConfRadius.textContent = '—';
+      if (dom.verdictBanner) {
+        dom.verdictBanner.textContent = '—';
+        dom.verdictBanner.className = 'verdict-badge';
       }
+      if (predBasisFrame) {
+        predBasisFrame.textContent = Number.isFinite(asyncPred?.basis_frame) ? `依据帧: F${asyncPred.basis_frame}` : '依据帧: —';
+      }
+      if (predStatusText) {
+        const st = asyncPred?.status || data.fit_status || 'IDLE';
+        predStatusText.textContent = `状态: ${predStatusLabels[st] || st}`;
+        predStatusText.title = asyncPred?.reason || data.fit_reason || '';
+      }
+      if (predEtaText) predEtaText.textContent = '预计触地: —';
     }
 
+    if (data.counters && liveCountersText) {
+      const c = data.counters;
+      liveCountersText.textContent = `预览跳帧 ${c.preview_skipped_frames || 0} · 预测替换 ${c.prediction_tasks_replaced || 0} · 录制缺帧 ${c.recording_dropped_frames || 0}`;
+    }
+    // A ground-truth comparison is only meaningful when a real prediction exists.
+    if (data.prediction?.bounced) calcGroundTruthError();
+
     // 4.4 刷新外参重投影状态
-    if (data.pnp_status && dom.badgePnp) {
-      const err = data.pnp_status.reproj_error_px !== undefined ? data.pnp_status.reproj_error_px : 0.82;
-      dom.badgePnp.textContent = `3D VALID (${err.toFixed(2)}px)`;
-      dom.badgePnp.className = `badge-tag ${err <= 2.0 ? 'valid' : 'warn'}`;
+    if (data.pnp_status) {
+      renderPnpStatus(data.pnp_status);
     }
 
     // 4.5 刷新高精度时钟
@@ -185,6 +296,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function renderVerdictHistory() {
     if (!dom.verdictHistory) return;
+    if (verdictHistoryList.length === 0) {
+      dom.verdictHistory.innerHTML = '<span class="history-label">尚无预测记录</span>';
+      return;
+    }
     let html = '<span class="history-label">历史判定:</span>';
     verdictHistoryList.forEach(item => {
       const cls = item.verdict.toLowerCase();
@@ -214,7 +329,6 @@ document.addEventListener('DOMContentLoaded', () => {
       handleTelemetry(telemetry);
     }
   });
-  simulator.start();
 
   // 7. 模式 B 鹰眼慢动作复盘引擎
   const replayEngine = new ReplayEngine((state) => {
@@ -231,6 +345,9 @@ document.addEventListener('DOMContentLoaded', () => {
   // 8. WebSocket 局域网流式通信客户端
   const streamClient = new StreamClient(
     (msg) => {
+      // Built-in camera or archived trial test-input frames are rendered only with their paired JPEG response.
+      if (msg.source === 'camera' || /^trial\d+_test_input$/.test(msg.source || '') ||
+          (livePreview && ['telemetry', 'video_frame'].includes(msg.type))) return;
       // 收到后端推流消息时，自动暂停本地虚拟仿真，平滑接入真实数据链
       if (isSimulationActive) {
         isSimulationActive = false;
@@ -247,64 +364,509 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       if (msg.type === 'telemetry') {
+        hasLiveTelemetry = true;
+        if (dom.connDot) dom.connDot.className = 'status-dot';
+        if (dom.connText) dom.connText.textContent = '真实遥测已接收';
         handleTelemetry(msg);
       } else if (msg.type === 'video_frame') {
         hud2d.setVideoFrame(msg.bitmap);
       } else if (msg.type === 'pnp_result') {
-        showToast(msg.success ? '外参热重估成功 (SVD 收敛)' : '外参重估失败', msg.success ? 'success' : 'error');
+        if (msg.success) renderPnpStatus({ ...msg, valid: true });
+        showToast(
+          msg.success
+            ? `外参重估成功：均值 ${Number(msg.reproj_error_px).toFixed(2)} px`
+            : `外参重估失败：${msg.error || '未知原因'}`,
+          msg.success ? 'success' : 'error'
+        );
+      } else if (msg.type === 'operation_unavailable') {
+        showToast(msg.message || '此操作当前不可用', 'warning');
       }
     },
     (status, extra) => {
       if (!dom.connDot || !dom.connText) return;
       if (status === 'connected') {
         dom.connDot.className = 'status-dot';
-        dom.connText.textContent = '局域网在线 (FastAPI)';
-        showToast('已接入边缘端 FastAPI 实时流通道', 'success');
+        dom.connText.textContent = hasLiveTelemetry ? '真实遥测已接收' : '服务已连接 · 等待真实数据';
+        showToast('已连接数据服务；等待真实遥测', 'info');
       } else if (status === 'reconnecting') {
-        if (!isSimulationActive && currentMode === 'A') {
-          isSimulationActive = true;
-          simulator.start();
-          if (dom.btnSimToggle) {
-            dom.btnSimToggle.classList.add('btn-sim');
-            dom.btnSimToggle.innerHTML = `
-              <svg class="btn-svg-icon" viewBox="0 0 24 24" fill="currentColor">
-                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-              </svg>
-              <span class="btn-text-desktop">切换仿真</span>
-            `;
-          }
-        }
         dom.connDot.className = 'status-dot disconnected';
         const attempt = (typeof extra === 'object' && extra && extra.attempt) ? extra.attempt : 1;
         dom.connText.textContent = `断网重连中 (第 ${attempt} 次)...`;
       } else {
-        // 断网或断流自愈：自动回退至物理仿真，画面绝不卡死
-        if (!isSimulationActive && currentMode === 'A') {
-          isSimulationActive = true;
-          simulator.start();
-          if (dom.btnSimToggle) {
-            dom.btnSimToggle.classList.add('btn-sim');
-            dom.btnSimToggle.innerHTML = `
-              <svg class="btn-svg-icon" viewBox="0 0 24 24" fill="currentColor">
-                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-              </svg>
-              <span class="btn-text-desktop">切换仿真</span>
-            `;
-          }
-        }
+        hasLiveTelemetry = false;
         dom.connDot.className = isSimulationActive ? 'status-dot sim' : 'status-dot disconnected';
-        dom.connText.textContent = isSimulationActive ? '仿真模式 (断网自愈)' : '服务未连接';
+        dom.connText.textContent = isSimulationActive ? '手动仿真模式' : '服务未连接 · 等待真实数据';
       }
     }
   );
   // 尝试连接本地后端
   streamClient.connect();
 
+  async function liveRequest(path, method = 'POST', body = undefined) {
+    const opts = { method };
+    if (body !== undefined) {
+      opts.headers = { 'Content-Type': 'application/json' };
+      opts.body = JSON.stringify(body);
+    }
+    const response = await fetch(path, opts);
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.detail || `请求失败 (${response.status})`);
+    return data;
+  }
+
+  const activeReviewStates = new Set(['RECORDING', 'SAVING', 'PENDING_REVIEW', 'TRACKNET_REVIEWING', 'RECONSTRUCTING_3D']);
+
+  function stopReviewPolling() {
+    if (reviewPollTimer) {
+      clearTimeout(reviewPollTimer);
+      reviewPollTimer = null;
+    }
+  }
+
+  function renderClipState(clip) {
+    if (!clip || !reviewStateBadge) return;
+    activeReviewClipId = clip.clip_id;
+    const st = clip.state || 'UNREVIEWED';
+    const label = clip.state_label || st;
+    reviewStateBadge.textContent = label;
+    reviewStateBadge.className = 'review-badge ' + (
+      st === 'READY' ? 'ready'
+        : st === 'FAILED' ? 'failed'
+        : st === 'UNREVIEWED' ? 'unreviewed'
+        : activeReviewStates.has(st) ? 'running' : ''
+    );
+    if (reviewClipIdEl) reviewClipIdEl.textContent = clip.clip_id;
+    const pct = Math.round(Math.max(0, Math.min(1, Number(clip.progress || 0))) * 100);
+    if (reviewProgressBar) reviewProgressBar.style.width = `${st === 'READY' ? 100 : pct}%`;
+    if (reviewProgressText) {
+      const realTag = st === 'READY'
+        ? (clip.is_real_tracknet === true ? ' · 真实 TrackNet' : (clip.is_real_tracknet === false ? ' · 测试替身' : ''))
+        : '';
+      const summaryText = `${clip.message || label}${pct > 0 && st !== 'READY' ? ` (${pct}%)` : ''}${realTag}`;
+      reviewProgressText.textContent = summaryText;
+      reviewProgressText.title = summaryText;
+    }
+    if (reviewErrorText) {
+      if (st === 'FAILED' && clip.failure_reason) {
+        reviewErrorText.hidden = false;
+        reviewErrorText.textContent = `失败阶段: ${clip.failed_stage || 'UNKNOWN'} · 原因: ${clip.failure_reason}`;
+      } else {
+        reviewErrorText.hidden = true;
+        reviewErrorText.textContent = '';
+      }
+    }
+    if (reviewRetryBtn) {
+      reviewRetryBtn.hidden = st !== 'FAILED';
+      reviewRetryBtn.disabled = retryInFlight;
+    }
+    if (reviewReplayLink) {
+      const hasUrl = Boolean(clip.replay_url) && !['RECORDING', 'SAVING'].includes(st);
+      reviewReplayLink.hidden = !hasUrl;
+      if (hasUrl) {
+        reviewReplayLink.href = clip.replay_url;
+        reviewReplayLink.textContent = st === 'READY' ? '打开回放'
+          : (st === 'FAILED' || st === 'UNREVIEWED' ? '打开原始录制（未复核）' : '查看原始录制');
+      }
+    }
+  }
+
+  function renderClipsList(clips) {
+    if (!reviewClipsList) return;
+    if (!Array.isArray(clips) || clips.length === 0) {
+      reviewClipsList.hidden = true;
+      reviewClipsList.innerHTML = '';
+      if (reviewClipsCount) {
+        reviewClipsCount.hidden = true;
+        reviewClipsCount.textContent = '0';
+      }
+      return;
+    }
+    if (reviewClipsCount) {
+      reviewClipsCount.hidden = false;
+      reviewClipsCount.textContent = String(clips.length);
+    }
+    reviewClipsList.hidden = false;
+    reviewClipsList.innerHTML = '';
+    for (const clip of clips.slice(0, 6)) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'review-clip-chip' + (clip.clip_id === activeReviewClipId ? ' active' : '');
+      btn.textContent = `${clip.clip_id.replace(/^session_/, '')} · ${clip.state_label || clip.state}`;
+      btn.addEventListener('click', () => {
+        renderClipState(clip);
+        renderClipsList(clips);
+        if (activeReviewStates.has(clip.state)) scheduleReviewPoll(clip.clip_id);
+      });
+      reviewClipsList.appendChild(btn);
+    }
+  }
+
+  function scheduleReviewPoll(clipId) {
+    stopReviewPolling();
+    if (!clipId) return;
+    reviewPollTimer = setTimeout(async () => {
+      try {
+        const clip = await liveRequest(`/api/clips/${encodeURIComponent(clipId)}`, 'GET');
+        renderClipState(clip);
+        const listData = await liveRequest('/api/clips', 'GET').catch(() => null);
+        if (listData?.clips) renderClipsList(listData.clips);
+        if (activeReviewStates.has(clip.state)) {
+          scheduleReviewPoll(clipId);
+        } else {
+          stopReviewPolling();
+          if (clip.state === 'READY') {
+            showToast(`片段 ${clip.clip_id} 复核完成，可打开回放`, 'success');
+          } else if (clip.state === 'FAILED') {
+            showToast(`片段 ${clip.clip_id} 复核失败：${clip.failure_reason || '未知原因'}`, 'error');
+          }
+        }
+      } catch {
+        reviewPollTimer = setTimeout(() => scheduleReviewPoll(clipId), 1500);
+      }
+    }, 600);
+  }
+
+  async function refreshClips(autoSelectLatest = false) {
+    try {
+      const data = await liveRequest('/api/clips', 'GET');
+      const clips = data?.clips || [];
+      if (clips.length === 0) return;
+      if (autoSelectLatest || !activeReviewClipId) {
+        renderClipState(clips[0]);
+      } else {
+        const matched = clips.find((c) => c.clip_id === activeReviewClipId) || clips[0];
+        renderClipState(matched);
+      }
+      renderClipsList(clips);
+      updateReplayMenu(clips);
+      const current = clips.find((c) => c.clip_id === activeReviewClipId) || clips[0];
+      if (current && activeReviewStates.has(current.state)) {
+        scheduleReviewPoll(current.clip_id);
+      }
+    } catch {
+      // Static mode without backend API.
+    }
+  }
+
+  function updateRecordingControls(state) {
+    liveRecord.dataset.recording = String(state.recording);
+    liveRecord.textContent = state.recording ? '停止本次录制' : '开始本次录制';
+    if (livePauseReview) {
+      livePauseReview.disabled = !state.recording || pauseReviewInFlight || !livePreview;
+    }
+    liveReplay.hidden = !state.replay_url;
+    if (state.replay_url) liveReplay.href = state.replay_url;
+    if (state.review) renderClipState(state.review);
+    if (state.pnp_status) renderPnpStatus(state.pnp_status);
+  }
+
+  function renderPnpStatus(pnp) {
+    if (!pnp) return;
+    const err = Number(pnp.reproj_error_px);
+    const hasErr = Number.isFinite(err);
+    const isValid = Boolean(pnp.valid) && (!hasErr || err <= 2.0);
+    if (dom.badgePnp) {
+      dom.badgePnp.textContent = hasErr ? `3D ${isValid ? 'VALID' : 'WARN'} (${err.toFixed(2)}px)` : (isValid ? '3D VALID' : '待标定');
+      dom.badgePnp.className = `badge-tag ${isValid ? 'valid' : 'warn'}`;
+      if (pnp.session_id) dom.badgePnp.title = `外参会话 ${pnp.session_id}`;
+    }
+    if (dom.pnpStatusTxt) {
+      const idsText = Array.isArray(pnp.detected_marker_ids) && pnp.detected_marker_ids.length
+        ? ` · ID ${pnp.detected_marker_ids.join(',')}`
+        : '';
+      dom.pnpStatusTxt.textContent = hasErr
+        ? `${isValid ? '已收敛' : '偏大'} ${err.toFixed(2)}px${idsText}`
+        : (pnp.session_id || '待标定');
+      dom.pnpStatusTxt.className = isValid ? 'pnp-status-ok' : '';
+    }
+  }
+
+  function releasePreview() {
+    livePreview?.abort();
+    livePreview = null;
+    hud2d.setVideoFrame(null);
+    previewBitmap?.close();
+    previewBitmap = null;
+    handleTelemetry({});
+    court3d.clearTrajectory();
+    if (dom.connText) dom.connText.textContent = '等待真实数据';
+  }
+
+  function showStopped(state) {
+    releasePreview();
+    liveStart.disabled = false;
+    liveStop.disabled = true;
+    liveRecord.disabled = true;
+    if (livePauseReview) livePauseReview.disabled = true;
+    if (liveSourceSelect) liveSourceSelect.disabled = false;
+    if (state) updateRecordingControls(state);
+    liveState.textContent = state?.error ? `采集停止：${state.error}` : '相机已停止';
+    setLivePhase(state?.error ? 'error' : 'idle');
+  }
+
+  function attachCamera(state) {
+    releasePreview();
+    isSimulationActive = false;
+    simulator.stop();
+    dom.btnSimToggle?.classList.remove('btn-sim');
+    if (currentMode !== 'A') switchMode('A');
+    liveStart.disabled = true;
+    liveStop.disabled = false;
+    liveRecord.disabled = false;
+    if (liveSourceSelect) {
+      liveSourceSelect.disabled = true;
+      if (/^trial\d+$/.test(state.source_mode || '')) liveSourceSelect.value = state.source_mode;
+    }
+    updateRecordingControls(state);
+    const srcMatch = String(state.source_mode || '').match(/^trial(\d+)$/);
+    const srcText = srcMatch ? `第 ${srcMatch[1]} 组测试输入` : '真实相机';
+    liveState.textContent = state.recording ? `${srcText} · 正在录制` : `${srcText}运行中`;
+    setLivePhase(state.recording ? 'recording' : 'running');
+    livePreview = new AbortController();
+    void previewCamera(state.session_id, livePreview);
+  }
+
+  async function previewCamera(sessionId, controller) {
+    let after = -1;
+    try {
+      while (!controller.signal.aborted) {
+        const started = performance.now();
+        const response = await fetch(`/api/live/preview?session=${encodeURIComponent(sessionId)}&after=${after}`,
+          { signal: controller.signal });
+        if (response.status !== 204) {
+          if (!response.ok) throw new Error((await response.json()).detail || `预览失败 (${response.status})`);
+          const telemetry = JSON.parse(response.headers.get('X-Frame-Telemetry'));
+          const bitmap = await createImageBitmap(await response.blob());
+          if (controller.signal.aborted) { bitmap.close(); return; }
+          previewBitmap?.close();
+          previewBitmap = bitmap;
+          hud2d.setVideoFrame(bitmap);
+          handleTelemetry(telemetry);
+          after = telemetry.frame;
+          if (dom.connText) {
+            const tm = String(telemetry.source || '').match(/^trial(\d+)_test_input$/);
+            dom.connText.textContent = `${tm ? `第 ${tm[1]} 组测试` : '相机'}预览 · F${after}`;
+          }
+        }
+        await new Promise(resolve => setTimeout(resolve, Math.max(0, 33 - (performance.now() - started))));
+      }
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      const state = await liveRequest('/api/live/status', 'GET').catch(() => null);
+      if (controller.signal.aborted) return;
+      if (state && !state.running) showStopped(state);
+      else {
+        releasePreview();
+        liveState.textContent = '预览中断 · 可停止相机后重启';
+        setLivePhase('error');
+      }
+      showToast(error.message, 'error');
+    }
+  }
+
+  liveStart?.addEventListener('click', async () => {
+    liveStart.disabled = true;
+    const selectedSource = liveSourceSelect?.value || 'camera';
+    const selMatch = String(selectedSource).match(/^trial(\d+)$/);
+    const selLabel = selMatch ? `第 ${selMatch[1]} 组测试输入` : '';
+    if (liveState) liveState.textContent = selMatch ? `正在启动${selLabel}…` : '正在打开相机…';
+    setLivePhase('loading');
+    try {
+      const state = await liveRequest('/api/live/start', 'POST', { source: selectedSource });
+      attachCamera(state);
+      if (dom.connText) dom.connText.textContent = '等待分析结果';
+      showToast(
+        selMatch
+          ? `${selLabel}已启动（替代相机帧源，走同一实时/录制/复核链路）`
+          : '真实相机已启动；分析结果到达后显示追踪',
+        'success'
+      );
+    } catch (error) {
+      liveStart.disabled = false;
+      if (liveState) liveState.textContent = selMatch ? '测试输入启动失败' : '相机启动失败';
+      setLivePhase('error');
+      showToast(error.message, 'error');
+    }
+  });
+
+  // Returning from replay or refreshing restores live camera status AND persisted clip review status.
+  void liveRequest('/api/live/status', 'GET').then(state => {
+    if (liveStart.disabled) return;
+    if (state.running && state.session_id && state.frames > 0) attachCamera(state);
+    else if (state.replay_url) updateRecordingControls(state);
+    if (state.review) {
+      renderClipState(state.review);
+      if (activeReviewStates.has(state.review.state)) scheduleReviewPoll(state.review.clip_id);
+    }
+  }).catch(() => {});
+  void refreshClips(false);
+
+  liveStop?.addEventListener('click', async () => {
+    liveStop.disabled = true;
+    liveRecord.disabled = true;
+    if (livePauseReview) livePauseReview.disabled = true;
+    try {
+      const state = await liveRequest('/api/live/stop');
+      showStopped(state);
+      showToast(state.error || '相机与采集线程已停止', state.error ? 'warning' : 'info');
+    } catch (error) {
+      liveStop.disabled = false;
+      liveRecord.disabled = !livePreview;
+      if (livePauseReview) livePauseReview.disabled = !livePreview || liveRecord.dataset.recording !== 'true';
+      showToast(error.message, 'error');
+    }
+  });
+
+  liveRecord?.addEventListener('click', async () => {
+    const starting = liveRecord.dataset.recording !== 'true';
+    liveRecord.disabled = true;
+    if (livePauseReview) livePauseReview.disabled = true;
+    try {
+      const state = await liveRequest(starting ? '/api/live/record/start' : '/api/live/record/stop');
+      if (!state.running) { showStopped(state); return; }
+      updateRecordingControls(state);
+      const recMatch = String(state.source_mode || '').match(/^trial(\d+)$/);
+      const srcText = recMatch ? `第 ${recMatch[1]} 组测试输入` : '相机运行';
+      if (liveState) liveState.textContent = starting ? `${srcText} · 正在录制` : '录制停止 · 数据已保存（未复核）';
+      setLivePhase(starting ? 'recording' : 'running');
+      showToast(starting ? '本次视频、无标记帧和遥测开始保存' : '录制已停止（未复核），可继续预览或打开原始录制', 'success');
+      void refreshClips(starting);
+    } catch (error) {
+      showToast(error.message, 'error');
+    } finally {
+      liveRecord.disabled = !livePreview || liveStop.disabled;
+      if (livePauseReview) livePauseReview.disabled = !livePreview || liveStop.disabled || liveRecord.dataset.recording !== 'true';
+    }
+  });
+
+  livePauseReview?.addEventListener('click', async () => {
+    if (pauseReviewInFlight) return;
+    pauseReviewInFlight = true;
+    livePauseReview.disabled = true;
+    liveRecord.disabled = true;
+    try {
+      const res = await liveRequest('/api/live/record/pause-review', 'POST');
+      if (res.live_status) {
+        updateRecordingControls(res.live_status);
+        const prMatch = String(res.live_status.source_mode || '').match(/^trial(\d+)$/);
+        const srcText = prMatch ? `第 ${prMatch[1]} 组测试输入` : '相机';
+        if (liveState) liveState.textContent = res.live_status.running ? `${srcText}继续预览 · 复核已提交` : '复核已提交';
+        setLivePhase(res.live_status.running ? 'running' : 'idle');
+      }
+      if (res.clip) {
+        renderClipState(res.clip);
+        scheduleReviewPoll(res.clip.clip_id);
+      }
+      void refreshClips(false);
+      showToast(res.duplicate ? '本段已提交复核，未重复创建任务' : '已封存本段并启动 TrackNet 复核与三维重算', 'success');
+    } catch (error) {
+      showToast(error.message, 'error');
+    } finally {
+      pauseReviewInFlight = false;
+      liveRecord.disabled = !livePreview || liveStop.disabled;
+      livePauseReview.disabled = !livePreview || liveStop.disabled || liveRecord.dataset.recording !== 'true';
+    }
+  });
+
+  reviewRetryBtn?.addEventListener('click', async () => {
+    if (!activeReviewClipId || retryInFlight) return;
+    retryInFlight = true;
+    reviewRetryBtn.disabled = true;
+    try {
+      const clip = await liveRequest(`/api/clips/${encodeURIComponent(activeReviewClipId)}/retry`, 'POST');
+      renderClipState(clip);
+      scheduleReviewPoll(clip.clip_id);
+      void refreshClips(false);
+      showToast(`已重新提交片段 ${clip.clip_id} 的复核任务`, 'info');
+    } catch (error) {
+      showToast(error.message, 'error');
+    } finally {
+      retryInFlight = false;
+      if (reviewRetryBtn) reviewRetryBtn.disabled = false;
+    }
+  });
+
+  // 8.5 顶部「实拍回放」下拉菜单（动态同步最新第 22 / 23 组复核回放，保留旧基线）
+  const replayMenuWrap = document.getElementById('replay-menu-wrap');
+  const replayMenuBtn = document.getElementById('btn-replay-menu');
+  const replayMenuPanel = document.getElementById('replay-menu-panel');
+
+  function setReplayMenuOpen(open) {
+    if (!replayMenuBtn || !replayMenuPanel) return;
+    replayMenuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    replayMenuPanel.hidden = !open;
+  }
+
+  replayMenuBtn?.addEventListener('click', (event) => {
+    event.stopPropagation();
+    const isOpen = replayMenuBtn.getAttribute('aria-expanded') === 'true';
+    setReplayMenuOpen(!isOpen);
+  });
+  document.addEventListener('click', (event) => {
+    if (replayMenuWrap && !replayMenuWrap.contains(event.target)) {
+      setReplayMenuOpen(false);
+    }
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') setReplayMenuOpen(false);
+  });
+
+  function updateReplayMenu(clips) {
+    if (!replayMenuPanel || !Array.isArray(clips)) return;
+    const readyByTrial = new Map();
+    for (const c of clips) {
+      if (c.state !== 'READY' || !c.replay_url) continue;
+      const m = String(c.source_mode || '').match(/^trial(\d+)_test_input$/);
+      if (m && !readyByTrial.has(m[1])) {
+        readyByTrial.set(m[1], c);
+      }
+    }
+    const trialEntries = [...readyByTrial.entries()].sort((a, b) => Number(a[0]) - Number(b[0]));
+    if (!trialEntries.length) return;
+    replayMenuPanel.innerHTML = '';
+    for (const [num, c] of trialEntries) {
+      const a = document.createElement('a');
+      a.className = 'replay-menu-item';
+      a.setAttribute('role', 'menuitem');
+      a.href = c.replay_url;
+      const title = document.createElement('span');
+      title.className = 'replay-item-title';
+      title.textContent = `第 ${num} 组复核回放`;
+      const meta = document.createElement('span');
+      meta.className = 'replay-item-meta';
+      const fr = c.summary?.tracknet?.frame_range;
+      const rangeText = Array.isArray(fr) && fr.length === 2 ? `F${fr[0]}–F${fr[1]}` : '';
+      const valid3d = c.summary?.offline_3d?.valid_3d_frames;
+      const ptsText = Number.isFinite(valid3d) ? ` · ${valid3d} 帧三维` : '';
+      meta.textContent = `${rangeText}${ptsText}${c.review_verified ? ' · 已复核' : ''}`.replace(/^ · /, '');
+      a.append(title, meta);
+      replayMenuPanel.append(a);
+    }
+    const divider = document.createElement('div');
+    divider.className = 'replay-menu-divider';
+    divider.setAttribute('role', 'separator');
+    replayMenuPanel.append(divider);
+    const baseline = document.createElement('a');
+    baseline.className = 'replay-menu-item replay-menu-item-muted';
+    baseline.setAttribute('role', 'menuitem');
+    baseline.href = 'shot_replay.html';
+    const bTitle = document.createElement('span');
+    bTitle.className = 'replay-item-title';
+    bTitle.textContent = '第 23 组旧回放（基线）';
+    const bMeta = document.createElement('span');
+    bMeta.className = 'replay-item-meta';
+    bMeta.textContent = '仅首次触地前 · F190–F261';
+    baseline.append(bTitle, bMeta);
+    replayMenuPanel.append(baseline);
+  }
+
   // 9. 模式切换绑定 (模式 A 实时 vs 模式 B 鹰眼)
   dom.btnModeA?.addEventListener('click', () => switchMode('A'));
-  dom.btnModeB?.addEventListener('click', () => switchMode('B'));
+  // The frame-indexed real-footage replay is the only supported Hawk-Eye entry.
+  dom.btnModeB?.addEventListener('click', () => { window.location.href = 'shot_replay.html'; });
 
   function switchMode(mode) {
+    document.body.classList.toggle('live-minimal', mode === 'A');
     if (mode === 'A') {
       currentMode = 'A';
       dom.btnModeA?.classList.add('active');
@@ -314,7 +876,7 @@ document.addEventListener('DOMContentLoaded', () => {
       court3d.clearTrajectory();
       hud2d.clearTrail();
       if (isSimulationActive) simulator.start();
-      showToast('已切换至模式 A：实时交互全闭环', 'info');
+      showToast(isSimulationActive ? '已切换至模式 A：手动仿真' : '已切换至模式 A：等待真实遥测', 'info');
     } else {
       currentMode = 'B';
       dom.btnModeB?.classList.add('active');
@@ -352,59 +914,64 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnReset3d = document.getElementById('btn-reset-3d-cam');
   btnReset3d?.addEventListener('click', () => {
     viewPresetButtons.forEach(b => b.classList.remove('active'));
-    const baselineBtn = document.querySelector('.court-controls-bar .mini-btn[data-view="baseline"]');
-    if (baselineBtn) baselineBtn.classList.add('active');
-    court3d.setCameraPreset('baseline');
-    showToast('3D 相机已重置为底线平视机位', 'info');
+    document.querySelector('.court-controls-bar .mini-btn[data-view="orbit"]')?.classList.add('active');
+    court3d.setCameraPreset('orbit');
+    showToast('已恢复坐标系默认斜视角度', 'info');
   });
 
   // 11. 现场快捷控制台操作
-  // 11.1 一键重估外参 (模拟按键 r)
-  dom.btnRePnP?.addEventListener('click', () => {
+  // 11.1 一键重估外参 (快捷键 R)：从当前真实相机预览抓帧并执行 ArUco PnP 重估与热切换
+  let pnpBusy = false;
+  dom.btnRePnP?.addEventListener('click', async () => {
+    if (pnpBusy || !dom.btnRePnP) return;
+    pnpBusy = true;
+    const origHtml = dom.btnRePnP.innerHTML;
+    dom.btnRePnP.disabled = true;
     dom.btnRePnP.style.transform = 'scale(0.95)';
     setTimeout(() => { if (dom.btnRePnP) dom.btnRePnP.style.transform = 'none'; }, 150);
-
-    const sent = streamClient.triggerReEstimatePnP();
-    if (!sent) {
-      // 本地仿真反馈
-      const fakeErr = (0.65 + Math.random() * 0.45).toFixed(2);
-      if (dom.badgePnp) dom.badgePnp.textContent = `3D VALID (${fakeErr}px)`;
-      if (dom.pnpStatusTxt) dom.pnpStatusTxt.textContent = `SVD OK, Reproj: ${fakeErr}px`;
-      showToast(`一键热重估完成：重投影误差 ${fakeErr}px (≤ 2.0px 门禁通过)`, 'success');
+    dom.btnRePnP.innerHTML = '<span>正在重估外参…</span>';
+    try {
+      const response = await fetch('/api/live/re-estimate-extrinsic', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sample_count: 8 }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (response.ok && data.success) {
+        renderPnpStatus({ ...data, valid: true });
+        const cw = Array.isArray(data.camera_center_m) ? ` · Yw=${Number(data.camera_center_m[1]).toFixed(2)}m` : '';
+        const ids = Array.isArray(data.detected_marker_ids) ? ` · ID ${data.detected_marker_ids.join(',')}` : '';
+        showToast(`外参重估成功：均值 ${Number(data.reproj_error_px).toFixed(2)} px${cw}${ids}`, 'success');
+      } else {
+        const msg = data.error || data.detail || `重估失败 (${response.status})`;
+        showToast(msg, response.status === 409 ? 'warning' : 'error');
+      }
+    } catch (err) {
+      showToast(`外参重估请求失败：${err.message}`, 'error');
+    } finally {
+      pnpBusy = false;
+      if (dom.btnRePnP) {
+        dom.btnRePnP.disabled = false;
+        dom.btnRePnP.innerHTML = origHtml;
+      }
     }
   });
 
-  // 11.2 一键录制 (纳秒时间戳持久化)
+  // 11.2 Retired placeholder recorder. Real capture uses #btn-live-record above.
   dom.btnToggleRecord?.addEventListener('click', () => {
-    isRecording = !isRecording;
-    if (isRecording) {
-      dom.btnToggleRecord.classList.add('recording');
-      if (dom.recBtnText) dom.recBtnText.textContent = '停止录制';
-      recordStartTime = Date.now();
-      recordTimerInterval = setInterval(() => {
-        const elapsedSec = Math.floor((Date.now() - recordStartTime) / 1000);
-        const mm = String(Math.floor(elapsedSec / 60)).padStart(2, '0');
-        const ss = String(elapsedSec % 60).padStart(2, '0');
-        if (dom.recTimerTxt) dom.recTimerTxt.textContent = `${mm}:${ss}`;
-      }, 500);
-      streamClient.toggleRecording(true);
-      showToast('统一数据链录制启动：纳秒时钟与原画同步落盘', 'warning');
-    } else {
-      dom.btnToggleRecord.classList.remove('recording');
-      if (dom.recBtnText) dom.recBtnText.textContent = '一键开始录制';
-      if (recordTimerInterval) clearInterval(recordTimerInterval);
-      if (dom.recTimerTxt) dom.recTimerTxt.textContent = '00:00';
-      streamClient.toggleRecording(false);
-      showToast('录制已安全封包并归档至 data/recordings', 'success');
-    }
+    showToast('此旧录制按钮不连接相机；请使用实时视野上方的“开始本次录制”', 'warning');
   });
 
   // 11.3 触发抛球测试
   dom.btnTossBall?.addEventListener('click', () => {
     court3d.clearTrajectory();
     hud2d.clearTrail();
-    simulator.resetTrajectory();
-    showToast('新抛球轨迹已触发 (重力抛物线仿真)', 'info');
+      if (isSimulationActive) {
+        simulator.resetTrajectory();
+        showToast('已重置手动仿真轨迹', 'info');
+      } else {
+        showToast('此按钮不能控制相机抛球；请使用真实采集端', 'warning');
+      }
   });
 
   // 11.4 清除轨迹
@@ -416,18 +983,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 11.5 物理仿真开关
   dom.btnSimToggle?.addEventListener('click', () => {
+    if (liveStart.disabled) {
+      showToast('请先停止真实相机，再切换到仿真', 'warning');
+      return;
+    }
     isSimulationActive = !isSimulationActive;
     if (isSimulationActive) {
       simulator.start();
       dom.btnSimToggle.classList.add('btn-sim');
       if (dom.connDot) dom.connDot.className = 'status-dot sim';
-      if (dom.connText) dom.connText.textContent = '仿真模式 (离线)';
+      if (dom.connText) dom.connText.textContent = '手动仿真模式';
       showToast('已激活物理抛物线轨迹仿真', 'info');
     } else {
       simulator.stop();
       dom.btnSimToggle.classList.remove('btn-sim');
       if (dom.connDot) dom.connDot.className = 'status-dot disconnected';
-      if (dom.connText) dom.connText.textContent = '待机中';
+      if (dom.connText) dom.connText.textContent = '服务未连接 · 等待真实数据';
       showToast('仿真已暂停', 'info');
     }
   });
@@ -566,6 +1137,10 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   const handleFile = (file) => {
+    if (liveStart.disabled) {
+      showToast('请先停止真实相机，再导入 CSV', 'warning');
+      return;
+    }
     const reader = new FileReader();
     reader.onload = (evt) => {
       const ok = replayEngine.loadCSVText(evt.target.result);
@@ -626,7 +1201,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // 模式切换 M
     if (e.key === 'm' || e.key === 'M') {
       e.preventDefault();
-      switchMode(currentMode === 'A' ? 'B' : 'A');
+      if (currentMode === 'A') dom.btnModeB?.click();
+      else switchMode('A');
       return;
     }
 

@@ -2,6 +2,8 @@
   "dictionary": "DICT_4X4_50",
   "nominal_size_m": 0.15,
   "nominal_size_mm": 150.0,
+  "measured_size_m": 0.1435,
+  "measured_size_mm": 143.5,
   "image_px": [
     2400,
     2400
@@ -28,6 +30,8 @@
       ],
       "nominal_size_m": 0.15,
       "nominal_size_mm": 150.0,
+      "measured_size_m": 0.1435,
+      "measured_size_mm": 143.5,
       "recommended_center_world_m": [
         0.075,
         0.0,
@@ -49,6 +53,8 @@
       ],
       "nominal_size_m": 0.15,
       "nominal_size_mm": 150.0,
+      "measured_size_m": 0.1435,
+      "measured_size_mm": 143.5,
       "recommended_center_world_m": [
         2.075,
         0.0,
@@ -70,6 +76,8 @@
       ],
       "nominal_size_m": 0.15,
       "nominal_size_mm": 150.0,
+      "measured_size_m": 0.1435,
+      "measured_size_mm": 143.5,
       "recommended_center_world_m": [
         0.075,
         0.0,
@@ -91,6 +99,8 @@
       ],
       "nominal_size_m": 0.15,
       "nominal_size_mm": 150.0,
+      "measured_size_m": 0.1435,
+      "measured_size_mm": 143.5,
       "recommended_center_world_m": [
         2.075,
         0.0,
@@ -112,6 +122,8 @@
       ],
       "nominal_size_m": 0.15,
       "nominal_size_mm": 150.0,
+      "measured_size_m": 0.1435,
+      "measured_size_mm": 143.5,
       "recommended_center_world_m": [
         1.075,
         0.0,
@@ -133,6 +145,8 @@
       ],
       "nominal_size_m": 0.15,
       "nominal_size_mm": 150.0,
+      "measured_size_m": 0.1435,
+      "measured_size_mm": 143.5,
       "recommended_center_world_m": [
         1.075,
         0.0,

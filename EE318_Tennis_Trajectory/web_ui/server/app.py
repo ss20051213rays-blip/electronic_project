@@ -6,7 +6,7 @@ EE318 边缘端轻量 FastAPI 异步后端与流式数据通道服务
 1. 线程安全信箱 (TelemetryRingBuffer)：容量 120 帧，算法主进程非阻塞写入；
 2. 30 FPS WebSocket 主动推流协程，防止前端推流中断画面冻结；
 3. /api/telemetry/push 与 /api/telemetry/history 外部推流及回溯端点；
-4. /api/video_feed MJPEG 伪实时视频流传输端点；
+4. 真实相机 MJPEG 与同帧预览端点；
 5. uvicorn 实例直接绑定，彻底杜绝路径导入闪退。
 """
 
@@ -22,7 +22,7 @@ from typing import Set, Dict, Any, List, Optional
 from contextlib import asynccontextmanager
 
 try:
-    from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException, Response
+    from fastapi import Body, FastAPI, WebSocket, WebSocketDisconnect, HTTPException, Response
     from fastapi.staticfiles import StaticFiles
     from fastapi.responses import JSONResponse, FileResponse, StreamingResponse
     from fastapi.middleware.cors import CORSMiddleware
@@ -78,6 +78,9 @@ class TelemetryRingBuffer:
 
 # 全局信箱实例
 ring_buffer = TelemetryRingBuffer(capacity=120)
+camera_session: Optional["LiveSession"] = None
+review_manager: Optional["ReviewJobManager"] = None
+event_loop: Optional[asyncio.AbstractEventLoop] = None
 
 # 活跃 WebSocket 连接池
 active_websockets: Set[Any] = set()
@@ -98,13 +101,9 @@ async def broadcast_message(msg: dict):
 async def telemetry_broadcast_worker():
     """
     30 FPS 周期性推流协程，防止界面冻结并保持心跳保活
-    若存在外部写入的最新遥测帧则实时透传；若处于待机状态则产生轻量平滑增量
+    若存在外部写入的最新遥测帧则实时透传，否则不发送遥测。
     """
-    dt = 0.0333
-    g = 9.80665
-    x, y, z = -0.5, 1.4, -8.0
-    vx, vy, vz = 0.8, 3.8, 13.5
-
+    last_seq = 0
     while True:
         try:
             await asyncio.sleep(0.033)  # ~30 FPS 刷新率
@@ -115,66 +114,15 @@ async def telemetry_broadcast_worker():
             now = time.time()
 
             # 若 500ms 内有外部算法主链推流
-            if latest and (now - latest.get("received_at", 0) < 0.6):
+            if latest and latest.get("seq", 0) > last_seq and (now - latest.get("received_at", 0) < 0.6):
+                last_seq = latest.get("seq", last_seq)
                 payload = {
                     "type": "telemetry",
                     **latest
                 }
-            else:
-                # 兜底物理仿真增量，保障大屏开箱即用且绝不卡死
-                x += vx * dt
-                y += vy * dt - 0.5 * g * dt * dt
-                z += vz * dt
-                vy -= g * dt
-                bounced = False
-                if y < 0.03:
-                    y = 0.03
-                    vy = -vy * 0.72
-                    bounced = True
-                if z > 10.0:
-                    x, y, z = -0.5, 1.4, -8.0
-                    vx, vy, vz = 0.8, 3.8, 13.5
-
-                depth = max(0.5, 14.5 - z)
-                u = round(960 + ((x - 0) / depth) * 1250)
-                v = round(540 + (-(y - 3.2) / depth) * 1250)
-                v_total = (vx**2 + vy**2 + vz**2)**0.5
-
-                payload = {
-                    "type": "telemetry",
-                    "timestamp_ns": int(time.time_ns()),
-                    "fps": 30.0,
-                    "cost_ms": 1.42,
-                    "ball_2d": {
-                        "u": u,
-                        "v": v,
-                        "confidence": 0.96,
-                        "is_lk": False,
-                        "coast": 0
-                    },
-                    "ball_3d": {
-                        "x": round(x, 3),
-                        "y": round(y, 3),
-                        "z": round(z, 3),
-                        "vx": round(vx, 2),
-                        "vy": round(vy, 2),
-                        "vz": round(vz, 2),
-                        "v_total": round(v_total, 2)
-                    },
-                    "prediction": {
-                        "x_land": 0.85,
-                        "z_land": 5.40,
-                        "conf_radius_m": 0.065,
-                        "verdict": "IN",
-                        "bounced": bounced
-                    },
-                    "pnp_status": {
-                        "valid": True,
-                        "reproj_error_px": 0.78
-                    }
-                }
-
-            await broadcast_message(payload)
+                await broadcast_message(payload)
+            # An empty mailbox means no real analysis data is available. Stay quiet
+            # rather than generating telemetry that could be mistaken for a camera.
         except asyncio.CancelledError:
             break
         except Exception:
@@ -184,14 +132,48 @@ async def telemetry_broadcast_worker():
 if FASTAPI_AVAILABLE:
     @asynccontextmanager
     async def lifespan(app_instance: Any):
-        """生命周期管理：启动推流协程，服务终止时优雅取消"""
+        """生命周期管理：启动推流协程与离线复核队列，服务终止时优雅退出"""
+        if __package__:
+            from .live_session import LiveSession
+            from .offline_review import ReviewJobManager
+        else:
+            from live_session import LiveSession
+            from offline_review import ReviewJobManager
+        global event_loop, camera_session, review_manager
+        event_loop = asyncio.get_running_loop()
+        recordings_root = BASE_DIR / "recordings"
+        review_manager = ReviewJobManager(
+            recordings_root=recordings_root,
+            repo_root=PROJECT_ROOT.parent,
+        )
+        camera_session = LiveSession(
+            output_root=recordings_root,
+            config_dir=PROJECT_ROOT / "config",
+            device=int(os.environ.get("EE318_CAMERA_DEVICE", "0")),
+            publish=publish_camera_telemetry,
+            review_manager=review_manager,
+            repo_root=PROJECT_ROOT.parent,
+        )
         stream_task = asyncio.create_task(telemetry_broadcast_worker())
-        yield
-        stream_task.cancel()
         try:
-            await stream_task
-        except asyncio.CancelledError:
-            pass
+            yield
+        finally:
+            try:
+                await asyncio.to_thread(camera_session.stop)
+            finally:
+                camera_session = None
+                try:
+                    await asyncio.to_thread(review_manager.shutdown)
+                finally:
+                    review_manager = None
+                    stream_task.cancel()
+                    try:
+                        await stream_task
+                    except asyncio.CancelledError:
+                        pass
+
+    def publish_camera_telemetry(item: dict):
+        ring_buffer.push(item)
     app = FastAPI(
         title="EE318 Tennis Trajectory Web Console",
         description="单目网球 3D 轨迹重构与落点预测边缘端实时控制台",
@@ -207,6 +189,14 @@ if FASTAPI_AVAILABLE:
         allow_headers=["*"],
     )
 
+    @app.middleware("http")
+    async def disable_static_ui_cache(request, call_next):
+        response = await call_next(request)
+        path = request.url.path.lower()
+        if path == "/" or path.endswith((".html", ".css", ".js")):
+            response.headers["Cache-Control"] = "no-store"
+        return response
+
     @app.get("/api/status")
     async def get_status():
         """获取系统健康与实时遥测快照"""
@@ -217,6 +207,153 @@ if FASTAPI_AVAILABLE:
             "ring_buffer_size": len(ring_buffer.buffer),
             "telemetry": latest
         })
+
+    @app.get("/api/live/status")
+    async def get_live_status():
+        return JSONResponse(await asyncio.to_thread(camera_session.status) if camera_session else
+                            {"running": False, "recording": False, "error": "Camera service is not initialized"})
+
+    @app.get("/api/live/sources")
+    async def get_live_sources():
+        if __package__:
+            from .live_session import discover_trial_source
+        else:
+            from live_session import discover_trial_source
+        t22 = discover_trial_source(PROJECT_ROOT.parent, trial_id="trial22")
+        t23 = discover_trial_source(PROJECT_ROOT.parent, trial_id="trial23")
+        return JSONResponse({
+            "sources": [
+                {
+                    "id": "camera",
+                    "label": "真实相机",
+                    "available": True,
+                    "device": int(os.environ.get("EE318_CAMERA_DEVICE", "0")),
+                },
+                {
+                    "id": "trial22",
+                    "label": t22["label"],
+                    "available": t22["available"],
+                    "kind": t22["kind"],
+                    "compression": t22["compression"],
+                    "default_range": t22["default_range"],
+                },
+                {
+                    "id": "trial23",
+                    "label": t23["label"],
+                    "available": t23["available"],
+                    "kind": t23["kind"],
+                    "compression": t23["compression"],
+                    "default_range": t23["default_range"],
+                },
+            ]
+        })
+
+    @app.post("/api/live/start")
+    async def start_live(payload: Optional[Dict[str, Any]] = Body(default=None)):
+        if camera_session is None:
+            raise HTTPException(status_code=503, detail="Camera service is not initialized; start the Web server lifespan first")
+        opts = payload if isinstance(payload, dict) else {}
+        source = str(opts.get("source") or "camera")
+        start_frame = int(opts["start_frame"]) if opts.get("start_frame") is not None else None
+        end_frame = int(opts["end_frame"]) if opts.get("end_frame") is not None else None
+        realtime_pace = float(opts["realtime_pace"]) if opts.get("realtime_pace") is not None else 1.0
+        try:
+            ring_buffer.clear()
+            return JSONResponse(await asyncio.to_thread(
+                camera_session.start,
+                source,
+                start_frame,
+                end_frame,
+                realtime_pace,
+            ))
+        except Exception as exc:
+            raise HTTPException(status_code=503, detail=str(exc))
+
+    @app.post("/api/live/stop")
+    async def stop_live():
+        if camera_session is None:
+            raise HTTPException(status_code=503, detail="Camera service is not initialized")
+        try:
+            state = await asyncio.to_thread(camera_session.stop)
+            ring_buffer.clear()
+            return JSONResponse(state)
+        except Exception as exc:
+            raise HTTPException(status_code=503, detail=str(exc))
+
+    @app.post("/api/live/record/start")
+    async def start_live_recording():
+        if camera_session is None:
+            raise HTTPException(status_code=503, detail="Camera service is not initialized")
+        try:
+            return JSONResponse(await asyncio.to_thread(camera_session.start_recording))
+        except Exception as exc:
+            raise HTTPException(status_code=409, detail=str(exc))
+
+    @app.post("/api/live/record/stop")
+    async def stop_live_recording():
+        if camera_session is None:
+            raise HTTPException(status_code=503, detail="Camera service is not initialized")
+        try:
+            return JSONResponse(await asyncio.to_thread(camera_session.stop_recording))
+        except Exception as exc:
+            raise HTTPException(status_code=409, detail=str(exc))
+
+    @app.post("/api/live/record/pause-review")
+    async def pause_recording_and_review():
+        if camera_session is None:
+            raise HTTPException(status_code=503, detail="Camera service is not initialized")
+        try:
+            return JSONResponse(await asyncio.to_thread(camera_session.pause_recording_and_review))
+        except Exception as exc:
+            raise HTTPException(status_code=409, detail=str(exc))
+
+    @app.get("/api/clips")
+    async def list_clips():
+        if review_manager is not None:
+            clips = await asyncio.to_thread(review_manager.list_clips)
+        else:
+            if __package__:
+                from .offline_review import scan_clips_from_disk
+            else:
+                from offline_review import scan_clips_from_disk
+            clips = await asyncio.to_thread(scan_clips_from_disk, BASE_DIR / "recordings")
+        return JSONResponse({"clips": clips})
+
+    @app.get("/api/clips/{clip_id}")
+    async def get_clip(clip_id: str):
+        if review_manager is None:
+            if __package__:
+                from .offline_review import scan_clips_from_disk
+            else:
+                from offline_review import scan_clips_from_disk
+            for item in await asyncio.to_thread(scan_clips_from_disk, BASE_DIR / "recordings"):
+                if item.get("clip_id") == clip_id:
+                    return JSONResponse(item)
+            raise HTTPException(status_code=404, detail=f"Clip not found: {clip_id}")
+        try:
+            return JSONResponse(await asyncio.to_thread(review_manager.get_clip, clip_id))
+        except KeyError:
+            raise HTTPException(status_code=404, detail=f"Clip not found: {clip_id}")
+
+    @app.post("/api/clips/{clip_id}/retry")
+    async def retry_clip_review(clip_id: str):
+        if review_manager is None:
+            raise HTTPException(status_code=503, detail="Offline review service is not initialized")
+        try:
+            return JSONResponse(await asyncio.to_thread(review_manager.retry, clip_id))
+        except KeyError:
+            raise HTTPException(status_code=404, detail=f"Clip not found: {clip_id}")
+        except RuntimeError as exc:
+            raise HTTPException(status_code=409, detail=str(exc))
+
+    @app.get("/api/clips/{clip_id}/results")
+    async def get_clip_results(clip_id: str):
+        if review_manager is None:
+            raise HTTPException(status_code=503, detail="Offline review service is not initialized")
+        try:
+            return JSONResponse(await asyncio.to_thread(review_manager.get_results, clip_id))
+        except KeyError:
+            raise HTTPException(status_code=404, detail=f"Clip not found: {clip_id}")
 
     @app.post("/api/telemetry/push")
     async def push_telemetry(payload: Dict[str, Any]):
@@ -230,23 +367,31 @@ if FASTAPI_AVAILABLE:
         history = ring_buffer.get_history(count)
         return JSONResponse({"count": len(history), "history": history})
 
+    @app.post("/api/live/re-estimate-extrinsic")
+    async def reestimate_live_extrinsic(payload: Optional[Dict[str, Any]] = Body(default=None)):
+        if camera_session is None:
+            raise HTTPException(status_code=503, detail="Camera service is not initialized")
+        opts = payload if isinstance(payload, dict) else {}
+        sample_count = int(opts.get("sample_count", 8))
+        try:
+            res = await asyncio.to_thread(camera_session.reestimate_extrinsic, sample_count)
+        except RuntimeError as exc:
+            raise HTTPException(status_code=409, detail=str(exc))
+        except Exception as exc:
+            raise HTTPException(status_code=500, detail=str(exc))
+        if not res.get("success"):
+            return JSONResponse(res, status_code=422)
+        return JSONResponse(res)
+
     @app.post("/api/re-estimate")
     async def trigger_re_estimate():
-        """触发外参在线热重估 (对应键盘 'r')"""
-        event = {"type": "pnp_result", "success": True, "reproj_error_px": 0.78}
-        await broadcast_message(event)
-        return JSONResponse({"success": True, "message": "PnP re-estimation triggered"})
+        """Report unavailable until a real calibration worker is connected."""
+        raise HTTPException(status_code=501, detail="Live extrinsic re-estimation is not integrated into the Web session")
 
     @app.post("/api/record")
     async def toggle_record(action: str = "start"):
-        """控制底层统一数据链 record_session.py 启停"""
-        is_start = (action == "start")
-        await broadcast_message({"type": "record_status", "recording": is_start})
-        return JSONResponse({
-            "success": True,
-            "recording": is_start,
-            "session_id": f"rec_{int(time.time())}" if is_start else None
-        })
+        """Report unavailable until a real recording worker is connected."""
+        raise HTTPException(status_code=501, detail="Use /api/live/record/start and /api/live/record/stop")
 
     @app.get("/api/files/csv")
     async def list_csv_files():
@@ -262,33 +407,45 @@ if FASTAPI_AVAILABLE:
                 })
         return JSONResponse({"files": csv_files})
 
+    @app.get("/api/live/preview")
+    async def live_preview(session: str, after: int = -1):
+        """One JPEG with the metadata from exactly that capture frame."""
+        if camera_session is None:
+            raise HTTPException(status_code=503, detail="Start a real camera session first")
+        try:
+            payload = await asyncio.to_thread(camera_session.preview, session, after)
+        except RuntimeError as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
+        headers = {"Cache-Control": "no-store"}
+        if payload is None:
+            return Response(status_code=204, headers=headers)
+        jpeg, telemetry = payload
+        headers["X-Frame-Telemetry"] = json.dumps(telemetry, ensure_ascii=True, separators=(",", ":"))
+        return Response(jpeg, media_type="image/jpeg", headers=headers)
+
     @app.get("/api/video_feed")
     async def video_feed():
-        """
-        MJPEG 连续帧流端点 (遵循 multipart/x-mixed-replace 标准)
-        供 2D HUD 画布直接加载真实相机推流
-        """
-        async def dummy_frame_generator():
-            # 生成带时间戳的轻量测试 SVG / JPEG 字节
-            while True:
-                # 产生极简 1x1 JPEG 或直接推流
-                dummy_jpg = (
-                    b'\xff\xd8\xff\xe0\x00\x10JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00'
-                    b'\xff\xdb\x00C\x00\x08\x06\x06\x07\x06\x05\x08\x07\x07\x07\t\t\x08\n\x0c'
-                    b'\x14\r\x0c\x0b\x0b\x0c\x19\x12\x13\x0f\x14\x1d\x1a\x1f\x1e\x1d\x1a\x1c'
-                    b'\x1c $.\' ",#\x1c\x1c(7),01444\x1f\'9=82<.342\xff\xc0\x00\x0b\x08\x00'
-                    b'\x01\x00\x01\x01\x01\x11\x00\xff\xc4\x00\x1f\x00\x00\x01\x05\x01\x01'
-                    b'\x01\x01\x01\x01\x00\x00\x00\x00\x00\x00\x00\x00\x01\x02\x03\x04\x05'
-                    b'\x06\x07\x08\t\n\x0b\xff\xda\x00\x08\x01\x01\x00\x00?\x00\xbf\x00\xff\xd9'
-                )
-                yield (b'--frame\r\n'
-                       b'Content-Type: image/jpeg\r\n\r\n' + dummy_jpg + b'\r\n')
-                await asyncio.sleep(0.05)
+        """MJPEG from the active camera session, never a generated test frame."""
+        camera = camera_session
+        state = await asyncio.to_thread(camera.status) if camera is not None else None
+        if not state or not state["running"]:
+            raise HTTPException(status_code=503, detail="Start a real camera session first")
 
-        return StreamingResponse(
-            dummy_frame_generator(),
-            media_type="multipart/x-mixed-replace; boundary=frame"
-        )
+        async def frames():
+            last = -1
+            while True:
+                try:
+                    payload = await asyncio.to_thread(camera.preview, state["session_id"], last)
+                except RuntimeError:
+                    break
+                if payload is None:
+                    await asyncio.sleep(.01)
+                    continue
+                jpeg, telemetry = payload
+                last = telemetry["frame"]
+                yield b"--frame\r\nContent-Type: image/jpeg\r\n\r\n" + jpeg + b"\r\n"
+
+        return StreamingResponse(frames(), media_type="multipart/x-mixed-replace; boundary=frame")
 
     @app.websocket("/ws")
     async def websocket_endpoint(websocket: WebSocket):
@@ -317,11 +474,28 @@ if FASTAPI_AVAILABLE:
                         "client_time": msg.get("client_time")
                     }))
                 elif action == "re_estimate_pnp":
-                    await broadcast_message({"type": "pnp_result", "success": True, "reproj_error_px": 0.79})
-                elif action == "start_recording":
-                    await broadcast_message({"type": "record_status", "recording": True})
-                elif action == "stop_recording":
-                    await broadcast_message({"type": "record_status", "recording": False})
+                    if camera_session is not None:
+                        try:
+                            res = await asyncio.to_thread(camera_session.reestimate_extrinsic)
+                            await websocket.send_text(json.dumps({"type": "pnp_result", **res}))
+                        except RuntimeError as exc:
+                            await websocket.send_text(json.dumps({
+                                "type": "operation_unavailable",
+                                "action": action,
+                                "message": str(exc),
+                            }))
+                    else:
+                        await websocket.send_text(json.dumps({
+                            "type": "operation_unavailable",
+                            "action": action,
+                            "message": "No real camera/recording worker is connected",
+                        }))
+                elif action in {"start_recording", "stop_recording"}:
+                    await websocket.send_text(json.dumps({
+                        "type": "operation_unavailable",
+                        "action": action,
+                        "message": "No real camera/recording worker is connected"
+                    }))
 
         except WebSocketDisconnect:
             active_websockets.discard(websocket)

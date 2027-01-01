@@ -4,6 +4,8 @@ marker_ids: [10, 11, 12, 13, 14, 15]
 marker_labels: ["#1 (ID 10)", "#2 (ID 11)", "#3 (ID 12)", "#4 (ID 13)", "#5 (ID 14)", "#6 (ID 15)"]
 nominal_size_mm: 150.0
 nominal_size_m: 0.150
+measured_size_mm: 143.5
+measured_size_m: 0.1435
 quiet_zone_mm: >= 30.0
 print_paper: A4 (210mm x 297mm, portrait, 100% actual size / no scaling)
 image_resolution_px: 2400x2400 (lossless PNG, 400 px/bit, borderBits=1)

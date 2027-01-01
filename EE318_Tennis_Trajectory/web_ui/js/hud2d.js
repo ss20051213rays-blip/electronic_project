@@ -36,7 +36,7 @@ class HUD2DVisualizer {
       u: 960,
       v: 540,
       conf: 0.96,
-      visible: true,
+      visible: false,
       isLK: false,
       coast: 0
     };
@@ -52,6 +52,7 @@ class HUD2DVisualizer {
     // 事件监听句柄
     this._onResize = () => this.resizeCanvas();
     this._onVisibilityChange = () => this.handleVisibilityChange();
+    this._resizeObserver = null;
 
     this.init();
   }
@@ -60,6 +61,10 @@ class HUD2DVisualizer {
     this.resizeCanvas();
     window.addEventListener('resize', this._onResize);
     document.addEventListener('visibilitychange', this._onVisibilityChange);
+    if (typeof ResizeObserver !== 'undefined' && this.canvas.parentElement) {
+      this._resizeObserver = new ResizeObserver(() => this.resizeCanvas());
+      this._resizeObserver.observe(this.canvas.parentElement);
+    }
     this.renderLoop();
   }
 
@@ -91,15 +96,15 @@ class HUD2DVisualizer {
   setVideoFrame(imageOrBitmap) {
     this.bgImage = imageOrBitmap;
     if (imageOrBitmap) {
-      const srcW = imageOrBitmap.videoWidth || imageOrBitmap.width;
-      const srcH = imageOrBitmap.videoHeight || imageOrBitmap.height;
+      const srcW = imageOrBitmap.videoWidth || imageOrBitmap.naturalWidth || imageOrBitmap.width;
+      const srcH = imageOrBitmap.videoHeight || imageOrBitmap.naturalHeight || imageOrBitmap.height;
       if (srcW && srcH && (srcW !== this.sourceResolution.width || srcH !== this.sourceResolution.height)) {
         this.setSourceResolution(srcW, srcH);
       }
     }
   }
 
-  updateDetection(u, v, conf, isLK = false, coast = 0) {
+  updateDetection(u, v, conf, isLK = false, coast = 0, source = null, isEstimate = false, trackState = null) {
     if (this.isDisposed) return;
 
     // 容错与坐标归一化检测
@@ -109,13 +114,17 @@ class HUD2DVisualizer {
 
     if (isNaN(numU) || isNaN(numV)) return;
 
+    const realPixelSource = source === 'camera' || /^trial\d+(_test_input)?$/.test(source || '');
     this.currentBall = {
       u: numU,
       v: numV,
       conf: isNaN(numConf) ? 0.9 : numConf,
-      visible: numConf > 0.25,
+      visible: realPixelSource || numConf > 0.25,
       isLK: Boolean(isLK),
-      coast: Number(coast) || 0
+      isEstimate: Boolean(isEstimate),
+      trackState: trackState || (isEstimate ? 'COAST' : 'LOCKED'),
+      coast: Number(coast) || 0,
+      source
     };
 
     if (this.currentBall.visible) {
@@ -123,12 +132,19 @@ class HUD2DVisualizer {
         u: numU,
         v: numV,
         conf: this.currentBall.conf,
-        time: performance.now()
+        time: performance.now(),
+        source,
+        isEstimate: this.currentBall.isEstimate
       });
       if (this.trail.length > this.maxTrailLength) {
         this.trail.shift();
       }
     }
+  }
+
+  clearDetection() {
+    this.currentBall.visible = false;
+    this.trail = [];
   }
 
   clearTrail() {
@@ -157,19 +173,43 @@ class HUD2DVisualizer {
   }
 
   /**
-   * 将源坐标映射至当前逻辑画板
+   * 计算保持源画面宽高比 (contain) 的绘制区域，避免裁剪或拉伸。
    */
-  mapCoords(u, v) {
+  getContentRect() {
+    const lw = this.logicalWidth;
+    const lh = this.logicalHeight;
+    const srcW = this.sourceResolution.width || lw;
+    const srcH = this.sourceResolution.height || lh;
+    if (srcW <= 0 || srcH <= 0 || lw <= 0 || lh <= 0) {
+      return { x: 0, y: 0, width: lw, height: lh };
+    }
+    const scale = Math.min(lw / srcW, lh / srcH);
+    const width = srcW * scale;
+    const height = srcH * scale;
+    return {
+      x: (lw - width) * 0.5,
+      y: (lh - height) * 0.5,
+      width,
+      height
+    };
+  }
+
+  /**
+   * 将源坐标映射至当前逻辑画板（与 contain 绘制区域严格对齐）
+   */
+  mapCoords(u, v, source = null) {
+    const rect = this.getContentRect();
+    const realPixelSource = source === 'camera' || /^trial\d+(_test_input)?$/.test(source || '');
     // 若输入已在 0~1 归一化区间
-    if (u >= 0 && u <= 1.0 && v >= 0 && v <= 1.0) {
+    if (!realPixelSource && u >= 0 && u <= 1.0 && v >= 0 && v <= 1.0) {
       return {
-        x: u * this.logicalWidth,
-        y: v * this.logicalHeight
+        x: rect.x + u * rect.width,
+        y: rect.y + v * rect.height
       };
     }
     // 按照配置的 sourceResolution (默认 1920x1080 / 1280x720) 映射
-    const x = (u / this.sourceResolution.width) * this.logicalWidth;
-    const y = (v / this.sourceResolution.height) * this.logicalHeight;
+    const x = rect.x + (u / this.sourceResolution.width) * rect.width;
+    const y = rect.y + (v / this.sourceResolution.height) * rect.height;
     return { x, y };
   }
 
@@ -188,9 +228,12 @@ class HUD2DVisualizer {
     // 缩放至逻辑视口 (HiDPI 极清坐标系)
     ctx.scale(dpr, dpr);
 
-    // 1. 绘制背景 (真实视频帧或工业暗黑科技网格)
-    if (this.bgImage) {
-      ctx.drawImage(this.bgImage, 0, 0, lw, lh);
+    // 1. 绘制背景 (保持宽高比完整显示真实视频帧，避免裁剪或拉伸)
+    if (this.bgImage && this.bgImage.complete !== false && this.bgImage.naturalWidth !== 0) {
+      ctx.fillStyle = '#020409';
+      ctx.fillRect(0, 0, lw, lh);
+      const rect = this.getContentRect();
+      ctx.drawImage(this.bgImage, rect.x, rect.y, rect.width, rect.height);
     } else {
       this.drawProceduralBackground(ctx, lw, lh);
     }
@@ -253,7 +296,7 @@ class HUD2DVisualizer {
     // 转换所有轨迹点坐标
     const pts = new Array(len);
     for (let i = 0; i < len; i++) {
-      pts[i] = this.mapCoords(this.trail[i].u, this.trail[i].v);
+      pts[i] = this.mapCoords(this.trail[i].u, this.trail[i].v, this.trail[i].source);
     }
 
     // ==========================================
@@ -300,13 +343,15 @@ class HUD2DVisualizer {
   }
 
   drawCrosshair(ctx, w, h, ball) {
-    const pos = this.mapCoords(ball.u, ball.v);
+    const pos = this.mapCoords(ball.u, ball.v, ball.source);
     const r = 16;
 
     ctx.save();
     ctx.translate(pos.x, pos.y);
 
-    const isLK = ball.isLK;
+    const isReal = ball.source === 'camera' || /^trial\d+(_test_input)?$/.test(ball.source || '');
+    const isEst = Boolean(ball.isEstimate);
+    const isLK = ball.isLK || isEst;
     const strokeColor = isLK ? '#f59e0b' : '#06b6d4';
     const tagBg = isLK ? 'rgba(245, 158, 11, 0.2)' : 'rgba(6, 182, 212, 0.2)';
 
@@ -315,6 +360,7 @@ class HUD2DVisualizer {
     ctx.lineWidth = 1.8;
     ctx.shadowColor = strokeColor;
     ctx.shadowBlur = 8;
+    if (isEst) ctx.setLineDash([4, 3]);
 
     // 1. 动态双弧准心环
     ctx.beginPath();
@@ -323,6 +369,7 @@ class HUD2DVisualizer {
     ctx.beginPath();
     ctx.arc(0, 0, r, 1.15 * Math.PI, 1.85 * Math.PI);
     ctx.stroke();
+    ctx.setLineDash([]);
 
     // 2. 四向准星精密刻度线
     const tickLen = 7;
@@ -335,13 +382,16 @@ class HUD2DVisualizer {
 
     // 3. 中心锁定光斑
     ctx.shadowBlur = 0;
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = isEst ? '#fbbf24' : '#ffffff';
     ctx.beginPath();
     ctx.arc(0, 0, 2.5, 0, Math.PI * 2);
     ctx.fill();
 
     // 4. 精密科技标签 (HUD Callout)
-    const label = `${isLK ? 'LK OPTICAL' : 'TrackNet'}: ${(ball.conf * 100).toFixed(0)}%`;
+    const coordStr = `(${Math.round(ball.u)}, ${Math.round(ball.v)})`;
+    const label = isReal
+      ? (isEst ? `MONO · 滑行估计 ${coordStr}` : `MONO ${coordStr}`)
+      : `${isLK ? 'LK OPTICAL' : '遥测'}: ${(ball.conf * 100).toFixed(0)}%`;
     ctx.font = '10px ui-monospace, SFMono-Regular, monospace';
     const textWidth = ctx.measureText(label).width;
 
@@ -365,6 +415,10 @@ class HUD2DVisualizer {
     }
     window.removeEventListener('resize', this._onResize);
     document.removeEventListener('visibilitychange', this._onVisibilityChange);
+    if (this._resizeObserver) {
+      this._resizeObserver.disconnect();
+      this._resizeObserver = null;
+    }
     this.bgImage = null;
     this.trail = [];
   }

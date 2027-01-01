@@ -53,7 +53,7 @@ def test_field_layout_loading():
     for mid, spec in layout.items():
         assert isinstance(spec, MarkerSpec)
         assert spec.id == mid
-        assert spec.size_m == 0.15  # Measured outer edge for IDs 10–15
+        assert spec.size_m == 0.1435  # Measured outer edge for IDs 10–15
         assert spec.center_world_m.shape == (3,)
         # Ground plane: Yw == 0.0
         assert spec.center_world_m[1] == 0.0

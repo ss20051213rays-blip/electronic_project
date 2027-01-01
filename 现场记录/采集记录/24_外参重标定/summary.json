@@ -1,0 +1,30 @@
+{
+  "source_live_session": "camera_20270101_195128_243044",
+  "frames_used": 10,
+  "detected_marker_ids": [
+    10,
+    11,
+    12,
+    13,
+    15
+  ],
+  "new_session_id": "session_9347360d",
+  "previous_session_id": "session_d8d3e0a9",
+  "previous_reproj_error_px": 1.2208248577151344,
+  "new_reproj_error_px": 1.0619523027445488,
+  "camera_center_world_m": [
+    0.06705372474036397,
+    1.2888961563267316,
+    4.192537371298493
+  ],
+  "rvec": [
+    -2.773960009340163,
+    0.13121030569570782,
+    -0.7633438201468908
+  ],
+  "tvec": [
+    -2.188188577653169,
+    0.3056364897250439,
+    3.7896617524927754
+  ]
+}

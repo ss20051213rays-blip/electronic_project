@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>实拍鹰眼复核回放 | EE318</title>
+  <link rel="stylesheet" href="css/shot_replay.css?v=20270101-r5">
+  <script defer src="libs/three.min.js"></script>
+  <script defer src="libs/OrbitControls.js"></script>
+  <script defer src="js/shot_replay.js?v=20270101-r6"></script>
+</head>
+<body>
+  <header class="replay-topbar">
+    <div class="topbar-left">
+      <a class="back-link" href="index.html">← 返回实时预览</a>
+      <div class="title-block">
+        <h1>第 23 组实拍回放</h1>
+        <p id="capture-meta">机位 A · 开发试次</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <label class="switcher-wrap" for="replay-switcher">
+        <span>切换回放</span>
+        <select id="replay-switcher" aria-label="切换实拍回放">
+          <option value="/shot_replay.html?manifest=recordings/session_20270101_172122_800069/manifest.json">第 22 组复核回放（F160–F305）</option>
+          <option value="/shot_replay.html?manifest=recordings/session_20270101_165031_548507/manifest.json">第 23 组复核回放（F160–F305）</option>
+          <option value="shot_replay.html">第 23 组旧回放（触地前基线）</option>
+        </select>
+      </label>
+    </div>
+  </header>
+
+  <main>
+    <div class="status-strip">
+      <p id="load-status" role="status">正在读取回放数据…</p>
+      <p id="review-banner" class="review-banner" role="status" hidden></p>
+    </div>
+
+    <section class="views" aria-label="同帧对照">
+      <figure class="viewport-card">
+        <figcaption class="viewport-head">
+          <span>2D 原片与双源检测对照</span>
+          <small id="image-summary">画面叠加 Mono 球心</small>
+        </figcaption>
+        <div class="view"><canvas id="replay-image" width="1280" height="720" role="img" aria-label="黑白原片与该帧球心"></canvas></div>
+      </figure>
+      <figure class="viewport-card">
+        <figcaption class="viewport-head">
+          <span class="viewport-title-group">
+            <span>3D 直角坐标系 · 核算后球位</span>
+            <span id="world-source-badge" class="source-badge">读取中…</span>
+          </span>
+          <small id="view-hint">X/Y/Z (m) · 拖动旋转</small>
+        </figcaption>
+        <div class="view" id="replay-world" aria-label="球位与预测标记的三维视图">
+          <div class="world-cam-bar" role="group" aria-label="三维视角切换">
+            <button type="button" class="mini-cam-btn active" data-cam="orbit">斜视</button>
+            <button type="button" class="mini-cam-btn" data-cam="top">俯视</button>
+            <button type="button" class="mini-cam-btn" data-cam="z">Z 轴</button>
+            <button type="button" class="mini-cam-btn" data-cam="x">X 轴</button>
+            <button type="button" class="mini-cam-btn" data-cam="reset">重置</button>
+          </div>
+        </div>
+      </figure>
+    </section>
+
+    <fieldset id="timeline" disabled>
+      <legend class="sr-only">逐帧回放控制</legend>
+      <div class="timeline-head">
+        <div class="frame-readout"><output id="frame-number">F—</output><output id="capture-time">— s</output><small>采集时间</small></div>
+        <div class="controls">
+          <button id="prev-frame" type="button">上一帧</button>
+          <button id="play" type="button">播放</button>
+          <button id="next-frame" type="button">下一帧</button>
+          <label for="speed">速度</label>
+          <select id="speed"><option value="0.1">0.1×</option><option value="0.25" selected>0.25×</option><option value="0.5">0.5×</option><option value="1">1×</option></select>
+        </div>
+      </div>
+      <label class="sr-only" for="seek">原始帧时间轴</label>
+      <input id="seek" type="range" min="0" max="1" step="1" value="0">
+      <div class="timeline-foot">
+        <div id="anchors" class="controls"></div>
+        <div class="controls">
+          <label class="recon-toggle" id="tracknet-toggle-wrap" hidden><input id="toggle-tracknet" type="checkbox">显示 TrackNet 复核</label>
+          <label class="recon-toggle"><input id="reconstruction" type="checkbox">叠加完整弧段事后重建</label>
+        </div>
+      </div>
+    </fieldset>
+
+    <dl class="readouts" id="readouts-grid">
+      <div><dt><i class="swatch ball"></i>坐标系中的网球点 X / Y / Z</dt><dd id="position">—</dd><dd id="position-note" class="subline" hidden></dd></div>
+      <div><dt><i class="swatch prediction"></i>该帧预测落点 X / Z</dt><dd id="prediction">—</dd><dd id="fit-status" class="subline">—</dd></div>
+      <div><dt><i class="swatch contact"></i>首次触地参考 X / Z</dt><dd id="reference">—</dd><dd class="subline">视频估读，非卷尺真值</dd></div>
+      <div id="tracknet-readout-box" hidden><dt><i class="swatch tracknet"></i>TrackNet 复核 / 采纳决策</dt><dd id="tracknet-summary">—</dd><dd id="tracknet-reason" class="subline">—</dd></div>
+    </dl>
+
+    <!-- 回看阶段专属：完整多维分析与核算看板 -->
+    <section class="analysis-grid" aria-label="核算后三维分析与验证看板">
+      <article class="dash-card">
+        <div class="card-head">
+          <h2>落点核算与实测比对</h2>
+          <span class="card-tag">多段重力约束拟合</span>
+        </div>
+        <div class="landing-highlight">
+          <div class="landing-kv"><span>当前段核算落点 X / Z</span><strong id="replay-landing-xz">—</strong></div>
+          <div class="landing-kv"><span>所属段 / 误差</span><strong id="replay-landing-meta">—</strong></div>
+        </div>
+        <div class="truth-box">
+          <div class="truth-head">
+            <span>现场粉印 / 卷尺真值比对 (m)</span>
+            <strong id="replay-err-badge">待输入真值</strong>
+          </div>
+          <div class="truth-inputs">
+            <input id="replay-truth-x" type="number" step="0.01" placeholder="实测 X (m)" aria-label="实测落点 X">
+            <input id="replay-truth-z" type="number" step="0.01" placeholder="实测 Z (m)" aria-label="实测落点 Z">
+            <button id="replay-calc-err" type="button" class="btn-accent">核算误差</button>
+          </div>
+        </div>
+        <div class="segments-wrap" id="segments-section" hidden>
+          <div class="sub-head">弹道分段核算汇总</div>
+          <table class="segments-table">
+            <thead>
+              <tr><th>段</th><th>帧范围</th><th>观测</th><th>RMSE</th><th>落点 X/Z (cm)</th></tr>
+            </thead>
+            <tbody id="segments-table-body"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="dash-card">
+        <div class="card-head">
+          <h2>空间运动学参数 (Kinematics)</h2>
+          <span class="card-tag" id="kin-source-tag">等待核算帧</span>
+        </div>
+        <div class="kin-grid">
+          <div class="stat-cell"><span class="label">绝对坐标 X_w (横向)</span><div class="value"><span id="kin-x">—</span><span class="unit">m</span></div></div>
+          <div class="stat-cell"><span class="label">离地高度 Y_w (竖直)</span><div class="value"><span id="kin-y">—</span><span class="unit">m</span></div></div>
+          <div class="stat-cell"><span class="label">纵深 Z_w (纵向飞行)</span><div class="value"><span id="kin-z">—</span><span class="unit">m</span></div></div>
+          <div class="stat-cell"><span class="label">空间合速度 V_total</span><div class="value"><span id="kin-vtotal">—</span><span class="unit">m/s</span></div></div>
+          <div class="stat-cell"><span class="label">速度分量 (Vx, Vy, Vz)</span><div class="value"><span id="kin-vvec">—</span><span class="unit">m/s</span></div></div>
+          <div class="stat-cell"><span class="label">重力加速度 g 约束</span><div class="value"><span>9.807</span><span class="unit">m/s²</span></div></div>
+        </div>
+      </article>
+
+      <article class="dash-card">
+        <div class="card-head">
+          <h2>TrackNet 复核与核算统计</h2>
+          <span class="card-tag" id="audit-badge">—</span>
+        </div>
+        <p class="audit-engine" id="audit-engine">引擎：—</p>
+        <div class="audit-grid" id="audit-grid">
+          <div class="audit-cell"><span>总帧数</span><strong id="stat-total">—</strong></div>
+          <div class="audit-cell"><span>TrackNet 检出</span><strong id="stat-tn-det">—</strong></div>
+          <div class="audit-cell"><span>双方一致</span><strong id="stat-agree">—</strong></div>
+          <div class="audit-cell"><span>仅 Mono</span><strong id="stat-mono">—</strong></div>
+          <div class="audit-cell"><span>仅 TrackNet</span><strong id="stat-tn-only">—</strong></div>
+          <div class="audit-cell"><span>有效 3D 帧</span><strong id="stat-3d-valid">—</strong></div>
+          <div class="audit-cell"><span>触地拐点</span><strong id="stat-bounces">—</strong></div>
+          <div class="audit-cell"><span>有效分段</span><strong id="stat-segs">—</strong></div>
+        </div>
+        <p class="audit-foot">三维坐标仅在复核与多段重力拟合核算完成后展示；无观测帧与触地前数据不足帧保持为空。</p>
+      </article>
+    </section>
+
+    <p class="note" id="replay-note">回放按原始帧号配对，慢放使用主机读帧时钟。三维球心和预测来自逐帧离线重算，未扣除实时处理与显示延迟。Y 为离地高度。</p>
+  </main>
+</body>
+</html>

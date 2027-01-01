@@ -94,10 +94,10 @@ class TestWebUIStructureAndAssets:
 
         # 2D 准星 HUD 与 3D Three.js 视口
         assert 'id="video-canvas"' in content, "应包含 2D 视频 Canvas 容器"
-        assert 'id="court-canvas-container"' in content, "应包含 3D 虚拟网球场容器"
+        assert 'id="court-canvas-container"' in content, "应包含 3D 坐标系画布容器"
 
-        # 效果 3：自适应 2m 空间盒
-        assert "badge-box-size" in content, "应包含自适应 3D 空间盒状态标识"
+        # 3D 球位使用米制 XYZ 坐标系，不再展示旧空间盒状态。
+        assert 'id="badge-xyz"' in content and 'id="xyz-live-readout"' in content
 
         # 效果 4：落点判定看板与粉印实测比对
         assert "verdict-banner" in content, "应包含 IN / OUT 裁决横幅"

@@ -22,7 +22,7 @@ from server.app import TelemetryRingBuffer, app, FASTAPI_AVAILABLE
 try:
     from starlette.testclient import TestClient
     TESTCLIENT_AVAILABLE = True
-except ImportError:
+except (ImportError, RuntimeError):
     TESTCLIENT_AVAILABLE = False
 
 
@@ -108,45 +108,66 @@ class TestFastAPIServerEndpoints:
         latest_item = hist_data["history"][-1]
         assert latest_item["ball_2d"]["u"] == 1280
 
-    def test_re_estimate_and_record_endpoints(self):
+    def test_unconnected_hardware_operations_are_not_reported_as_success(self):
         resp_pnp = self.client.post("/api/re-estimate")
-        assert resp_pnp.status_code == 200
-        assert resp_pnp.json()["success"] is True
+        assert resp_pnp.status_code == 501
+        assert "not integrated" in resp_pnp.json()["detail"]
 
         resp_rec_start = self.client.post("/api/record?action=start")
-        assert resp_rec_start.status_code == 200
-        assert resp_rec_start.json()["recording"] is True
+        assert resp_rec_start.status_code == 501
 
         resp_rec_stop = self.client.post("/api/record?action=stop")
-        assert resp_rec_stop.status_code == 200
-        assert resp_rec_stop.json()["recording"] is False
+        assert resp_rec_stop.status_code == 501
 
     def test_csv_file_list_endpoint(self):
         resp = self.client.get("/api/files/csv")
         assert resp.status_code == 200
         assert "files" in resp.json()
 
-    def test_video_feed_headers(self):
-        """测试 MJPEG 视频流响应头遵循 multipart/x-mixed-replace 标准"""
-        with self.client.stream("GET", "/api/video_feed") as response:
-            assert response.status_code == 200
-            content_type = response.headers.get("content-type", "")
-            assert "multipart/x-mixed-replace" in content_type
+    def test_video_feed_reports_missing_camera_instead_of_dummy_frames(self):
+        response = self.client.get("/api/video_feed")
+        assert response.status_code == 503
+        assert "Start a real camera session" in response.json()["detail"]
+
+    def test_live_preview_pairs_jpeg_with_same_frame_telemetry(self, monkeypatch):
+        import server.app as server_module
+
+        def preview(session, after):
+            assert session == "camera_test"
+            if after == 7:
+                return None
+            return b"jpeg from frame 7", {"frame": 7, "ball_3d": {"x": .1, "y": .2, "z": .3}}
+
+        monkeypatch.setattr(server_module, "camera_session", type("Camera", (), {"preview": staticmethod(preview)})())
+        response = self.client.get("/api/live/preview?session=camera_test&after=6")
+        assert response.status_code == 200
+        assert response.headers["content-type"] == "image/jpeg"
+        assert response.headers["cache-control"] == "no-store"
+        assert json.loads(response.headers["x-frame-telemetry"])["frame"] == 7
+        assert response.content == b"jpeg from frame 7"
+        assert self.client.get("/api/live/preview?session=camera_test&after=7").status_code == 204
+
+    def test_live_start_fails_truthfully_without_camera(self):
+        response = self.client.post("/api/live/start")
+        assert response.status_code == 503
+        assert "service is not initialized" in response.json()["detail"].lower()
+
+    def test_live_status_reports_idle_without_camera(self):
+        response = self.client.get("/api/live/status")
+        assert response.status_code == 200
+        assert response.json()["running"] is False
+        assert response.json()["recording"] is False
 
     def test_websocket_ping_pong(self):
         """测试 WebSocket 全双工通信与 Ping/Pong 心跳协议"""
         with self.client.websocket_connect("/ws") as ws:
-            # 建立握手会收到一条初始 telemetry
-            init_msg = ws.receive_text()
-            init_data = json.loads(init_msg)
-            assert init_data["type"] == "telemetry"
-
             # 发送 Ping
             t_send = time.time()
             ws.send_text(json.dumps({"type": "ping", "client_time": t_send}))
 
-            # 接收 Pong
-            pong_msg = ws.receive_text()
-            pong_data = json.loads(pong_msg)
+            # Existing real telemetry may be sent before the ping response.
+            pong_data = json.loads(ws.receive_text())
+            if pong_data.get("type") == "telemetry":
+                pong_data = json.loads(ws.receive_text())
             assert pong_data["type"] == "pong"
             assert pong_data["client_time"] == t_send

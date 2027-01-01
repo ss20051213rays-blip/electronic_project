@@ -135,7 +135,7 @@ def compare(records, out):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--records", type=Path, default=ROOT / "开机测试/采集记录")
+    parser.add_argument("--records", type=Path, default=ROOT / "现场记录/采集记录")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     compare(args.records, args.output)

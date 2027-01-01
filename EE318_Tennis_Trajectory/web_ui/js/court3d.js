@@ -74,7 +74,7 @@ class Court3DVisualizer {
 
     // 2. 视角相机 (45° 透视机位)
     this.camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
-    this.setCameraPreset('baseline');
+    this.setCameraPreset('orbit');
 
     // 3. WebGL 渲染器 (抗锯齿 + Retina dpr 优化)
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -89,7 +89,7 @@ class Court3DVisualizer {
       this.controls = new THREE.OrbitControls(this.camera, this.renderer.domElement);
       this.controls.enableDamping = true;
       this.controls.dampingFactor = 0.05;
-      this.controls.maxPolarAngle = Math.PI / 2 - 0.02; // 防止穿入地下
+      this.controls.maxPolarAngle = Math.PI - 0.02;
       this.controls.minDistance = 2.0;
       this.controls.maxDistance = 50.0;
       this.controls.target.set(0, 1.0, 0);
@@ -112,9 +112,8 @@ class Court3DVisualizer {
     dirLight.shadow.camera.bottom = -5;
     this.scene.add(dirLight);
 
-    // 6. 构建网球场与自适应线框
-    this.buildTennisCourt();
-    this.buildAdaptiveBox();
+    // 6. Build a world-space XYZ coordinate frame. Ball coordinates are metres.
+    this.buildCoordinateAxes();
     this.buildBallAndTrackers();
     this.buildLandingPrediction();
 
@@ -124,6 +123,39 @@ class Court3DVisualizer {
 
     // 8. 启动渲染主循环
     this.animate();
+  }
+
+  buildCoordinateAxes() {
+    const axisLength = 2.5;
+    const grid = new THREE.GridHelper(5, 20, 0x365451, 0x203633);
+    grid.position.y = 0;
+    this.scene.add(grid);
+
+    const axes = [
+      { name: 'X', color: 0xff746c, direction: new THREE.Vector3(1, 0, 0) },
+      { name: 'Y', color: 0x8ddf9b, direction: new THREE.Vector3(0, 1, 0) },
+      { name: 'Z', color: 0x79bbff, direction: new THREE.Vector3(0, 0, 1) },
+    ];
+    for (const axis of axes) {
+      this.scene.add(new THREE.ArrowHelper(axis.direction, new THREE.Vector3(0, 0, 0), axisLength,
+        axis.color, 0.15, 0.09));
+      const texture = document.createElement('canvas');
+      texture.width = 128; texture.height = 64;
+      const brush = texture.getContext('2d');
+      brush.font = 'bold 34px sans-serif';
+      brush.fillStyle = `#${axis.color.toString(16).padStart(6, '0')}`;
+      brush.textAlign = 'center';
+      brush.fillText(`+${axis.name} (m)`, 64, 42);
+      const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(texture),
+        transparent: true, depthTest: false }));
+      label.scale.set(0.72, 0.36, 1);
+      label.position.copy(axis.direction.clone().multiplyScalar(axisLength + 0.28));
+      this.scene.add(label);
+    }
+
+    const origin = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 12),
+      new THREE.MeshBasicMaterial({ color: 0xe7eee8 }));
+    this.scene.add(origin);
   }
 
   buildTennisCourt() {
@@ -268,6 +300,7 @@ class Court3DVisualizer {
     this.ballMesh = new THREE.Mesh(ballGeo, ballMat);
     this.ballMesh.castShadow = true;
     this.ballMesh.position.set(0, 1.2, 0);
+    this.ballMesh.visible = false;
     this.scene.add(this.ballMesh);
 
     // 地面投影垂线 (从球心垂落到 Y_w = 0 地面)
@@ -283,6 +316,7 @@ class Court3DVisualizer {
       opacity: 0.75
     });
     this.ballDropLine = new THREE.Line(lineGeo, lineMat);
+    this.ballDropLine.visible = false;
     this.ballDropLine.computeLineDistances();
     this.scene.add(this.ballDropLine);
 
@@ -297,6 +331,7 @@ class Court3DVisualizer {
     this.ballShadow = new THREE.Mesh(shadowGeo, shadowMat);
     this.ballShadow.rotation.x = -Math.PI / 2;
     this.ballShadow.position.set(0, 0.005, 0);
+    this.ballShadow.visible = false;
     this.scene.add(this.ballShadow);
 
     // 3D 轨迹曲线 (平滑发光青绿线)
@@ -343,17 +378,20 @@ class Court3DVisualizer {
 
   updateBallPosition(x, y, z) {
     if (!this.ballMesh || this.isDisposed) return;
+    if (![x, y, z].every(Number.isFinite)) return this.clearBallPosition();
 
-    const safeY = Math.max(0.03, y);
+    this.ballMesh.visible = true;
+    if (this.ballDropLine) this.ballDropLine.visible = true;
+    if (this.ballShadow) this.ballShadow.visible = true;
 
     // 更新网球实体位置
-    this.ballMesh.position.set(x, safeY, z);
+    this.ballMesh.position.set(x, y, z);
 
     // 更新地面投影垂线顶点属性 (避免 recreate geometry)
     if (this.ballDropLine && this.ballDropLine.geometry) {
       const pos = this.ballDropLine.geometry.attributes.position;
       pos.setXYZ(0, x, 0, z);
-      pos.setXYZ(1, x, safeY, z);
+      pos.setXYZ(1, x, y, z);
       pos.needsUpdate = true;
       this.ballDropLine.computeLineDistances();
     }
@@ -361,12 +399,12 @@ class Court3DVisualizer {
     // 更新地面投影光斑
     if (this.ballShadow) {
       this.ballShadow.position.set(x, 0.005, z);
-      const scale = Math.max(0.5, 1.0 - safeY * 0.15);
+      const scale = Math.max(0.5, 1.0 - Math.max(0, y) * 0.15);
       this.ballShadow.scale.set(scale, scale, 1);
     }
 
     // 记录轨迹点并更新曲线
-    this.trajectoryPoints.push(new THREE.Vector3(x, safeY, z));
+    this.trajectoryPoints.push(new THREE.Vector3(x, y, z));
     if (this.trajectoryPoints.length > this.maxTrajectoryPoints) {
       this.trajectoryPoints.shift();
     }
@@ -375,7 +413,13 @@ class Court3DVisualizer {
     }
 
     // 自适应空间拓宽检测 (更新 targetBoxBounds)
-    this.updateAdaptiveBoundingBox(x, safeY, z);
+    if (this.adaptiveBox) this.updateAdaptiveBoundingBox(x, y, z);
+  }
+
+  clearBallPosition() {
+    if (this.ballMesh) this.ballMesh.visible = false;
+    if (this.ballDropLine) this.ballDropLine.visible = false;
+    if (this.ballShadow) this.ballShadow.visible = false;
   }
 
   updateAdaptiveBoundingBox(x, y, z) {
@@ -480,6 +524,11 @@ class Court3DVisualizer {
     if (this.landingEllipse) this.landingEllipse.visible = false;
   }
 
+  clearLandingPrediction() {
+    if (this.landingMarker) this.landingMarker.visible = false;
+    if (this.landingEllipse) this.landingEllipse.visible = false;
+  }
+
   setLandingPrediction(xLand, zLand, confRadiusM = 0.07, isOut = false) {
     if (!this.landingMarker || !this.landingEllipse || this.isDisposed) return;
 
@@ -498,26 +547,26 @@ class Court3DVisualizer {
     if (!this.camera || this.isDisposed) return;
 
     switch (preset) {
-      case 'top': // 鸟瞰俯视全场
-        this.camera.position.set(0, 22, 0.01);
+      case 'top': // 沿 +Y 方向观察 XYZ 坐标系
+        this.camera.position.set(0.01, 7, 0.01);
         this.camera.lookAt(0, 0, 0);
         if (this.controls) this.controls.target.set(0, 0, 0);
         break;
-      case 'baseline': // 单目摄像头现场底线机位
-        this.camera.position.set(0, 3.5, 15);
+      case 'baseline': // 沿 Z 轴方向观察
+        this.camera.position.set(0, 1.2, 7);
         this.camera.lookAt(0, 1.2, 0);
         if (this.controls) this.controls.target.set(0, 1.2, 0);
         break;
-      case 'umpire': // 裁判椅侧方高机位
-        this.camera.position.set(-8.5, 3.2, 0);
-        this.camera.lookAt(0, 0.9, 0);
-        if (this.controls) this.controls.target.set(0, 0.9, 0);
+      case 'umpire': // 沿 X 轴方向观察
+        this.camera.position.set(-7, 1.2, 0.01);
+        this.camera.lookAt(0, 1.2, 0);
+        if (this.controls) this.controls.target.set(0, 1.2, 0);
         break;
       case 'orbit':
       default:
-        this.camera.position.set(8, 7, 12);
-        this.camera.lookAt(0, 1.0, 0);
-        if (this.controls) this.controls.target.set(0, 1.0, 0);
+        this.camera.position.set(4.5, 3.5, 5.5);
+        this.camera.lookAt(0, 0.8, 0);
+        if (this.controls) this.controls.target.set(0, 0.8, 0);
         break;
     }
   }

@@ -115,10 +115,13 @@ assert.strictEqual(pos1080.x, 400, '960 应映射到画布中央 x=400');
 assert.strictEqual(pos1080.y, 225, '540 应映射到画布中央 y=225');
 
 // 动态分辨率切换 720p (1280x720)
-hud.setSourceResolution(1280, 720);
+hud.setVideoFrame({width: 1280, height: 720});
 const pos720 = hud.mapCoords(640, 360);
 assert.strictEqual(pos720.x, 400, '640/1280 应映射到画布中央 x=400');
 assert.strictEqual(pos720.y, 225, '360/720 应映射到画布中央 y=225');
+assert.strictEqual(hud.mapCoords(1, 1, 'camera').x, 800 / 1280, '相机像素边界不应误当为归一化坐标');
+hud.updateDetection(640, 360, undefined, false, 0, 'camera');
+assert.strictEqual(hud.currentBall.visible, true, 'Mono 锁定不需要伪造置信度');
 
 // 归一化输入 0~1.0
 const posNorm = hud.mapCoords(0.5, 0.5);

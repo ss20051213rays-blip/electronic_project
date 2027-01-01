@@ -3,16 +3,17 @@
 
 本项目为南方科技大学**高级电子科学实验（EE318）/ 电子创新实验**课题。使用标定过的 `1280×720` 黑白全局快门高速单目相机（`LRCP V720P`，驱动标称 120 FPS），结合**黑白高速传统追踪（`MonoBallTracker`）与灰度域适配 TrackNet 检测**、ArUco 4 角点鲁棒外参热更新、多帧空间射线重力约束 3D 轨迹拟合与落点不确定度估计，构建实时监控与鹰眼慢动作复盘全闭环系统。
 
-> **当前进度（2026-12-31 · Update 80）**：
-> - **当前在 6.2A（多点与开灯复核完成，24 点均值 2.245 px，待复尺）**。机位 A 的 V1 误差 2.66 cm。按[现场操作单](开机测试/现场操作单.md)复核近排标记几何，保持机位不动。[两球初测](开机测试/采集记录/15_试抛01/项目预测说明.md)用于调参，正式实验另采 10～12 组。
-> - **鹰眼回放待集成**。先用已有录像验证视频、二维球心、三维轨迹和逐时刻预测同步，再接真实相机、Mono 实时追踪和 TrackNet 后台复核。
-> - ✅ 2026-12-14 自动化测试全面通过：**`123 passed, 6 skipped`**（PyTest，6 项为 `tennis` 环境未装可选 FastAPI 的跳过项）+ **11 项 Node.js 前端算法单测**全通过。
+> **当前进度（Update 83 后续）**：
+> - ✅ **机位 A 外参已正式冻结（`session_d8d3e0a9`，G2-b 全通过）**：黑框实测 `14.35 cm`，标准单帧入口 20 角点均值 **`1.2208 px`**（RMS `1.4029 px`）、光心高 `1.283 m`；含留出 14 号共 24 角点均值 `1.3626 px`（14 号 `1.99 px`）；独立三点 V1/V2/V3 误差 **`1.03 / 3.16 / 2.34 cm`**（三点 RMSE `2.35 cm`）。
+> - ✅ **第 23 组实拍同步回放**：原片、二维球心、XYZ 直角坐标系中的球点与当时预测按原始帧号联动；支持逐帧、拖动、慢放与视角旋转，见[Web 使用说明](EE318_Tennis_Trajectory/web_ui/README.md)。
+> - ✅ **Web 实时会话实现**：真实相机启动/停止、同帧 JPEG 和 MonoBallTracker／重力拟合结果、独立 MJPEG 接口、手动录制及回放。无有效拟合不绘制三维球点；实际采集与显示 FPS、掉帧和回放等待仍待相机接入后验收。
+> - ✅ 2027-01-01 当前回归：**`162 passed`**（Python）+ **11 项 Node.js 前端算法测试通过**；第 23 组实拍回放和实时页测试数据的浏览器回归通过。
 > - ✅ 真实相机 `LRCP V720P`（`1280×720 @ 120 FPS` 黑白全局快门）已接入，完成张正友内参标定（32/32 张棋盘格，**总体 RMS = `0.3611 px`**）并通过**阶段 1（M0）60 秒物理时钟取流基准**（`7197` 帧、实测 `119.821 FPS`、丢帧率 `0.00%`、时间戳 100% 单调递增）。
 > - ✅ 已完成黑白高速追踪器 `MonoBallTracker v2`（`src/mono_tracker.py`），在 886 帧实拍视频上离线算法耗时 `2.06 ms/帧`（不含取流与显示 I/O），真实视觉检出（`LOCKED`）235 帧、卡尔曼滑行预测（`COAST`）128 帧。
 > - ✅ 已完成 **Step 1 公开网球赛场转灰度基础微调（Windows RTX 5070，`public_gray_base`）**：在 `17,357` 训练 / `2,288` 隔离验证样本上取得 **Epoch 4 Best `F1=0.9623`**（`P=0.9775, R=0.9475, FP: 75→47`），完成同权重 ONNX 导出与 INT8 动态量化（`42.88 MB → 10.83 MB`；CPU PT vs CPU ONNX `max_abs_diff = 2.57e-5`）及边缘端四合一部署微基准（`256×256` ROI 加速 `3.22×/3.24×`，离线 Web 控制台额外 CPU 开销 `+0.81%`）。
 > - ✅ 已完成 **Stage 6 四大感知与追踪增强拓展（A/B/C/D）**与 50 轨迹 E0→E4 消融验证（**Gate G2-a 全通过**，`E4` 达成 `Rec=100%, Prec=100%, FP_Rej=100%, Frag=0%, RMSE_3D=0.0298 m, RMSE_land=0.0331 m`）。
 > - ✅ 已完成全生命周期跨机后端日志检索与结题汇报证据归档（[`logs/`](logs/README.md)，收录 Windows RTX 5070 训练日志/TensorBoard 事件、本机硬件/标定/消融/部署微基准及自动化测试日志）。
-> - 🎯 **后续现场实验与交付收尾（详见 [`docs/可执行任务清单.md`](docs/可执行任务清单.md)）**：完成独立落点测量、预测评分、鹰眼联调、机位迁移热更新计时和三段答辩视频。
+> - **本轮现场范围**：第 23 组仅用于开发和回归；实机 Web 验收由用户接入相机后完成。本轮不另采 10～12 组落点真值，不以开发回放替代独立实测。详见[执行清单](docs/可执行任务清单.md)。
 
 ---
 
@@ -21,7 +22,7 @@
 ```text
 电子创新实验/
 ├── README.md                                  # 项目总览与快速入口
-├── 项目日志.md                                 # 全局工程演进日志（至 Update 80）
+├── 项目日志.md                                 # 全局工程演进日志（至 Update 82 后续）
 ├── logs/                                      # 【结题汇报后端日志与证据归档中心】
 │   ├── README.md                              # 跨机后端日志证据矩阵与复核指南
 │   ├── 01_training_windows/                   # Windows RTX 5070 训练、诊断与历史剪枝日志（含 TensorBoard）
@@ -49,7 +50,7 @@
 │   ├── docs -> ../docs                        # 兼容软链接
 │   └── frontend -> web_ui                     # 兼容软链接
 ├── TrackNet_Training/                         # TrackNet 迁移微调训练工程（含 public_gray_base 灰度微调产物）
-├── tests/                                     # 统一自动化测试套件（123 pytest + 11 Node.js）
+├── tests/                                     # 统一自动化测试套件（124 pytest + 11 Node.js）
 ├── data -> EE318_Tennis_Trajectory/data       # 根目录快捷软链接
 ├── scripts -> EE318_Tennis_Trajectory/scripts # 根目录快捷软链接
 ├── web_ui -> EE318_Tennis_Trajectory/web_ui   # 根目录快捷软链接
@@ -63,7 +64,7 @@
 | 文档 | 用途 |
 |---|---|
 | [`docs/可执行任务清单.md`](docs/可执行任务清单.md) | 项目唯一总执行计划（阶段 1 → 阶段 8 与录播答辩路线） |
-| [`项目日志.md`](项目日志.md) | 全周期技术决策、排雷与验收台账（Update 1 ~ Update 80） |
+| [`项目日志.md`](项目日志.md) | 全周期技术决策、排雷与验收台账（Update 1 ~ Update 82 后续） |
 | [`logs/README.md`](logs/README.md) | 跨机后端运行日志与结题汇报证据索引矩阵（Windows RTX 5070 + Mac） |
 | [`docs/results_summary/stage6_ablation_report.md`](docs/results_summary/stage6_ablation_report.md) | Stage 6 拓展 A/B/C/D 50 轨迹 E0→E4 消融量化报告 |
 | [`docs/results_summary/edge_deployment_benchmarks.md`](docs/results_summary/edge_deployment_benchmarks.md) | 同权重 FP32/INT8 ONNX 延迟、线程扫描与 Web 开销微基准 |
@@ -78,7 +79,7 @@
 ```bash
 conda activate tennis
 
-# 1. 运行全套自动化测试（123 Python 单测 + 11 Node.js 前端单测）
+# 1. 运行全套自动化测试（124 Python 单测 + 11 Node.js 前端单测）
 pytest -q && node tests/test_frontend_algorithms.js
 
 # 2. 执行 60 秒真实相机物理时钟连续取流基准（注意参数为 --source 与 --fps 120）

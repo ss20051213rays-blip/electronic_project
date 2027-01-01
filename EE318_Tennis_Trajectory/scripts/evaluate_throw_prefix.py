@@ -13,7 +13,7 @@ from src.calibration_manager import CalibrationManager
 from src.trajectory_fitter import GravityTrajectoryFitter
 
 
-def replay(folder, camera, roi, output=None):
+def replay(folder, camera, roi, output=None, *, video_reference=True):
     output = folder if output is None else Path(output)
     output.mkdir(exist_ok=True, parents=True)
     frames = np.load(folder / "灰度原帧.npy", mmap_mode="r")
@@ -41,9 +41,11 @@ def replay(folder, camera, roi, output=None):
         writer.writerow(["ball","frame","lead_ms","count","status","X_cm","Z_cm","error_cm","forecast_ms"])
         for trial in trials:
             hit = int(trial["contact"])
-            # Only scoring uses the video contact pixel.
-            ray = camera.pixel_to_ray(float(trial["u"]), float(trial["v"]))
-            reference = np.array(ray_ground_intersection(ray.origin_world, ray.direction_world, ground_y=0.))[[0,2]]*100
+            # Only the development comparison uses a video-estimated contact pixel.
+            reference = None
+            if video_reference:
+                ray = camera.pixel_to_ray(float(trial["u"]), float(trial["v"]))
+                reference = np.array(ray_ground_intersection(ray.origin_world, ray.direction_world, ground_y=0.))[[0,2]]*100
             prefix = []
             for i in range(int(trial["start"]), hit):
                 if i not in tracks:
@@ -56,7 +58,8 @@ def replay(folder, camera, roi, output=None):
                     future = (result.landing_time-times[i])*1000
                     if future <= 0:
                         row[-1] = "PAST"
-                    row.extend(np.round([*point, np.linalg.norm(point-reference), future],2))
+                    error = None if reference is None else round(float(np.linalg.norm(point-reference)), 2)
+                    row.extend([*np.round(point, 2), error, round(float(future), 2)])
                 writer.writerow(row)
 
 
@@ -66,6 +69,8 @@ if __name__ == "__main__":
     parser.add_argument("--roi", nargs=2, type=int, help="Top-left x y of fixed flight region")
     parser.add_argument("--config", default="EE318_Tennis_Trajectory/config")
     parser.add_argument("--output", type=Path, help="Write CSVs separately from source footage")
+    parser.add_argument("--no-video-reference", action="store_true",
+                        help="Require only ball,start,contact; leave error_cm blank for independent tape scoring")
     args = parser.parse_args()
-    replay(args.folder, CameraModel.from_calibration_manager(CalibrationManager(config_dir=args.config)), args.roi, args.output)
-
+    replay(args.folder, CameraModel.from_calibration_manager(CalibrationManager(config_dir=args.config)),
+           args.roi, args.output, video_reference=not args.no_video_reference)

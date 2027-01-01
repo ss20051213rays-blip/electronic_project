@@ -1,0 +1,16 @@
+{
+  "session_id": "session_d8d3e0a9",
+  "camera": "LRCP V720P",
+  "requested_fps": 120,
+  "frames": 1178,
+  "duration_s": 9.992303583,
+  "fps": 117.79065660119066,
+  "complete": true,
+  "clock": "monotonic_ns after camera read",
+  "max_dt_ms": 17.91545800000005,
+  "gaps_over_16ms": 58,
+  "monotonic": true,
+  "video": "现场记录/视频/23_试抛03/试抛.mp4",
+  "video_verified": true,
+  "decoded": 1178
+}

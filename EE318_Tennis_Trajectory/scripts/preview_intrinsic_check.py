@@ -15,7 +15,7 @@ from src.calibration_manager import CalibrationManager
 
 def main(total=20):
     K, D, size = CalibrationManager(project/'config').load_intrinsics()
-    folder = project.parent/'开机测试/采集记录/19_内参复核'/time.strftime('%Y%m%d_%H%M%S')
+    folder = project.parent/'现场记录/采集记录/19_内参复核'/time.strftime('%Y%m%d_%H%M%S')
     folder.mkdir(parents=True, exist_ok=False)
     grid = np.zeros((40, 3), np.float32)
     grid[:, :2] = np.mgrid[:8, :5].T.reshape(-1, 2)*.05

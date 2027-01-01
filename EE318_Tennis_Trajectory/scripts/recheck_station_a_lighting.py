@@ -8,7 +8,7 @@ from src.calibration_manager import CalibrationManager
 from src.camera_geometry import CameraModel
 from scripts.verify_extrinsic_stage3 import verify_ground_point
 def main():
-    p=Path('开机测试/采集记录/20_开灯复核')
+    p=Path('现场记录/采集记录/20_开灯复核')
     m=CalibrationManager(p)
     K,D,res=m.load_intrinsics();L=m.load_field_layout()
     frames=n.load(p/'原帧.npy',mmap_mode='r')

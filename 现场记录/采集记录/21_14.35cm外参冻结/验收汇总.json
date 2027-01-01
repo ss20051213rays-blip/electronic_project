@@ -1,0 +1,126 @@
+{
+  "session_id": "session_d8d3e0a9",
+  "source_image": "现场记录/采集记录/20_开灯复核/现场.png",
+  "marker_size_m": 0.1435,
+  "fit_markers": [
+    10,
+    11,
+    12,
+    13,
+    15
+  ],
+  "held_out_marker": 14,
+  "fit_20corners_mean_px": 1.2208248577151344,
+  "eval_24corners_mean_px": 1.3626340806516393,
+  "eval_24corners_rms_px": 1.5345415693795956,
+  "eval_per_marker_mean_px": {
+    "10": 0.6998,
+    "11": 1.3354,
+    "12": 1.2454,
+    "13": 1.2174,
+    "14": 1.9906,
+    "15": 1.6873
+  },
+  "camera_center_world_m": [
+    0.08122423549289202,
+    1.2826600025767279,
+    4.103115752366368
+  ],
+  "ground_points": {
+    "V1": {
+      "session_id": "session_d8d3e0a9",
+      "camera_center_world_m": [
+        0.08122423549289202,
+        1.2826600025767279,
+        4.103115752366368
+      ],
+      "camera_height_yw_m": 1.2826600025767279,
+      "reproj_error_px": 1.2208248577151344,
+      "pixel_uv": [
+        602.824,
+        444.427
+      ],
+      "gt_world_xz_m": [
+        0.915,
+        1.08
+      ],
+      "est_world_xyz_m": [
+        0.9048549715941411,
+        0.0,
+        1.0819237307479086
+      ],
+      "ground_error_m": 0.010325809476556006,
+      "ground_error_cm": 1.0325809476556007,
+      "checks": {
+        "height_in_range": true,
+        "reproj_ok": true,
+        "ground_err_lt_5cm": true
+      },
+      "gate_g2b_passed": true
+    },
+    "V2": {
+      "session_id": "session_d8d3e0a9",
+      "camera_center_world_m": [
+        0.08122423549289202,
+        1.2826600025767279,
+        4.103115752366368
+      ],
+      "camera_height_yw_m": 1.2826600025767279,
+      "reproj_error_px": 1.2208248577151344,
+      "pixel_uv": [
+        747.2074465945507,
+        422.54317998866765
+      ],
+      "gt_world_xz_m": [
+        1.515,
+        1.08
+      ],
+      "est_world_xyz_m": [
+        1.5106554674810893,
+        0.0,
+        1.0486676798340056
+      ],
+      "ground_error_m": 0.03163209208687056,
+      "ground_error_cm": 3.163209208687056,
+      "checks": {
+        "height_in_range": true,
+        "reproj_ok": true,
+        "ground_err_lt_5cm": true
+      },
+      "gate_g2b_passed": true
+    },
+    "V3": {
+      "session_id": "session_d8d3e0a9",
+      "camera_center_world_m": [
+        0.08122423549289202,
+        1.2826600025767279,
+        4.103115752366368
+      ],
+      "camera_height_yw_m": 1.2826600025767279,
+      "reproj_error_px": 1.2208248577151344,
+      "pixel_uv": [
+        653.4571363502349,
+        509.0349800884098
+      ],
+      "gt_world_xz_m": [
+        0.915,
+        1.68
+      ],
+      "est_world_xyz_m": [
+        0.9092575336317064,
+        0.0,
+        1.6572917459608214
+      ],
+      "ground_error_m": 0.023423080956587503,
+      "ground_error_cm": 2.3423080956587503,
+      "checks": {
+        "height_in_range": true,
+        "reproj_ok": true,
+        "ground_err_lt_5cm": true
+      },
+      "gate_g2b_passed": true
+    }
+  },
+  "three_point_rmse_cm": 2.3493632560314754,
+  "gate_g2b_passed": true
+}
