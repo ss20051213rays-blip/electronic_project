@@ -40,9 +40,13 @@
     SCALE_AMBIGUOUS: '尺度不确定', IDLE: '待机', STALE: '预测已过期',
     BOUNCE_CONTACT_FRAME: '触地拐点帧', NO_ACCEPTED_OBSERVATION: '无已采纳观测',
     NO_VALID_SEGMENT: '未归入有效弹道段', BELOW_GROUND: '低于地面阈值', PAST_IMPACT: '触地时刻已过',
+    OK_GROUND_ROLL: '地面滚动（Y=球半径）', WALL_BOUNCE_CONTACT: '墙面反弹接触点',
+    BOUNCE_CONTACT: '触地接触点',
   };
   let data, world, currentImage = null, hasReviewLayer = false, hasOffline3D = false;
   let frameToIndex = new Map();
+  let throwRounds = [];
+  let isolateCurrentThrow = true;
   const images = new Map();
   let shown = 0, requested = 0, requestId = 0, playing = false, timer = 0, started, startCapture;
 
@@ -74,8 +78,52 @@
     const grid = new T.GridHelper(3, 12, 0x476361, 0x304c4a);
     grid.position.set(1.25, 0, 1.25);
     scene.add(grid);
+    function isReasonableWorldPoint(p) {
+      if (!Array.isArray(p) || p.length !== 3 || !p.every(Number.isFinite)) return false;
+      return Math.abs(p[0]) <= 5.0 && p[1] >= -0.05 && p[1] <= 4.0 && p[2] >= -0.15 && p[2] <= 6.0;
+    }
+    function pointDist3(a, b) {
+      return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    }
+    function buildTrailData(entries, maxStepJumpM) {
+      // Split polyline cleanly across frame gaps, non-bounce segment breaks, and non-physical jumps.
+      const segVerts = [];
+      const dotVerts = [];
+      let prev = null;
+      for (const cur of entries) {
+        if (!cur || !isReasonableWorldPoint(cur.pos)) {
+          prev = null;
+          continue;
+        }
+        dotVerts.push(cur.pos[0], cur.pos[1], cur.pos[2]);
+        if (prev) {
+          const frameGap = cur.frame - prev.frame;
+          const dist = pointDist3(prev.pos, cur.pos);
+          const sameSeg = !prev.segId || !cur.segId || prev.segId === cur.segId;
+          const bounceLinked = Boolean(cur.isBounce || prev.isBounce) && dist <= maxStepJumpM;
+          if (frameGap > 0 && frameGap <= 5 && dist <= maxStepJumpM && (sameSeg || bounceLinked)) {
+            segVerts.push(prev.pos[0], prev.pos[1], prev.pos[2], cur.pos[0], cur.pos[1], cur.pos[2]);
+          }
+        }
+        prev = cur;
+      }
+      return { segVerts, dotVerts };
+    }
     function line(color) {
       const object = new T.Line(new T.BufferGeometry(), new T.LineBasicMaterial({ color }));
+      scene.add(object);
+      return object;
+    }
+    function lineSegments(color) {
+      const object = new T.LineSegments(new T.BufferGeometry(), new T.LineBasicMaterial({ color }));
+      scene.add(object);
+      return object;
+    }
+    function pointsCloud(color, size = 0.032) {
+      const object = new T.Points(
+        new T.BufferGeometry(),
+        new T.PointsMaterial({ color, size, sizeAttenuation: true })
+      );
       scene.add(object);
       return object;
     }
@@ -83,6 +131,17 @@
       object.geometry.dispose();
       object.geometry = new T.BufferGeometry().setFromPoints(points.map((p) => new T.Vector3(...p)));
       object.visible = points.length > 1;
+    }
+    function setBufferVerts(object, verts, minCount) {
+      object.geometry.dispose();
+      const geom = new T.BufferGeometry();
+      if (verts.length >= minCount * 3) {
+        geom.setAttribute('position', new T.Float32BufferAttribute(verts, 3));
+        object.visible = true;
+      } else {
+        object.visible = false;
+      }
+      object.geometry = geom;
     }
     const axisLength = 2.5;
     const axes = [
@@ -120,8 +179,18 @@
     coordinateSprite.scale.set(1.32, .20, 1);
     coordinateSprite.visible = false;
     scene.add(coordinateSprite);
-    const vertical = line(0x73b4bf), trail = line(colors.ball), hindsight = line(colors.recon);
-    setLine(hindsight, manifest.reconstruction.points.map((p) => p.position_m));
+    const vertical = line(0x73b4bf);
+    const trail = lineSegments(colors.ball);
+    const trailDots = pointsCloud(colors.ball, 0.045);
+    const hindsight = lineSegments(colors.recon);
+    const reconEntries = (manifest.reconstruction.points || []).map((p) => ({
+      frame: p.frame,
+      pos: p.position_m,
+      segId: p.segment_id || null,
+      isBounce: Boolean(p.is_bounce),
+    }));
+    const reconBuilt = buildTrailData(reconEntries, 0.45);
+    setBufferVerts(hindsight, reconBuilt.segVerts, 2);
     hindsight.visible = false;
     function groundMark(color, radius) {
       const marker = new T.Mesh(new T.RingGeometry(radius * .76, radius, 32),
@@ -142,7 +211,7 @@
       reset: { pos: [3.8, 3.0, 4.4], target: [0.7, 0.7, 1.2] },
     };
     return {
-      update(framePoint, predictionPoint, path, showReference) {
+      update(framePoint, predictionPoint, trailEntries, showReference, maxStepJumpM = 0.30) {
         const point = framePoint;
         ball.visible = Boolean(point);
         coordinateSprite.visible = Boolean(point);
@@ -155,13 +224,15 @@
           coordinateSprite.material.map.needsUpdate = true;
         }
         setLine(vertical, point ? [[point[0], 0, point[2]], point] : []);
-        setLine(trail, path);
+        const built = buildTrailData(trailEntries, maxStepJumpM);
+        setBufferVerts(trail, built.segVerts, 2);
+        setBufferVerts(trailDots, built.dotVerts, 1);
         setMark(forecast, predictionPoint);
         setMark(reference, showReference && manifest.reference ? manifest.reference.landing_xz_m : null);
         render();
       },
       setReconstruction(enabled) {
-        hindsight.visible = enabled && manifest.reconstruction.points.length > 1;
+        hindsight.visible = enabled && reconBuilt.segVerts.length >= 6;
         render();
       },
       setCameraPreset(name) {
@@ -279,19 +350,42 @@
     const activePoint = hasOffline3D ? (frame.offline_3d?.position_m || null) : (frame.position_m || null);
     const activeSeg = hasOffline3D ? (frame.offline_3d?.segment_id || null) : null;
     const activePred = frame.prediction?.landing_xz_m || null;
-    const path = [];
-    for (let i = 0; i <= index; i++) {
-      const row = data.frames[i];
-      if (hasOffline3D) {
-        // Show continuous cumulative 3D trajectory across connected flight + bounce + rebound arcs.
-        if (row.offline_3d?.position_m) {
-          path.push(row.offline_3d.position_m);
-        }
-      } else if (row.position_m) {
-        path.push(row.position_m);
+
+    // Auto-isolate the active throw round in multi-throw clips so separate throws never pile into spaghetti.
+    let activeRound = null;
+    if (isolateCurrentThrow && throwRounds.length > 1) {
+      activeRound = throwRounds.find((r) => frame.frame >= r.startFrame - 8 && frame.frame <= r.endFrame + 8) || null;
+      if (!activeRound) {
+        // When parked in an idle gap between throws, show the most recent throw up to current frame.
+        const prior = throwRounds.filter((r) => r.endFrame < frame.frame);
+        activeRound = prior.length ? prior[prior.length - 1] : null;
       }
     }
-    world?.update(activePoint, activePred, path, contact);
+    const startLoopIdx = activeRound ? Math.max(0, activeRound.startIndex) : 0;
+    const trailEntries = [];
+    for (let i = startLoopIdx; i <= index; i++) {
+      const row = data.frames[i];
+      if (activeRound && row.frame > activeRound.endFrame) break;
+      if (hasOffline3D) {
+        if (row.offline_3d?.position_m) {
+          trailEntries.push({
+            frame: row.frame,
+            pos: row.offline_3d.position_m,
+            segId: row.offline_3d.segment_id || null,
+            isBounce: Boolean(row.offline_3d.is_bounce),
+          });
+        }
+      } else if (row.position_m) {
+        trailEntries.push({
+          frame: row.frame,
+          pos: row.position_m,
+          segId: null,
+          isBounce: false,
+        });
+      }
+    }
+    const maxStepJumpM = hasOffline3D ? 0.45 : 0.22;
+    world?.update(activePoint, activePred, trailEntries, contact, maxStepJumpM);
 
     byId('frame-number').textContent = `F${frame.frame}`;
     byId('capture-time').textContent = `${frame.capture_s.toFixed(5)} s`;
@@ -309,6 +403,14 @@
             ? '事后重建 · 触地接触点（跨弹跳连续衔接）'
             : `事后重建（${activeSeg || '离线'}）`)
           : (frame.offline_3d?.reason || fitNotes[frame.offline_3d?.status] || '无有效三维解');
+      } else if (activePoint && (activePoint[2] < 0 || Math.abs(activePoint[0]) > 4.5)) {
+        positionNote.hidden = false;
+        positionNote.textContent = data.reconstruction?.points?.length
+          ? '实时前缀拟合纵深不稳定；已断开异常跳线，可勾选“显示事后重建”'
+          : '实时前缀拟合超出正常视野范围；已断开异常跳线，等待 TrackNet 复核';
+      } else if (!hasOffline3D && isSessionReplay && activePoint) {
+        positionNote.hidden = false;
+        positionNote.textContent = '实时拟合预览（尚未完成 TrackNet 复核，已自动断开异常跳线）';
       } else {
         positionNote.hidden = true;
       }
@@ -467,6 +569,34 @@
     hasReviewLayer = Boolean(isSessionReplay && (data.review_status || data.frames.some((f) => 'tracknet' in f)));
     hasOffline3D = Boolean(isSessionReplay && data.frames.some((f) => 'offline_3d' in f));
 
+    // Group consecutive valid 3D frames separated by <= 30 frames into separate throw rounds.
+    throwRounds = [];
+    let curRound = null;
+    data.frames.forEach((row, idx) => {
+      const hasPos = hasOffline3D ? Boolean(row.offline_3d?.position_m) : Boolean(row.position_m);
+      if (!hasPos) return;
+      if (!curRound || row.frame - curRound.endFrame > 30) {
+        curRound = { id: throwRounds.length + 1, startFrame: row.frame, endFrame: row.frame, startIndex: idx, endIndex: idx, count: 1 };
+        throwRounds.push(curRound);
+      } else {
+        curRound.endFrame = row.frame;
+        curRound.endIndex = idx;
+        curRound.count += 1;
+      }
+    });
+    const isolateBtn = byId('btn-isolate-throw');
+    if (isolateBtn && throwRounds.length > 1) {
+      isolateBtn.hidden = false;
+      isolateBtn.classList.toggle('active', isolateCurrentThrow);
+      isolateBtn.textContent = isolateCurrentThrow ? `仅当前球 (${throwRounds.length}球)` : '显示全部球';
+      isolateBtn.addEventListener('click', () => {
+        isolateCurrentThrow = !isolateCurrentThrow;
+        isolateBtn.classList.toggle('active', isolateCurrentThrow);
+        isolateBtn.textContent = isolateCurrentThrow ? `仅当前球 (${throwRounds.length}球)` : '显示全部球';
+        if (currentImage) draw(shown, currentImage);
+      });
+    }
+
     try {
       world = makeWorld(byId('replay-world'), data);
     } catch {
@@ -536,6 +666,16 @@
       button.addEventListener('click', () => seek(frameToIndex.get(frame)));
       byId('anchors').append(button);
     }
+    const visibleRounds = throwRounds.filter((rr) => rr.count >= 5);
+    if (visibleRounds.length > 1) {
+      visibleRounds.forEach((r, idx) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = `球${idx + 1} F${r.startFrame}`;
+        button.addEventListener('click', () => seek(r.endIndex));
+        byId('anchors').append(button);
+      });
+    }
     range.addEventListener('input', () => seek(nearestIndexForFrame(Number(range.value))));
     byId('prev-frame').addEventListener('click', () => seek(requested - 1));
     byId('next-frame').addEventListener('click', () => seek(requested + 1));
@@ -602,7 +742,11 @@
         const landStr = Array.isArray(s.landing_xz_m) && s.landing_xz_m.length === 2
           ? `${(s.landing_xz_m[0] * 100).toFixed(1)} / ${(s.landing_xz_m[1] * 100).toFixed(1)}`
           : '—';
-        const tag = s.bounce_anchored ? `${s.segment_id} · 锚定` : s.segment_id;
+        const tag = s.is_ground_roll
+          ? `${s.segment_id} · 地面滚动`
+          : (s.split_in_reason === 'WALL_BOUNCE_CUSP'
+            ? `${s.segment_id} · 墙面反弹`
+            : (s.coupled ? `${s.segment_id} · 耦合锚定` : (s.bounce_anchored ? `${s.segment_id} · 触地锚定` : s.segment_id)));
         tr.innerHTML = `<td>${tag}</td><td>F${s.frame_start}–F${s.frame_end}</td><td>${s.observation_count}</td><td>${Number.isFinite(s.reproj_rmse_px) ? `${s.reproj_rmse_px.toFixed(2)}px` : '—'}</td><td>${landStr}</td>`;
         tbody.append(tr);
       }
