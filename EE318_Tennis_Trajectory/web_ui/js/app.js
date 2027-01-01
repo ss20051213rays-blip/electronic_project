@@ -428,6 +428,7 @@ document.addEventListener('DOMContentLoaded', () => {
     activeReviewClipId = clip.clip_id;
     const st = clip.state || 'UNREVIEWED';
     const label = clip.state_label || st;
+    reviewStateBadge.closest('.review-status-bar').dataset.state = st;
     reviewStateBadge.textContent = label;
     reviewStateBadge.className = 'review-badge ' + (
       st === 'READY' ? 'ready'
@@ -435,7 +436,10 @@ document.addEventListener('DOMContentLoaded', () => {
         : st === 'UNREVIEWED' ? 'unreviewed'
         : activeReviewStates.has(st) ? 'running' : ''
     );
-    if (reviewClipIdEl) reviewClipIdEl.textContent = clip.clip_id;
+    if (reviewClipIdEl) {
+      reviewClipIdEl.textContent = clip.clip_id;
+      reviewClipIdEl.hidden = false;
+    }
     const pct = Math.round(Math.max(0, Math.min(1, Number(clip.progress || 0))) * 100);
     if (reviewProgressBar) reviewProgressBar.style.width = `${st === 'READY' ? 100 : pct}%`;
     if (reviewProgressText) {
@@ -456,7 +460,13 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
     if (reviewRetryBtn) {
-      reviewRetryBtn.hidden = st !== 'FAILED';
+      const canReview = st === 'UNREVIEWED' || st === 'FAILED' || st === 'READY';
+      reviewRetryBtn.hidden = !canReview;
+      if (canReview) {
+        reviewRetryBtn.textContent = st === 'UNREVIEWED' ? '启动复核'
+          : (st === 'FAILED' ? '重试复核' : '重新复核');
+        reviewRetryBtn.dataset.state = st;
+      }
       reviewRetryBtn.disabled = retryInFlight;
     }
     if (reviewReplayLink) {
@@ -770,6 +780,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   reviewRetryBtn?.addEventListener('click', async () => {
     if (!activeReviewClipId || retryInFlight) return;
+    const actionLabel = reviewRetryBtn.textContent || '复核';
     retryInFlight = true;
     reviewRetryBtn.disabled = true;
     try {
@@ -777,12 +788,12 @@ document.addEventListener('DOMContentLoaded', () => {
       renderClipState(clip);
       scheduleReviewPoll(clip.clip_id);
       void refreshClips(false);
-      showToast(`已重新提交片段 ${clip.clip_id} 的复核任务`, 'info');
+      showToast(`已提交片段 ${clip.clip_id}（${actionLabel}）`, 'info');
     } catch (error) {
+      reviewRetryBtn.disabled = false;
       showToast(error.message, 'error');
     } finally {
       retryInFlight = false;
-      if (reviewRetryBtn) reviewRetryBtn.disabled = false;
     }
   });
 
@@ -808,7 +819,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') setReplayMenuOpen(false);
+    if (event.key === 'Escape' && replayMenuBtn?.getAttribute('aria-expanded') === 'true') {
+      setReplayMenuOpen(false);
+      if (replayMenuWrap?.contains(event.target)) replayMenuBtn.focus();
+    }
   });
 
   function updateReplayMenu(clips) {
@@ -827,7 +841,6 @@ document.addEventListener('DOMContentLoaded', () => {
     for (const [num, c] of trialEntries) {
       const a = document.createElement('a');
       a.className = 'replay-menu-item';
-      a.setAttribute('role', 'menuitem');
       a.href = c.replay_url;
       const title = document.createElement('span');
       title.className = 'replay-item-title';
@@ -848,7 +861,6 @@ document.addEventListener('DOMContentLoaded', () => {
     replayMenuPanel.append(divider);
     const baseline = document.createElement('a');
     baseline.className = 'replay-menu-item replay-menu-item-muted';
-    baseline.setAttribute('role', 'menuitem');
     baseline.href = 'shot_replay.html';
     const bTitle = document.createElement('span');
     bTitle.className = 'replay-item-title';
@@ -867,6 +879,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function switchMode(mode) {
     document.body.classList.toggle('live-minimal', mode === 'A');
+    dom.btnModeA?.setAttribute('aria-pressed', String(mode === 'A'));
     if (mode === 'A') {
       currentMode = 'A';
       dom.btnModeA?.classList.add('active');
@@ -1182,14 +1195,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 16. 全局键盘快捷键调度
   window.addEventListener('keydown', (e) => {
-    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
-
     // Esc 关闭所有模态弹窗
     if (e.key === 'Escape') {
       dom.csvModal?.classList.remove('open');
       dom.shortcutsModal?.classList.remove('open');
       return;
     }
+    if (e.altKey || e.ctrlKey || e.metaKey || e.target.closest('input, textarea, select, [contenteditable]')) return;
 
     // ? 键呼出快捷键指南
     if (e.key === '?' || (e.shiftKey && e.code === 'Slash')) {
@@ -1257,7 +1269,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // 空格键触发抛球 (模式 A) 或 播放/暂停 (模式 B)
-    if (e.code === 'Space') {
+    if (e.code === 'Space' && !e.target.closest('button, a')) {
       e.preventDefault();
       if (currentMode === 'B') {
         dom.btnReplayPlay?.click();

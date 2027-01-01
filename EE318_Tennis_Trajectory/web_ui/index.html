@@ -2,35 +2,32 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>EE318 单目网球 3D 轨迹重构与落点预测控制台</title>
-  <link rel="stylesheet" href="css/style.css?v=20270101-r6">
-  <link rel="stylesheet" href="css/components.css?v=20270101-r5">
+  <link rel="stylesheet" href="css/theme.css?v=20270101-apple1">
+  <link rel="stylesheet" href="css/style.css?v=20270101-apple1">
+  <link rel="stylesheet" href="css/components.css?v=20270101-apple1">
   <!-- 离线本地 Three.js 与 OrbitControls -->
   <script src="libs/three.min.js"></script>
   <script src="libs/OrbitControls.js"></script>
 </head>
 <body class="live-minimal">
   <!-- 顶部状态与导航条 -->
-  <header class="top-nav">
+  <header class="top-nav app-toolbar">
+    <div class="app-toolbar-inner">
     <div class="brand">
-      <div class="logo-icon" aria-label="Tennis Trajectory System">
+      <div class="logo-icon" aria-hidden="true">
         <svg class="nav-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="10"></circle>
           <path d="M17.5 7.5c-3 3-3 8 0 11"></path>
           <path d="M6.5 5.5c3 3 3 8 0 11"></path>
         </svg>
       </div>
-      <div class="title-wrap">
-        <h1>EE318 网球 3D 轨迹重构与落点预测</h1>
-        <span class="subtitle">Monocular 3D Trajectory &amp; Hawk-Eye Console</span>
-      </div>
+      <span>EE318 网球轨迹</span>
     </div>
 
-    <!-- 模式选择器与核心遥测 -->
-    <div class="nav-center">
-      <div class="mode-tabs">
-        <button id="btn-mode-a" class="tab-btn active" title="真实相机实时追踪 (快捷键 M 切换)">
+    <nav class="mode-tabs" aria-label="实时与回放">
+        <button id="btn-mode-a" class="tab-btn active" aria-pressed="true" title="真实相机实时追踪 (快捷键 M 切换)">
           <svg class="btn-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"></path>
             <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"></path>
@@ -38,7 +35,7 @@
             <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"></path>
             <path d="M19.1 4.9C23 8.8 23 15.2 19.1 19.1"></path>
           </svg>
-          <span>模式 A：实时数据</span>
+          <span>实时预览</span>
         </button>
         <button id="btn-mode-b" class="tab-btn" title="第 23 组开发回放或本次实时录制的同步复盘">
           <svg class="btn-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -49,46 +46,30 @@
             <line x1="12" y1="22" x2="12" y2="18"></line>
             <circle cx="12" cy="12" r="3"></circle>
           </svg>
-          <span>模式 B：实拍鹰眼回放</span>
+          <span>鹰眼回放</span>
         </button>
         <div class="replay-menu-wrap" id="replay-menu-wrap">
-          <button id="btn-replay-menu" class="tab-btn replay-menu-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="replay-menu-panel" title="选择第 22 组、第 23 组或旧基线实拍回放">
-            <span>实拍回放</span>
+          <button id="btn-replay-menu" class="tab-btn replay-menu-btn" type="button" aria-expanded="false" aria-controls="replay-menu-panel" title="选择第 22 组、第 23 组或旧基线实拍回放">
+            <span>回放列表</span>
             <span class="replay-caret" aria-hidden="true">▾</span>
           </button>
-          <div id="replay-menu-panel" class="replay-menu-panel" role="menu" hidden>
-            <a role="menuitem" class="replay-menu-item" href="/shot_replay.html?manifest=recordings/session_20270101_172122_800069/manifest.json">
+          <div id="replay-menu-panel" class="replay-menu-panel" hidden>
+            <a class="replay-menu-item" href="/shot_replay.html?manifest=recordings/session_20270101_172122_800069/manifest.json">
               <span class="replay-item-title">第 22 组复核回放</span>
               <span class="replay-item-meta">F160–F305 · 触地 F261 · 连续三维</span>
             </a>
-            <a role="menuitem" class="replay-menu-item" href="/shot_replay.html?manifest=recordings/session_20270101_165031_548507/manifest.json">
+            <a class="replay-menu-item" href="/shot_replay.html?manifest=recordings/session_20270101_165031_548507/manifest.json">
               <span class="replay-item-title">第 23 组复核回放</span>
               <span class="replay-item-meta">F160–F305 · 触地 F262 · 连续三维</span>
             </a>
             <div class="replay-menu-divider" role="separator"></div>
-            <a role="menuitem" class="replay-menu-item replay-menu-item-muted" href="shot_replay.html">
+            <a class="replay-menu-item replay-menu-item-muted" href="shot_replay.html">
               <span class="replay-item-title">第 23 组旧回放（基线）</span>
               <span class="replay-item-meta">仅首次触地前 · F190–F261</span>
             </a>
           </div>
         </div>
-      </div>
-
-      <div class="nav-metrics">
-        <div class="metric-pill" title="前端渲染与刷新帧率">
-          <span class="metric-label">FPS:</span>
-          <span id="metric-fps" class="metric-val">—</span>
-        </div>
-        <div class="metric-pill" title="阶段二 TrackNet 单帧推理耗时">
-          <span class="metric-label">AI 耗时:</span>
-          <span id="metric-cost" class="metric-val">—</span>
-        </div>
-        <div class="metric-pill" title="端到端网络通信延迟">
-          <span class="metric-label">延时:</span>
-          <span id="metric-latency" class="metric-val">—</span>
-        </div>
-      </div>
-    </div>
+    </nav>
 
     <!-- 连接状态与系统操作 -->
     <div class="brand-right">
@@ -114,23 +95,28 @@
       </button>
 
       <div class="conn-status" title="边缘端数据链连接状态">
-        <div id="conn-dot" class="status-dot sim"></div>
+        <span id="conn-dot" class="status-dot sim" aria-hidden="true"></span>
         <span id="conn-text">等待真实数据</span>
       </div>
+    </div>
     </div>
   </header>
 
   <!-- 主视图工作区 -->
-  <main class="main-container">
-    <!-- 左侧：2D 实时画面与 TrackNet 准星 HUD -->
-    <section class="viewport-panel" id="panel-video-2d">
-      <div class="panel-header video-panel-header">
+  <main class="main-container workspace">
+    <div class="page-heading live-heading">
+      <h1>实时追踪</h1>
+      <p>查看相机画面与网球球心，录制后可回放并核对三维轨迹。</p>
+    </div>
+    <!-- 左侧：2D 实时画面与球心标记 -->
+    <section class="viewport-panel ui-panel" id="panel-video-2d" aria-labelledby="live-view-title">
+      <div class="panel-header ui-panel-head">
         <div class="panel-title">
           <svg class="panel-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
             <circle cx="12" cy="13" r="4"></circle>
           </svg>
-          <span>2D 实时视野与球心追踪</span>
+          <h2 id="live-view-title">相机画面</h2>
           <span id="badge-pnp" class="badge-tag" title="等待真实标定状态">等待标定状态</span>
         </div>
         <div class="panel-header-status">
@@ -138,14 +124,14 @@
         </div>
       </div>
 
-      <div class="live-control-bar" role="toolbar" aria-label="相机与录制控制">
+      <div class="live-control-bar" role="group" aria-label="相机与录制控制">
         <div class="live-control-group">
-          <select id="live-source-select" class="action-select live-ctrl-select" aria-label="输入源" title="选择真实相机或归档测试输入">
+          <select id="live-source-select" class="action-select ui-control" aria-label="输入源" title="选择真实相机或归档测试输入">
             <option value="camera">真实相机</option>
             <option value="trial22">第 22 组测试输入（归档原片）</option>
             <option value="trial23">第 23 组测试输入（归档原片）</option>
           </select>
-          <button id="btn-live-start" class="action-btn live-ctrl-btn live-ctrl-primary" type="button">启动相机追踪</button>
+          <button id="btn-live-start" class="action-btn live-ctrl-btn ui-primary" type="button">启动相机追踪</button>
           <button id="btn-live-stop" class="action-btn live-ctrl-btn btn-ghost" type="button" disabled>停止相机</button>
         </div>
         <span class="live-toolbar-divider" aria-hidden="true"></span>
@@ -164,11 +150,36 @@
         </div>
       </div>
 
-      <div id="review-status-bar" class="review-status-bar" aria-live="polite">
+      <div class="viewport-body">
+        <canvas id="video-canvas" role="img" aria-label="相机画面与网球球心标记"></canvas>
+      </div>
+      <p class="live-stage-hint">实时预览显示二维球心。<strong>暂停录制并复核</strong>后，可在回放中查看三维轨迹。</p>
+    </section>
+
+    <aside class="live-inspector" aria-label="追踪与复核详情">
+      <section class="ui-panel inspector-panel" aria-labelledby="live-readout-title">
+        <div class="ui-panel-head"><h2 id="live-readout-title">实时读数</h2></div>
+        <dl class="hud-readouts">
+          <div><dt>球心 (u, v)</dt><dd id="hud-uv">等待检测</dd></div>
+          <div><dt>置信度</dt><dd id="hud-conf">—</dd></div>
+          <div><dt>追踪状态</dt><dd id="hud-lk">待机</dd></div>
+          <div><dt>时钟</dt><dd id="hud-time">00:00:00.000</dd></div>
+          <div><dt>曝光锁</dt><dd id="hud-exp">未连接</dd></div>
+          <div><dt>动态跨度</dt><dd id="hud-stride">—</dd></div>
+        </dl>
+        <dl class="nav-metrics">
+          <div title="前端渲染与刷新帧率"><dt>FPS</dt><dd id="metric-fps">—</dd></div>
+          <div title="阶段二 TrackNet 单帧推理耗时"><dt>AI 耗时</dt><dd id="metric-cost">—</dd></div>
+          <div title="端到端网络通信延迟"><dt>延时</dt><dd id="metric-latency">—</dd></div>
+        </dl>
+      </section>
+
+      <section id="review-status-bar" class="ui-panel inspector-panel review-status-bar" aria-labelledby="review-title">
+        <div class="ui-panel-head"><h2 id="review-title">录制与复核</h2></div>
         <div class="review-summary-row">
-          <div class="review-status-main">
+          <div class="review-status-main" aria-live="polite">
             <span id="review-state-badge" class="review-badge">暂无复核任务</span>
-            <span id="review-clip-id" class="review-clip-id">—</span>
+            <span id="review-clip-id" class="review-clip-id" hidden></span>
             <span id="review-progress-text" class="review-progress-text">录制后点击「暂停录制并复核」触发复核</span>
           </div>
           <div class="review-status-actions">
@@ -184,7 +195,7 @@
         <div class="review-progress-track">
           <div id="review-progress-bar" class="review-progress-fill" style="width: 0%;"></div>
         </div>
-        <div id="review-error-text" class="review-error-text" hidden></div>
+        <div id="review-error-text" class="review-error-text" role="status" hidden></div>
         <div id="review-drawer" class="review-drawer" hidden>
           <div class="review-drawer-row">
             <span class="review-drawer-label">实时计数</span>
@@ -196,30 +207,12 @@
           </div>
           <div id="review-clips-list" class="review-clips-list" hidden></div>
         </div>
-      </div>
-      <div class="live-stage-hint">
-        实时阶段仅运行高速 Mono 二维追踪与无标记录制 · 经 <b>TrackNet 复核与多段重力拟合核算</b>的完整 3D 坐标与全套看板请在「打开回放 / 实拍回放」查看
-      </div>
-      <div class="viewport-body">
-        <canvas id="video-canvas"></canvas>
-        <div class="video-hud-overlay">
-          <div class="hud-group">
-            <div class="hud-item"><span class="label">球心 (u,v):</span> <span id="hud-uv" class="val">等待检测</span></div>
-            <div class="hud-item"><span class="label">置信度:</span> <span id="hud-conf" class="val">—</span></div>
-            <div class="hud-item"><span class="label">追踪状态:</span> <span id="hud-lk" class="val">待机</span></div>
-          </div>
-          <div class="hud-group hud-group-right">
-            <div class="hud-item"><span class="label">时钟:</span> <span id="hud-time" class="val">00:00:00.000</span></div>
-            <div class="hud-item"><span class="label">曝光锁:</span> <span id="hud-exp" class="val">未连接</span></div>
-            <div class="hud-item"><span class="label">动态跨度:</span> <span id="hud-stride" class="val">—</span></div>
-          </div>
-        </div>
-      </div>
-    </section>
+      </section>
+    </aside>
 
     <!-- 右侧：Three.js 米制 XYZ 坐标系 -->
-    <section class="viewport-panel" id="panel-court-3d">
-      <div class="panel-header">
+    <section class="viewport-panel ui-panel" id="panel-court-3d">
+      <div class="panel-header ui-panel-head">
         <div class="panel-title">
           <svg class="panel-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
@@ -255,7 +248,7 @@
         </svg>
         <span>播放</span>
       </button>
-      <input type="range" id="replay-slider" class="timeline-slider" min="0" max="100" value="0">
+      <input type="range" id="replay-slider" class="timeline-slider" min="0" max="100" value="0" aria-label="回放时间轴">
       <span id="replay-time-txt" class="replay-time-display">0.00s / 0.00s</span>
       <div class="replay-speed-group">
         <button class="mini-btn replay-speed" data-speed="0.1">0.1x</button>
@@ -544,10 +537,10 @@
 
   <!-- 应用业务脚本 -->
   <script src="js/court3d.js?v=20270101-r5"></script>
-  <script src="js/hud2d.js?v=20270101-r5"></script>
+  <script src="js/hud2d.js?v=20270101-apple1"></script>
   <script src="js/mock_simulator.js"></script>
   <script src="js/replay_engine.js"></script>
   <script src="js/stream_client.js"></script>
-  <script src="js/app.js?v=20270101-r5"></script>
+  <script src="js/app.js?v=20270101-apple1"></script>
 </body>
 </html>

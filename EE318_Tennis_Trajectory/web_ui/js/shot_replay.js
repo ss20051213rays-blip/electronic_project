@@ -53,14 +53,15 @@
   function makeWorld(host, manifest) {
     const T = window.THREE;
     const scene = new T.Scene();
-    scene.background = new T.Color(0x0c1c1d);
+    scene.background = new T.Color(0x17171a);
     const renderer = new T.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     host.appendChild(renderer.domElement);
+    const orbitPreset = { pos: [4.25, 3.4, 4.85], target: [0.7, 0.92, 1.2] };
     const camera = new T.PerspectiveCamera(43, 1, 0.025, 50);
-    camera.position.set(3.8, 3.0, 4.4);
+    camera.position.set(...orbitPreset.pos);
     const controls = new T.OrbitControls(camera, renderer.domElement);
-    controls.target.set(0.7, 0.7, 1.2);
+    controls.target.set(...orbitPreset.target);
     controls.minDistance = 0.5;
     controls.maxDistance = 12;
     controls.update();
@@ -75,7 +76,7 @@
     }).observe(host);
 
     // World-space right-angle coordinate frame (metres): X lateral, Y height, Z depth.
-    const grid = new T.GridHelper(3, 12, 0x476361, 0x304c4a);
+    const grid = new T.GridHelper(3, 12, 0x565659, 0x3a3a3c);
     grid.position.set(1.25, 0, 1.25);
     scene.add(grid);
     function isReasonableWorldPoint(p) {
@@ -204,11 +205,11 @@
       if (point) marker.position.set(point[0], .008, point[1]);
     }
     const camPresets = {
-      orbit: { pos: [3.8, 3.0, 4.4], target: [0.7, 0.7, 1.2] },
+      orbit: orbitPreset,
       top: { pos: [0.8, 5.2, 1.21], target: [0.8, 0.0, 1.2] },
       z: { pos: [0.8, 1.2, 5.2], target: [0.8, 0.6, 1.2] },
       x: { pos: [5.2, 1.2, 1.2], target: [0.8, 0.6, 1.2] },
-      reset: { pos: [3.8, 3.0, 4.4], target: [0.7, 0.7, 1.2] },
+      reset: orbitPreset,
     };
     return {
       update(framePoint, predictionPoint, trailEntries, showReference, maxStepJumpM = 0.30) {
@@ -588,10 +589,12 @@
     if (isolateBtn && throwRounds.length > 1) {
       isolateBtn.hidden = false;
       isolateBtn.classList.toggle('active', isolateCurrentThrow);
+      isolateBtn.setAttribute('aria-pressed', String(isolateCurrentThrow));
       isolateBtn.textContent = isolateCurrentThrow ? `仅当前球 (${throwRounds.length}球)` : '显示全部球';
       isolateBtn.addEventListener('click', () => {
         isolateCurrentThrow = !isolateCurrentThrow;
         isolateBtn.classList.toggle('active', isolateCurrentThrow);
+        isolateBtn.setAttribute('aria-pressed', String(isolateCurrentThrow));
         isolateBtn.textContent = isolateCurrentThrow ? `仅当前球 (${throwRounds.length}球)` : '显示全部球';
         if (currentImage) draw(shown, currentImage);
       });
@@ -604,6 +607,7 @@
       const message = document.createElement('p');
       message.textContent = '浏览器未启用 WebGL。左侧画面和下方数值仍可用。';
       byId('replay-world').append(message);
+      document.querySelector('.world-cam-bar').hidden = true;
       byId('view-hint').textContent = 'WebGL 不可用';
       reconstruct.disabled = true;
     }
@@ -662,7 +666,7 @@
       if (label === '提前预测' && isSessionReplay) continue;
       if (frame < first || frame > last || !frameToIndex.has(frame)) continue;
       const button = document.createElement('button');
-      button.type = 'button'; button.textContent = `${label} F${frame}`;
+      button.type = 'button'; button.className = 'ui-control'; button.textContent = `${label} F${frame}`;
       button.addEventListener('click', () => seek(frameToIndex.get(frame)));
       byId('anchors').append(button);
     }
@@ -670,7 +674,7 @@
     if (visibleRounds.length > 1) {
       visibleRounds.forEach((r, idx) => {
         const button = document.createElement('button');
-        button.type = 'button';
+        button.type = 'button'; button.className = 'ui-control';
         button.textContent = `球${idx + 1} F${r.startFrame}`;
         button.addEventListener('click', () => seek(r.endIndex));
         byId('anchors').append(button);
@@ -754,11 +758,15 @@
   }
 
   function bindWorldCameraButtons() {
-    const btns = document.querySelectorAll('.world-cam-bar .mini-cam-btn');
+    const btns = document.querySelectorAll('.world-cam-bar [data-cam]');
     btns.forEach((btn) => {
       btn.addEventListener('click', () => {
         const name = btn.dataset.cam;
-        btns.forEach((b) => b.classList.toggle('active', b === (name === 'reset' ? btns[0] : btn)));
+        const selected = name === 'reset' ? btns[0] : btn;
+        btns.forEach((b) => {
+          b.classList.toggle('active', b === selected);
+          if (b.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed', String(b === selected));
+        });
         world?.setCameraPreset(name);
       });
     });
@@ -846,7 +854,96 @@
     }).catch(() => {});
   }
 
+  function setupReviewTrigger() {
+    if (!isSessionReplay) return;
+    const btn = byId('btn-start-review');
+    if (!btn) return;
+    const parts = requestedManifest.split('/');
+    const clipId = parts.length >= 3 && parts[0] === 'recordings' ? parts[1] : null;
+    if (!clipId) return;
+
+    const activeStates = new Set(['RECORDING', 'SAVING', 'PENDING_REVIEW', 'TRACKNET_REVIEWING', 'RECONSTRUCTING_3D']);
+    let pollTimer = null;
+    let inFlight = false;
+    let wasPolling = false;
+
+    const applyState = (clip) => {
+      if (!clip) return;
+      const st = clip.state || 'UNREVIEWED';
+      const canReview = st === 'UNREVIEWED' || st === 'FAILED' || st === 'READY';
+      btn.hidden = !canReview;
+      btn.disabled = inFlight || activeStates.has(st);
+      if (canReview) {
+        btn.textContent = st === 'UNREVIEWED' ? '启动复核'
+          : (st === 'FAILED' ? '重试复核' : '重新复核');
+        btn.classList.toggle('ui-primary', st === 'UNREVIEWED' || st === 'FAILED');
+      }
+      if (reviewBanner && activeStates.has(st)) {
+        const pct = Math.round(Math.max(0, Math.min(1, Number(clip.progress || 0))) * 100);
+        reviewBanner.hidden = false;
+        reviewBanner.className = 'review-banner pending';
+        reviewBanner.textContent = `${clip.message || clip.state_label || st}${pct > 0 ? ` (${pct}%)` : ''}`;
+      } else if (reviewBanner && st === 'FAILED' && clip.failure_reason) {
+        reviewBanner.hidden = false;
+        reviewBanner.className = 'review-banner failed';
+        reviewBanner.textContent = `复核失败 · 阶段: ${clip.failed_stage || '未知'} · 原因: ${clip.failure_reason}`;
+      }
+    };
+
+    const schedulePoll = () => {
+      if (pollTimer) clearTimeout(pollTimer);
+      wasPolling = true;
+      pollTimer = setTimeout(async () => {
+        try {
+          const resp = await fetch(`/api/clips/${encodeURIComponent(clipId)}`);
+          if (!resp.ok) {
+            pollTimer = setTimeout(schedulePoll, 2000);
+            return;
+          }
+          const clip = await resp.json();
+          applyState(clip);
+          if (activeStates.has(clip.state)) {
+            schedulePoll();
+          } else if (wasPolling && clip.state === 'READY') {
+            window.location.reload();
+          }
+        } catch {
+          pollTimer = setTimeout(schedulePoll, 2000);
+        }
+      }, 1000);
+    };
+
+    btn.addEventListener('click', async () => {
+      if (inFlight) return;
+      inFlight = true;
+      btn.disabled = true;
+      try {
+        const resp = await fetch(`/api/clips/${encodeURIComponent(clipId)}/retry`, { method: 'POST' });
+        const payload = await resp.json().catch(() => ({}));
+        if (!resp.ok) throw new Error(payload.detail || `提交复核失败 (${resp.status})`);
+        applyState(payload);
+        schedulePoll();
+      } catch (err) {
+        btn.disabled = false;
+        if (reviewBanner) {
+          reviewBanner.hidden = false;
+          reviewBanner.className = 'review-banner failed';
+          reviewBanner.textContent = `启动复核失败：${err.message}`;
+        }
+      } finally {
+        inFlight = false;
+      }
+    });
+
+    fetch(`/api/clips/${encodeURIComponent(clipId)}`).then((r) => (r.ok ? r.json() : null)).then((clip) => {
+      if (!clip) return;
+      applyState(clip);
+      if (activeStates.has(clip.state)) schedulePoll();
+    }).catch(() => {});
+  }
+
   setupReplaySwitcher();
+  setupReviewTrigger();
   init().catch((error) => {
     status.textContent = `${error.message}。请启动项目 Web 服务，并按 Web 使用说明生成回放包。`;
     status.classList.add('error');

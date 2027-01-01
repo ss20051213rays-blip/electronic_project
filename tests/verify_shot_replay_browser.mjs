@@ -44,13 +44,54 @@ async function jump(frame) {
   await until(`${currentFrame} === ${frame}`);
 }
 const read = (id) => evaluate(`document.getElementById(${JSON.stringify(id)}).textContent`);
+async function checkAppearance(scheme, primaryButton, { increaseContrast = false } = {}) {
+  await send('Emulation.setEmulatedMedia', { features: [
+    { name: 'prefers-color-scheme', value: scheme },
+    { name: 'prefers-contrast', value: increaseContrast ? 'more' : 'no-preference' },
+    { name: 'prefers-reduced-motion', value: 'reduce' },
+  ] });
+  const colors = await evaluate(`(() => {
+    const root = getComputedStyle(document.documentElement);
+    const token = (key) => root.getPropertyValue('--' + key).trim();
+    const luminance = (hex) => hex.slice(1).match(/../g).map((v) => parseInt(v, 16) / 255)
+      .map((v) => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+      .reduce((total, v, i) => total + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const contrast = (fg, bg) => {
+      const pair = [luminance(fg), luminance(bg)].sort((a, b) => a - b);
+      return (pair[1] + 0.05) / (pair[0] + 0.05);
+    };
+    const primary = getComputedStyle(document.querySelector(${JSON.stringify(primaryButton)}));
+    return { page: token('page'), focus: token('system-blue'), primary: primary.backgroundColor,
+      contrasts: [ ['label', 'surface'], ['secondary', 'surface'], ['secondary', 'page'], ['secondary', 'fill'],
+        ['accent-text', 'accent-subtle'], ['success-text', 'success-fill'], ['warning-text', 'warning-fill'], ['danger-text', 'danger-fill'] ]
+        .map(([a, b]) => contrast(token(a), token(b))).concat(contrast('#ffffff', token('accent-fill')),
+          contrast('#ffffff', token('accent-hover'))) };
+  })()`);
+  assert.equal(colors.page, scheme === 'light' ? '#f2f2f7' : '#121214');
+  assert.equal(colors.primary, scheme === 'light' ? 'rgb(0, 101, 207)' : 'rgb(0, 104, 212)');
+  if (increaseContrast) assert.equal(colors.focus, scheme === 'light' ? '#1e6ef4' : '#5cb8ff');
+  const minimum = Math.min(...colors.contrasts);
+  assert.ok(minimum >= 4.5, `${scheme} minimum text contrast ${minimum}`);
+  console.log(`${scheme} ${increaseContrast ? '(increased contrast) ' : ''}minimum tested text contrast: ${minimum.toFixed(2)}:1`);
+}
+async function screenshot(path) {
+  if (!path) return;
+  const { writeFile } = await import('node:fs/promises');
+  const { data } = await send('Page.captureScreenshot', { format: 'png' });
+  await writeFile(path, Buffer.from(data, 'base64'));
+}
 try {
   await send('Runtime.enable');
   await send('Page.enable');
   await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 1000, deviceScaleFactor: 1, mobile: false });
   await send('Page.navigate', { url: page });
   await until("document.querySelector('#timeline') && !document.querySelector('#timeline').disabled");
+  await checkAppearance('light', '#play');
   assert.equal(await evaluate("Boolean(document.querySelector('#replay-world canvas'))"), true);
+  assert.equal(await evaluate("document.querySelector('#replay-image').getBoundingClientRect().top === document.querySelector('#replay-world').getBoundingClientRect().top"), true);
+  await evaluate("document.querySelector('[data-cam=top]').click()");
+  assert.equal(await evaluate("document.querySelector('[data-cam=top]').getAttribute('aria-pressed')"), 'true');
+  await evaluate("document.querySelector('[data-cam=reset]').click()");
   assert.equal(await evaluate(currentFrame), 190);
   assert.match(await read('image-summary'), /LOCKED/);
   assert.equal(await read('position'), '—');
@@ -82,15 +123,16 @@ try {
   await delay(250);
   assert.equal(await evaluate(currentFrame), paused);
   await jump(249);
-  if (process.env.REPLAY_SCREENSHOT) {
-    const { writeFile } = await import('node:fs/promises');
-    const { data } = await send('Page.captureScreenshot', { format: 'png' });
-    await writeFile(process.env.REPLAY_SCREENSHOT, Buffer.from(data, 'base64'));
-  }
+  await screenshot(process.env.REPLAY_SCREENSHOT);
+  await checkAppearance('dark', '#play');
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   await until("innerWidth === 390 && document.querySelector('#replay-world').getBoundingClientRect().width < 390");
   assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
   assert.equal(await evaluate(currentFrame), 249);
+  await send('Emulation.setDeviceMetricsOverride', { width: 320, height: 844, deviceScaleFactor: 1, mobile: true });
+  await evaluate("document.documentElement.style.fontSize = '200%'");
+  await until('innerWidth === 320');
+  assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
   assert.deepEqual(errors, []);
   console.log('Browser replay: WebGL, F190/F249/F262, stepping, seek, slow play/pause and separate reconstruction passed.');
 
@@ -134,6 +176,22 @@ try {
   await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 1000, deviceScaleFactor: 1, mobile: false });
   await send('Page.navigate', { url: new URL('index.html', page).href });
   await until("document.querySelector('#court-canvas-container canvas')");
+  await checkAppearance('dark', '#btn-live-start', { increaseContrast: true });
+  await checkAppearance('dark', '#btn-live-start');
+  await screenshot(process.env.LIVE_SCREENSHOT);
+  await checkAppearance('light', '#btn-live-start');
+  await send('Emulation.setDeviceMetricsOverride', { width: 320, height: 844, deviceScaleFactor: 1, mobile: true });
+  await evaluate("document.documentElement.style.fontSize = '200%'");
+  await until('innerWidth === 320');
+  assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
+  await evaluate("document.querySelector('#btn-replay-menu').focus()");
+  for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key: ' ', code: 'Space', windowsVirtualKeyCode: 32 });
+  assert.equal(await evaluate("!document.querySelector('#replay-menu-panel').hidden"), true);
+  assert.equal(await evaluate("(() => { const bounds = document.querySelector('#replay-menu-panel').getBoundingClientRect(); return bounds.left >= 0 && bounds.right <= innerWidth; })()"), true);
+  await evaluate("document.querySelector('.replay-menu-item').focus()");
+  await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  assert.equal(await evaluate("document.querySelector('#replay-menu-panel').hidden && document.activeElement.id === 'btn-replay-menu'"), true);
+  await evaluate("document.documentElement.style.fontSize = ''");
   await evaluate("document.querySelector('#btn-live-start').click()");
   await until("document.querySelector('#xyz-live-readout').textContent.includes('0.617')");
   assert.deepEqual(await evaluate('window.previewPixel'), [1280, 720, 640, 360]);

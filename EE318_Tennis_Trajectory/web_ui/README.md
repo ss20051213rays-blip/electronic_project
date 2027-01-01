@@ -27,7 +27,7 @@ conda run --no-capture-output -n tennis python EE318_Tennis_Trajectory/web_ui/st
 conda run -n tennis python EE318_Tennis_Trajectory/scripts/build_shot_replay.py
 ```
 
-访问 <http://127.0.0.1:8000/shot_replay.html>，或在首页点「模式 B：实拍鹰眼回放」。可逐帧、拖动、以 0.1×～1× 播放及旋转 3D 视角。回放含原片 F179–F305，原片与回放影像仅留本机。
+访问 <http://127.0.0.1:8000/shot_replay.html>，或在首页点「鹰眼回放」；其他试次通过「回放列表」打开。可逐帧、拖动、以 0.1×～1× 播放及旋转 3D 视角。回放含原片 F179–F305，原片与回放影像仅留本机。
 
 | 书签 | 预期读数 |
 | --- | --- |

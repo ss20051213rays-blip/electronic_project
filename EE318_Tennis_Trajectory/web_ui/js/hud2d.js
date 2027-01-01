@@ -230,7 +230,7 @@ class HUD2DVisualizer {
 
     // 1. 绘制背景 (保持宽高比完整显示真实视频帧，避免裁剪或拉伸)
     if (this.bgImage && this.bgImage.complete !== false && this.bgImage.naturalWidth !== 0) {
-      ctx.fillStyle = '#020409';
+      ctx.fillStyle = '#17171a';
       ctx.fillRect(0, 0, lw, lh);
       const rect = this.getContentRect();
       ctx.drawImage(this.bgImage, rect.x, rect.y, rect.width, rect.height);
@@ -250,39 +250,24 @@ class HUD2DVisualizer {
   }
 
   drawProceduralBackground(ctx, w, h) {
-    // 科技感微渐变深黑底色
-    const grad = ctx.createLinearGradient(0, 0, 0, h);
-    grad.addColorStop(0, '#0a1020');
-    grad.addColorStop(1, '#050710');
-    ctx.fillStyle = grad;
+    // 待机占位沿用球场线条，不与真实预览叠加。
+    ctx.fillStyle = '#17171a';
     ctx.fillRect(0, 0, w, h);
-
-    // 辅线网格
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+    ctx.strokeStyle = '#353538';
     ctx.lineWidth = 1;
-
-    // 透视地平线
-    const horizon = h * 0.45;
+    const back = h * 0.26;
+    const front = h * 0.82;
     ctx.beginPath();
-    ctx.moveTo(0, horizon);
-    ctx.lineTo(w, horizon);
+    ctx.moveTo(w * 0.12, front);
+    ctx.lineTo(w * 0.33, back);
+    ctx.lineTo(w * 0.67, back);
+    ctx.lineTo(w * 0.88, front);
+    ctx.lineTo(w * 0.12, front);
+    ctx.moveTo(w * 0.25, h * 0.47);
+    ctx.lineTo(w * 0.75, h * 0.47);
+    ctx.moveTo(w * 0.5, back);
+    ctx.lineTo(w * 0.5, h * 0.47);
     ctx.stroke();
-
-    // 球场透视侧翼边线
-    ctx.beginPath();
-    ctx.moveTo(w * 0.15, h);
-    ctx.lineTo(w * 0.35, horizon);
-    ctx.moveTo(w * 0.85, h);
-    ctx.lineTo(w * 0.65, horizon);
-    ctx.stroke();
-
-    // 画面中央准心框与微刻度
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.15)';
-    ctx.strokeRect(w * 0.5 - 24, h * 0.5 - 24, 48, 48);
-
-    ctx.fillStyle = 'rgba(148, 163, 184, 0.4)';
-    ctx.font = '10px ui-monospace, monospace';
-    ctx.fillText(`${this.sourceResolution.width}×${this.sourceResolution.height} (LIVE FEED)`, 14, 22);
   }
 
   /**

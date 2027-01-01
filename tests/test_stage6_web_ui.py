@@ -120,14 +120,15 @@ class TestWebUIStructureAndAssets:
         assert "three" in data.get("devDependencies", {}) or "dependencies" in data
 
     def test_css_and_svg_assets_integrity(self):
-        """验证 UI/UX 规范：无 Emoji 残留、纯内联 SVG 图标与深色 HUD 科技主题"""
-        style_css = (WEB_UI_DIR / "css" / "style.css").read_text(encoding="utf-8")
+        """验证两页共用响应系统外观的主题，关键操作继续使用内联 SVG"""
+        theme_css = (WEB_UI_DIR / "css" / "theme.css").read_text(encoding="utf-8")
         index_html = (WEB_UI_DIR / "index.html").read_text(encoding="utf-8")
+        replay_html = (WEB_UI_DIR / "shot_replay.html").read_text(encoding="utf-8")
 
-        # 验证 CSS 包含深色 HUD 科技色彩变量
-        assert "--bg-primary" in style_css
-        assert "--accent-cyan" in style_css
-        assert "--court-surface" in style_css
+        assert "css/theme.css" in index_html and "css/theme.css" in replay_html
+        assert "prefers-color-scheme: dark" in theme_css
+        assert "prefers-reduced-motion: reduce" in theme_css
+        assert "user-scalable=no" not in index_html
 
         # 验证全量使用矢量 SVG 图标
         assert "<svg" in index_html
